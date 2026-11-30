@@ -1,8 +1,8 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 1.2 hecha en código (Firebase, Entrar,
-Hogar e invitación, reglas probadas). Falta que Fabio cree el proyecto de
-Firebase y lo pruebe con Ainhoa._
+_Actualizado: 30-nov-2026. Estado: fase 1.2 hecha y proyecto de Firebase
+creado (Firestore en Madrid, reglas publicadas). Falta `.env`, activar Google
+y probarlo con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -106,11 +106,17 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   6. Sin conexión probado y publicar en Firebase Hosting.
 - **Fase 2**: Variedad y fruta de temporada del Levante.
 
+## Firebase
+- Proyecto `alimentacion-semanal` (en `.firebaserc`), app web «Alimentacion
+  web», Firestore `(default)` en `europe-southwest1`, reglas publicadas.
+- `firebase.json` lleva `location`: sin ella, `deploy` crea la base sola en
+  EE. UU. (`nam5`) si no existe.
+- Config web: `npx firebase apps:sdkconfig WEB` (va en `.env`, que Claude no
+  puede leer ni escribir).
+
 ## Pendiente de Fabio
-- Crear el proyecto de Firebase (pasos en el resumen de la sesión 1.2):
-  Google activado en Authentication, Firestore en `europe-southwest1`,
-  `.env` con la configuración web, `npx firebase login`,
-  `npx firebase use <id>` y `npm run publicar-reglas`.
+- Crear `.env` con la configuración web y activar Google en Authentication
+  (la consola; no se puede desde la línea de comandos).
 - Probar: entra Fabio, invita a Ainhoa, Ainhoa entra y ve el mismo hogar.
 
 ## Código

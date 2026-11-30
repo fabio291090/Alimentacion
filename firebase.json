@@ -1,6 +1,7 @@
 {
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "location": "europe-southwest1"
   },
   "emulators": {
     "firestore": { "port": 8080 },
