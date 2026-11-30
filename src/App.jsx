@@ -58,7 +58,11 @@ export default function App() {
   const Pantalla = PANTALLAS[pantalla]
   return (
     <div className="app">
-      <Pantalla alAbrirHogar={() => setVerHogar(true)} alEditarPlato={(plato) => setEditando({ plato })} />
+      <Pantalla
+        alAbrirHogar={() => setVerHogar(true)}
+        alEditarPlato={(plato) => setEditando({ plato })}
+        alIrA={setPantalla}
+      />
       <BarraInferior actual={pantalla} alCambiar={setPantalla} />
     </div>
   )

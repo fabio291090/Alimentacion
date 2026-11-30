@@ -1,11 +1,10 @@
 import { escucharHogar, useDatos } from '../datos/index.js'
+import { colorDeMiembro, inicialDe } from './miembros.js'
 
-// Colores de los círculos de cada miembro, por orden de llegada al hogar.
-const COLORES = ['avatar-principal', 'avatar-int']
-
-export default function Cabecera({ titulo, subtitulo, alAbrirHogar }) {
+// `accion`: botón opcional junto a los círculos (p. ej. «Nueva compra»).
+export default function Cabecera({ titulo, subtitulo, alAbrirHogar, accion }) {
   const hogar = useDatos(escucharHogar)
-  const miembros = hogar ? hogar.miembros.map((uid) => hogar.nombres[uid] ?? '?') : []
+  const miembros = hogar?.miembros ?? []
 
   return (
     <header className="cabecera">
@@ -13,16 +12,17 @@ export default function Cabecera({ titulo, subtitulo, alAbrirHogar }) {
         {titulo}
         {subtitulo && <span className="cabecera-sub">{subtitulo}</span>}
       </h1>
+      {accion}
       {miembros.length > 0 && (
         <button
           type="button"
           className="avatares pulsable"
           onClick={alAbrirHogar}
-          aria-label={`Hogar: ${miembros.join(' y ')}`}
+          aria-label={`Hogar: ${miembros.map((uid) => hogar.nombres[uid] ?? '?').join(' y ')}`}
         >
-          {miembros.map((nombre, i) => (
-            <span key={i} className={`avatar ${COLORES[i % COLORES.length]}`} aria-hidden="true">
-              {nombre.charAt(0)}
+          {miembros.map((uid) => (
+            <span key={uid} className={`avatar ${colorDeMiembro(hogar, uid)}`} aria-hidden="true">
+              {inicialDe(hogar, uid)}
             </span>
           ))}
         </button>

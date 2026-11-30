@@ -87,6 +87,8 @@
   --icono-et: 15px;
   --icono-vacio: 40px;
   --icono-hueco: 18px;
+  --icono-caja: 24px;
+  --t-globo: 11px;
   --icono-et-semana: 16px;
   --t-hoy-plato: 19px;
   --interlineado-titulo: 1.25;
@@ -132,6 +134,10 @@
   --asa-alto: 4px;
   --hoja-alto-max: 85dvh;
   --hueco-alto: 32px;
+  --globo: 18px;
+  --avatar-quien: 22px;
+  --progreso-alto: 4px;
+  --silueta-progreso: 30px;
   --hoy-circulo: 200px;
   --hoy-circulo-fuera: -60px;
 
@@ -154,6 +160,8 @@
   --d-barra: 700ms;
   --d-brillo: 1.3s;
   --escala-pulsar: 0.97;
+  --escala-marcar-min: 0.6;
+  --escala-marcar-max: 1.15;
 }
 
 @media (prefers-color-scheme: dark) {

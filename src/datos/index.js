@@ -1,5 +1,8 @@
 // Única puerta de datos para las pantallas.
 // Con .env (VITE_FIREBASE_API_KEY) usa Firebase; sin él, el modo demo en memoria.
+import { useDatos } from './useDatos.js'
+import { calcularLista } from './lista.js'
+
 const fuente = import.meta.env.VITE_FIREBASE_API_KEY
   ? await import('./firebase.js')
   : await import('./demo.js')
@@ -26,3 +29,15 @@ export const {
 export { DIAS, MOMENTOS, SECCIONES, ETIQUETAS, diaDeHoy } from './catalogo.js'
 export { useDatos } from './useDatos.js'
 export { normalizar, porNombre } from './texto.js'
+export { calcularLista, porSecciones } from './lista.js'
+
+// Lista de la compra viva (semana + platos + ingredientes + marcas).
+// undefined mientras falta algún dato.
+export function useListaCompra() {
+  const plan = useDatos(fuente.escucharPlan)
+  const platos = useDatos(fuente.escucharPlatos)
+  const ingredientes = useDatos(fuente.escucharIngredientes)
+  const compra = useDatos(fuente.escucharCompra)
+  if (!plan || !platos || !ingredientes || !compra) return undefined
+  return calcularLista(plan, platos, ingredientes, compra)
+}
