@@ -1,7 +1,7 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 0 terminada; diseño cerrado en
-`docs/DISENO_ANALISIS.md`. Aún no hay código._
+_Actualizado: 30-nov-2026. Estado: fase 1.1 hecha (proyecto, tokens, capa de
+datos en modo demo y esqueleto con barra inferior y 3 pantallas vacías)._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -96,8 +96,8 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - **Fase 0** (hecha): prototipo y decisiones en `docs/DISENO_ANALISIS.md`.
 - **Fase 1, primer objetivo que se pueda probar**: meter las 8 comidas,
   montar la semana y generar la lista compartida.
-  1. Proyecto Vite + PWA, tokens y capa `src/datos/` (con modo demo en
-     memoria para probar sin Firebase).
+  1. (Hecha) Proyecto Vite + PWA, tokens y capa `src/datos/` (con modo demo
+     en memoria para probar sin Firebase).
   2. Firebase: entrar con Google, hogar e invitación, reglas.
   3. Platos (lista y editar).
   4. Semana (plantilla y hoja de elegir plato).
@@ -109,5 +109,27 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Crear el proyecto de Firebase con su cuenta personal (se le guiará paso a
   paso en la fase 1.2).
 
+## Código (fase 1.1)
+- `src/datos/index.js` reexporta `demo.js` (en memoria, se pierde al
+  recargar). En la 1.2 se cambia esa línea por `firebase.js` con las mismas
+  funciones: `observarSesion`, `entrar`, `salir`, `escucharHogar`,
+  `escucharPlatos`/`guardarPlato`/`borrarPlato`,
+  `escucharIngredientes`/`guardarIngrediente`, `escucharPlan`/`guardarHueco`,
+  `escucharCompra`/`marcar`/`anadirExtra`/`nuevaCompra`. Las pantallas usan
+  el hook `useDatos(escucharX)` (devuelve `undefined` mientras carga).
+- `src/datos/catalogo.js`: días, secciones, etiquetas (claves `legumbre`,
+  `pescadoAzul`, `pescadoBlanco`, `huevo`, `crucifera`, `hojaVerde`,
+  `integral`). La sección del ingrediente se guarda por su nombre.
+- Sin router: `App.jsx` cambia de pantalla con un estado.
+- Fuentes en `public/fuentes/`, sacadas del prototipo. `iconos.woff2` solo
+  trae los iconos del prototipo: si hace falta uno nuevo, hay que generar
+  otra vez ese archivo.
+- Iconos de la PWA: `public/icono.svg` y sus PNG (192, 512, maskable,
+  apple-touch).
+- `npm audit` avisa de 4 fallos moderados en `workbox-build` (solo se usa al
+  construir, no llega al móvil). Arreglarlo baja vite-plugin-pwa de versión:
+  se deja así.
+
 ## Siguiente paso
-Fase 1.1: proyecto Vite + PWA, tokens y capa `src/datos/` con modo demo.
+Fase 1.2: Firebase (entrar con Google, hogar e invitación, reglas). Fabio
+crea antes el proyecto de Firebase, guiado paso a paso.

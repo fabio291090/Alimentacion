@@ -1,0 +1,170 @@
+// Modo demo: todo en memoria, con los platos de ejemplo del prototipo.
+// Se pierde al recargar. Misma forma que tendrá Firestore (ver CONTEXTO.md).
+import { DIAS, SECCIONES } from './catalogo.js'
+
+const id = () => crypto.randomUUID()
+
+// ===== Datos de ejemplo (sin carne; sí pescado y huevo) =====
+const ING = {
+  lentejas: ['Lentejas pardinas', 7], garbanzos: ['Garbanzos cocidos', 7],
+  alubias: ['Alubias blancas cocidas', 7], zanahoria: ['Zanahorias', 0],
+  cebolla: ['Cebollas', 0], pimiento: ['Pimiento rojo', 0], calabaza: ['Calabaza', 0],
+  espinacas: ['Espinacas frescas', 0], brocoli: ['Brócoli', 0], coliflor: ['Coliflor', 0],
+  patata: ['Patatas', 0], calabacin: ['Calabacín', 0], lechuga: ['Lechuga', 0],
+  tomate: ['Tomates', 0], setas: ['Setas variadas', 0], limon: ['Limones', 0],
+  salmon: ['Salmón (lomos)', 4], caballa: ['Caballa', 4], merluza: ['Merluza (filetes)', 5],
+  sardinas: ['Sardinas en lata', 6], atun: ['Atún en lata', 6], huevos: ['Huevos', 2],
+  arrozInt: ['Arroz integral', 7], pastaInt: ['Macarrones integrales', 7],
+  panInt: ['Pan integral', 1], tomateTriturado: ['Tomate triturado', 6],
+  guisantes: ['Guisantes', 5], caldo: ['Caldo de verduras', 6], quinoa: ['Quinoa', 7],
+  aceite: ['Aceite de oliva', 8, true], sal: ['Sal', 8, true], comino: ['Comino', 8, true],
+}
+const PLATOS = [
+  ['p1', 'Lentejas con verduras', 'comida', ['legumbre'], ['lentejas', 'zanahoria', 'cebolla', 'pimiento', 'aceite', 'comino']],
+  ['p2', 'Garbanzos con espinacas', 'comida', ['legumbre', 'hojaVerde'], ['garbanzos', 'espinacas', 'cebolla', 'aceite', 'comino']],
+  ['p3', 'Salmón al horno con brócoli', 'comida', ['pescadoAzul', 'crucifera'], ['salmon', 'brocoli', 'patata', 'limon', 'aceite', 'sal']],
+  ['p4', 'Arroz integral con verduras y huevo', 'comida', ['integral', 'huevo'], ['arrozInt', 'calabacin', 'pimiento', 'zanahoria', 'huevos', 'aceite']],
+  ['p5', 'Macarrones integrales con atún', 'comida', ['integral', 'pescadoAzul'], ['pastaInt', 'atun', 'tomateTriturado', 'cebolla', 'aceite']],
+  ['p6', 'Merluza en salsa verde con guisantes', 'comida', ['pescadoBlanco'], ['merluza', 'guisantes', 'patata', 'caldo', 'aceite']],
+  ['p7', 'Alubias blancas con calabaza', 'comida', ['legumbre'], ['alubias', 'calabaza', 'cebolla', 'zanahoria', 'aceite']],
+  ['p8', 'Caballa a la plancha con coliflor asada', 'comida', ['pescadoAzul', 'crucifera'], ['caballa', 'coliflor', 'limon', 'aceite', 'sal']],
+  ['c1', 'Tortilla de calabacín y ensalada', 'cena', ['huevo', 'hojaVerde'], ['huevos', 'calabacin', 'cebolla', 'lechuga', 'tomate', 'aceite']],
+  ['c2', 'Crema de calabaza con huevo duro', 'cena', ['huevo'], ['calabaza', 'cebolla', 'caldo', 'huevos']],
+  ['c3', 'Hummus con crudités y pan integral', 'cena', ['legumbre', 'integral'], ['garbanzos', 'zanahoria', 'pimiento', 'limon', 'panInt']],
+  ['c4', 'Sardinas con pimientos asados', 'cena', ['pescadoAzul'], ['sardinas', 'pimiento', 'panInt']],
+  ['c5', 'Revuelto de setas con tosta integral', 'cena', ['huevo', 'integral'], ['huevos', 'setas', 'panInt']],
+  ['c6', 'Ensalada de quinoa y garbanzos', 'ambos', ['legumbre', 'hojaVerde'], ['quinoa', 'garbanzos', 'lechuga', 'tomate', 'aceite']],
+]
+const PLAN = {
+  lun: ['p1', 'c1'], mar: ['p3', 'c2'], mie: ['p4', 'c4'], jue: ['p2', 'c5'],
+  vie: ['p8', 'c3'], sab: ['p5', null], dom: ['p7', 'c6'],
+}
+
+function crearDatos() {
+  const usuarios = [
+    { uid: id(), nombre: 'Fabio', email: 'fabio@demo' },
+    { uid: id(), nombre: 'Ainhoa', email: 'ainhoa@demo' },
+  ]
+  const ingId = Object.fromEntries(Object.keys(ING).map((k) => [k, id()]))
+  const ingredientes = new Map(Object.entries(ING).map(([k, [nombre, s, casa]]) => [
+    ingId[k],
+    { id: ingId[k], nombre, seccion: SECCIONES[s], siempreEnCasa: !!casa },
+  ]))
+  const platoId = Object.fromEntries(PLATOS.map(([k]) => [k, id()]))
+  const platos = new Map(PLATOS.map(([k, nombre, tipo, etiquetas, ings]) => [
+    platoId[k],
+    {
+      id: platoId[k], nombre, tipo, etiquetas,
+      ingredientes: ings.map((i) => ({ ingredienteId: ingId[i], nota: '' })),
+    },
+  ]))
+  const plan = Object.fromEntries(DIAS.map(({ clave }) => {
+    const [c, n] = PLAN[clave]
+    return [clave, { comida: c ? platoId[c] : null, cena: n ? platoId[n] : null }]
+  }))
+  const [f, a] = usuarios
+  const extra = (nombre, s, marcadoPor = null) => {
+    const clave = id()
+    return [clave, { clave, extra: true, nombre, seccion: SECCIONES[s], marcado: !!marcadoPor, marcadoPor }]
+  }
+  const marca = (k, por) => [ingId[k], { clave: ingId[k], extra: false, marcado: true, marcadoPor: por.uid }]
+  const compra = new Map([
+    marca('panInt', a), marca('huevos', f), marca('zanahoria', a),
+    extra('Papel de cocina', 12), extra('Yogures naturales', 10, f.uid), extra('Plátanos', 0),
+  ])
+  const hogar = {
+    id: id(),
+    nombre: 'Casa',
+    miembros: usuarios.map((u) => u.uid),
+    invitados: [],
+    nombres: Object.fromEntries(usuarios.map((u) => [u.uid, u.nombre])),
+  }
+  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, compra }
+}
+
+const datos = crearDatos()
+
+// ===== Avisos a quien escucha (como onSnapshot de Firestore) =====
+const oyentes = { sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(), compra: new Set() }
+const foto = {
+  sesion: () => (datos.usuario ? { ...datos.usuario } : null),
+  hogar: () => structuredClone(datos.hogar),
+  platos: () => structuredClone([...datos.platos.values()]),
+  ingredientes: () => structuredClone([...datos.ingredientes.values()]),
+  plan: () => structuredClone(datos.plan),
+  compra: () => structuredClone([...datos.compra.values()]),
+}
+function escuchar(tipo, aviso) {
+  oyentes[tipo].add(aviso)
+  queueMicrotask(() => oyentes[tipo].has(aviso) && aviso(foto[tipo]()))
+  return () => oyentes[tipo].delete(aviso)
+}
+function avisar(tipo) {
+  const valor = foto[tipo]()
+  oyentes[tipo].forEach((aviso) => aviso(valor))
+}
+
+// ===== Sesión =====
+export const observarSesion = (aviso) => escuchar('sesion', aviso)
+export async function entrar() {
+  datos.usuario = datos.usuarios[0]
+  avisar('sesion')
+}
+export async function salir() {
+  datos.usuario = null
+  avisar('sesion')
+}
+export const escucharHogar = (aviso) => escuchar('hogar', aviso)
+
+// ===== Platos e ingredientes =====
+export const escucharPlatos = (aviso) => escuchar('platos', aviso)
+export async function guardarPlato(plato) {
+  const p = { ...plato, id: plato.id ?? id() }
+  datos.platos.set(p.id, structuredClone(p))
+  avisar('platos')
+  return p.id
+}
+export async function borrarPlato(platoId) {
+  datos.platos.delete(platoId)
+  for (const dia of Object.values(datos.plan)) {
+    for (const m of Object.keys(dia)) if (dia[m] === platoId) dia[m] = null
+  }
+  avisar('platos')
+  avisar('plan')
+}
+
+export const escucharIngredientes = (aviso) => escuchar('ingredientes', aviso)
+export async function guardarIngrediente(ingrediente) {
+  const i = { ...ingrediente, id: ingrediente.id ?? id() }
+  datos.ingredientes.set(i.id, { ...i })
+  avisar('ingredientes')
+  return i.id
+}
+
+// ===== Plan semanal =====
+export const escucharPlan = (aviso) => escuchar('plan', aviso)
+export async function guardarHueco(dia, momento, platoId) {
+  datos.plan[dia][momento] = platoId ?? null
+  avisar('plan')
+}
+
+// ===== Compra (solo marcas y extras; la lista se calcula) =====
+export const escucharCompra = (aviso) => escuchar('compra', aviso)
+export async function marcar(clave, marcado) {
+  const actual = datos.compra.get(clave) ?? { clave, extra: false }
+  datos.compra.set(clave, { ...actual, marcado, marcadoPor: marcado ? datos.usuario?.uid ?? null : null })
+  avisar('compra')
+}
+export async function anadirExtra({ nombre, seccion }) {
+  const clave = id()
+  datos.compra.set(clave, { clave, extra: true, nombre, seccion, marcado: false, marcadoPor: null })
+  avisar('compra')
+  return clave
+}
+export async function nuevaCompra() {
+  for (const [clave, c] of datos.compra) {
+    if (c.extra && c.marcado) datos.compra.delete(clave)
+    else if (!c.extra) datos.compra.delete(clave)
+  }
+  avisar('compra')
+}

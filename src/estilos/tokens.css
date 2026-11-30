@@ -1,0 +1,147 @@
+/* Único sitio con colores, tipos, espacios, radios y movimiento.
+   Decisiones en docs/DISENO_ANALISIS.md. El resto del CSS usa estas variables. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fuentes/inter.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('/fuentes/manrope.woff2') format('woff2');
+}
+/* Solo trae los iconos que se usan (lista en CONTEXTO.md). */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fuentes/iconos.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Color (claro) */
+  --principal: #1f2a44;
+  --sobre-principal: #ffffff;
+  --principal-suave: #e3e7f1;
+  --fondo: #f6f5f1;
+  --superficie: #ffffff;
+  --superficie-alta: #eeede7;
+  --texto: #1b1d1b;
+  --texto-suave: #5d625e;
+  --aviso: #b3261e;
+  --linea: rgb(27 29 27 / 0.09);
+  --sombra: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --sombra-fab: 0 3px 8px rgb(0 0 0 / 0.18);
+  --velo: rgb(0 0 0 / 0.38);
+  --silueta: #e7e5df;
+  --brillo: rgb(255 255 255 / 0.7);
+
+  /* Grupos de etiqueta: icono / fondo */
+  --leg: #8a5a00;
+  --leg-f: #f5e8cc;
+  --pes: #1f5f8f;
+  --pes-f: #dbe9f5;
+  --ver: #2f6b3a;
+  --ver-f: #dcefdc;
+  --int: #8a3f7a;
+  --int-f: #f3dfee;
+
+  /* Tipografía */
+  --fuente-titulo: 'Manrope', 'Inter', system-ui, sans-serif;
+  --fuente-texto: 'Inter', system-ui, sans-serif;
+  --fuente-iconos: 'Material Symbols Outlined';
+  --t-pantalla: 22px;
+  --t-hoja: 19px;
+  --t-bloque: 17px;
+  --t-texto: 15px;
+  --t-secundario: 13px;
+  --t-mini: 12px;
+  --peso-texto: 400;
+  --peso-medio: 500;
+  --peso-fuerte: 600;
+  --peso-titulo: 700;
+  --interlineado: 1.4;
+  --icono: 20px;
+
+  /* Espacios */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 20px;
+  --e-6: 24px;
+  --cabecera-alto: 64px;
+  --cabecera-arriba: 18px;
+  --cabecera-abajo: 10px;
+  --barra-abajo: 14px;
+  --ancho-max: 640px;
+
+  /* Tamaños de piezas */
+  --avatar: 30px;
+  --pildora-ancho: 60px;
+  --pildora-alto: 30px;
+  --borde-foco: 2px;
+
+  /* Radios */
+  --r-peq: 10px;
+  --r: 16px;
+  --r-hoy: 20px;
+  --r-hoja: 24px;
+  --r-pildora: 99px;
+
+  /* Movimiento (moderado) */
+  --curva: cubic-bezier(0.2, 0, 0, 1);
+  --d-pulsar: 120ms;
+  --d-fundido: 150ms;
+  --d-marcar: 220ms;
+  --d-hoja: 280ms;
+  --d-barra: 700ms;
+  --d-brillo: 1.3s;
+  --escala-pulsar: 0.97;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --principal: #c7d2fe;
+    --sobre-principal: #141a2c;
+    --principal-suave: #262c3d;
+    --fondo: #121412;
+    --superficie: #1c1e1c;
+    --superficie-alta: #262926;
+    --texto: #e5e7e3;
+    --texto-suave: #a4aaa5;
+    --aviso: #f2b8b5;
+    --linea: rgb(255 255 255 / 0.08);
+    --sombra: none;
+    --silueta: #262926;
+    --brillo: rgb(255 255 255 / 0.06);
+
+    --leg: #e8c06a;
+    --leg-f: #3a2f17;
+    --pes: #8fc2ec;
+    --pes-f: #1b2f40;
+    --ver: #8fd49c;
+    --ver-f: #1f3323;
+    --int: #e6a8d8;
+    --int-f: #3a2236;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-pulsar: 0ms;
+    --d-fundido: 0ms;
+    --d-marcar: 0ms;
+    --d-hoja: 0ms;
+    --d-barra: 0ms;
+    --escala-pulsar: 1;
+  }
+}
