@@ -44,6 +44,9 @@
   --sombra-segm: 0 1px 2px rgb(0 0 0 / 0.1);
   --opacidad-tenue: 0.6;
   --opacidad-asa: 0.4;
+  --opacidad-hoy: 0.75;
+  --hoy-ficha: rgb(255 255 255 / 0.16);
+  --hoy-brillo: rgb(255 255 255 / 0.12);
   --velo: rgb(0 0 0 / 0.38);
   --silueta: #e7e5df;
   --brillo: rgb(255 255 255 / 0.7);
@@ -83,6 +86,10 @@
   --icono: 20px;
   --icono-et: 15px;
   --icono-vacio: 40px;
+  --icono-hueco: 18px;
+  --icono-et-semana: 16px;
+  --t-hoy-plato: 19px;
+  --interlineado-titulo: 1.25;
 
   /* Espacios */
   --e-0-5: 2px;
@@ -124,6 +131,9 @@
   --asa-ancho: 36px;
   --asa-alto: 4px;
   --hoja-alto-max: 85dvh;
+  --hueco-alto: 32px;
+  --hoy-circulo: 200px;
+  --hoy-circulo-fuera: -60px;
 
   /* Radios */
   --r-peq: 10px;
@@ -162,6 +172,8 @@
     --sombra: none;
     --silueta: #262926;
     --brillo: rgb(255 255 255 / 0.06);
+    --hoy-ficha: rgb(20 26 44 / 0.1);
+    --hoy-brillo: rgb(255 255 255 / 0.3);
 
     --leg: #e8c06a;
     --leg-f: #3a2f17;

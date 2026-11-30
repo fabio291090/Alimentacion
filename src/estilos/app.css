@@ -811,3 +811,183 @@ button.avatares {
     opacity: 0;
   }
 }
+
+/* Semana: bloque «Hoy» */
+.hoy {
+  position: relative;
+  overflow: hidden;
+  margin-top: var(--e-1);
+  padding: var(--e-2) var(--e-4) var(--e-4);
+  border-radius: var(--r-hoy);
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.hoy::after {
+  content: '';
+  position: absolute;
+  top: var(--hoy-circulo-fuera);
+  right: var(--hoy-circulo-fuera);
+  width: var(--hoy-circulo);
+  height: var(--hoy-circulo);
+  border-radius: 50%;
+  background: radial-gradient(var(--hoy-brillo), transparent 70%);
+  pointer-events: none;
+}
+
+.hoy-dia {
+  margin: var(--e-2) 0 0;
+  font-size: var(--t-secundario);
+  opacity: var(--opacidad-hoy);
+}
+
+.hoy-hueco {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2-5);
+  width: 100%;
+  margin-top: var(--e-2);
+  padding: var(--e-1) 0;
+  border: 0;
+  border-radius: var(--r-peq);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hoy-hueco > .icono {
+  margin-top: var(--e-0-5);
+  opacity: var(--opacidad-hoy);
+}
+
+.hoy-txt {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hoy-momento {
+  font-size: var(--t-mini);
+  opacity: var(--opacidad-hoy);
+}
+
+.hoy-plato {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-hoy-plato);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--interlineado-titulo);
+}
+
+.hoy .et {
+  background: var(--hoy-ficha);
+  color: inherit;
+}
+
+/* Semana: resto de días */
+.dias {
+  padding: var(--e-1) 0;
+}
+
+.fila-dia {
+  display: grid;
+  gap: var(--e-0-5);
+  padding: var(--e-2-5) var(--e-4) var(--e-2);
+  border-top: 1px solid var(--linea);
+}
+
+.fila-dia:first-child {
+  border-top: 0;
+}
+
+.fila-dia-nombre {
+  margin: 0;
+  font-size: var(--t-secundario);
+  font-weight: var(--peso-fuerte);
+  color: var(--texto-suave);
+}
+
+.hueco {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  width: 100%;
+  min-height: var(--hueco-alto);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-peq);
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hueco > .icono {
+  font-size: var(--icono-hueco);
+  color: var(--texto-suave);
+}
+
+.hueco-nombre {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hueco-vacio .hueco-nombre {
+  color: var(--principal);
+  font-weight: var(--peso-medio);
+}
+
+.hueco-iconos {
+  flex-shrink: 0;
+  display: flex;
+  gap: var(--e-0-5);
+}
+
+.ico-et {
+  font-size: var(--icono-et-semana);
+}
+
+.ico-et.g-leg {
+  color: var(--leg);
+}
+
+.ico-et.g-pes {
+  color: var(--pes);
+}
+
+.ico-et.g-ver {
+  color: var(--ver);
+}
+
+.ico-et.g-int {
+  color: var(--int);
+}
+
+.nota-linea {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1-5);
+  margin: var(--e-3) var(--e-1) 0;
+  font-size: var(--t-secundario);
+  color: var(--texto-suave);
+}
+
+.nota-linea .icono {
+  font-size: var(--icono-et-semana);
+}
+
+/* Hoja «Elegir plato» */
+.fila-elegida {
+  background: var(--principal-suave);
+}
+
+.fila-ok {
+  color: var(--principal);
+}

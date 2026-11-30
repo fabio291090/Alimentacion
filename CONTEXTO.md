@@ -1,7 +1,8 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 1.3 hecha (Platos: lista, buscar,
-editar, borrar). Firebase funcionando; falta probar la invitación con Ainhoa._
+_Actualizado: 30-nov-2026. Estado: fase 1.4 hecha (Semana: «Hoy», resto de
+días y hoja «Elegir plato»). Firebase funcionando; falta probar la invitación
+con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -100,7 +101,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
      en memoria para probar sin Firebase).
   2. (Hecha en código) Firebase: entrar con Google, hogar e invitación, reglas.
   3. (Hecha) Platos (lista y editar).
-  4. Semana (plantilla y hoja de elegir plato).
+  4. (Hecha) Semana (plantilla y hoja de elegir plato).
   5. Compra (lista calculada, casillas compartidas, extras, nueva compra).
   6. Sin conexión probado y publicar en Firebase Hosting.
 - **Fase 2**: Variedad y fruta de temporada del Levante.
@@ -147,6 +148,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   «Guardar plato» (id propio desde el principio). Borrar se confirma en una
   hoja (papelera en la cabecera, en vez del menú de tres puntos del
   prototipo). Si hay cambios, cerrar pregunta antes.
+- Semana: hoy sale de `diaDeHoy()`; un hueco con un plato que ya no existe
+  cuenta como vacío. La hoja «Elegir plato» marca el actual y ofrece «Dejar
+  vacío» o, si está vacío, «Nuevo plato» (abre el editor; luego hay que
+  volver a elegirlo en el hueco).
 - Probar sin tocar datos reales: `.claude/launch.json` → «demo» (otro puerto,
   sin clave de Firebase, modo demo).
 - Fuentes en `public/fuentes/`, sacadas del prototipo. `iconos.woff2` solo
@@ -160,5 +165,5 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Fase 1.4, Semana: bloque «Hoy», resto de días y hoja «Elegir plato» (usar
-`Hoja`).
+Fase 1.5, Compra: lista calculada de plan + platos + ingredientes, por
+secciones, casillas compartidas, extras y «Nueva compra».
