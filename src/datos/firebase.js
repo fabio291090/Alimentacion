@@ -61,6 +61,11 @@ async function buscarOCrearHogar(u) {
   if (!mio.empty) return mio.docs[0].id
 
   const invitado = await getDocs(query(hogares, where('invitados', 'array-contains', email), limit(1)))
+  // Sin conexión las búsquedas salen de la caché: si no encuentran nada, no
+  // se crea un hogar nuevo (sería uno vacío y duplicado).
+  if (mio.metadata.fromCache || invitado.metadata.fromCache) {
+    throw new Error('Sin conexión y sin hogar guardado en este dispositivo')
+  }
   if (!invitado.empty) {
     const ref = invitado.docs[0].ref
     await updateDoc(ref, {
@@ -81,6 +86,21 @@ async function buscarOCrearHogar(u) {
   return hogarId
 }
 
+function leerHogarGuardado(uid) {
+  try {
+    return localStorage.getItem(`hogar:${uid}`)
+  } catch {
+    return null
+  }
+}
+function guardarHogar(uid, hogarId) {
+  try {
+    localStorage.setItem(`hogar:${uid}`, hogarId)
+  } catch {
+    // Sin almacenamiento: se volverá a buscar la próxima vez.
+  }
+}
+
 export function observarSesion(aviso) {
   return onAuthStateChanged(auth, async (u) => {
     if (!u) {
@@ -89,7 +109,10 @@ export function observarSesion(aviso) {
       return
     }
     try {
-      const hogarId = await buscarOCrearHogar(u)
+      // El hogar recordado en este dispositivo abre al momento, también sin conexión.
+      const guardado = leerHogarGuardado(u.uid)
+      const hogarId = guardado ?? await buscarOCrearHogar(u)
+      if (!guardado) guardarHogar(u.uid, hogarId)
       usuario = { uid: u.uid, nombre: u.displayName ?? '', email: (u.email ?? '').toLowerCase(), hogarId }
       aviso({ ...usuario })
     } catch (error) {

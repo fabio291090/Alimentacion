@@ -1,8 +1,8 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 1.5 hecha (Compra: lista viva por
-secciones, casillas compartidas, extras y «Nueva compra»). Falta probar la
-invitación con Ainhoa._
+_Actualizado: 30-nov-2026. Estado: fase 1 terminada y publicada en
+https://alimentacion-semanal.web.app. Falta que Fabio la pruebe en el móvil
+(modo avión) y la invitación con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -103,7 +103,8 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   3. (Hecha) Platos (lista y editar).
   4. (Hecha) Semana (plantilla y hoja de elegir plato).
   5. (Hecha) Compra (lista calculada, casillas compartidas, extras, nueva compra).
-  6. Sin conexión probado y publicar en Firebase Hosting.
+  6. (Hecha) Sin conexión probado (versión construida, servidor apagado) y
+     publicada en Firebase Hosting.
 - **Fase 2**: Variedad y fruta de temporada del Levante.
 
 ## Firebase
@@ -118,7 +119,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   error en la consola.
 
 ## Pendiente de Fabio
-- Probar: Fabio invita a Ainhoa, Ainhoa entra y ve el mismo hogar.
+- Abrir https://alimentacion-semanal.web.app en el móvil, entrar, instalarla
+  («Añadir a pantalla de inicio») y probarla en modo avión.
+- Probar: Fabio invita a Ainhoa, Ainhoa entra y ve el mismo hogar. Ainhoa
+  NO debe entrar antes de estar invitada (crearía su propio hogar).
 
 ## Código
 - `src/datos/index.js` usa `firebase.js` si hay `.env` con
@@ -158,8 +162,16 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   carro» con la inicial de quien lo marcó (`componentes/miembros.js`).
   «Nueva compra» pide confirmación. Un extra que se llame como un
   ingrediente toma su sección y su nombre. `Cabecera` acepta `accion`.
+- Publicar: `npm run publicar` (construye y sube a Hosting; `firebase.json`
+  pone sin caché `index.html`, `sw.js` y el manifiesto). El móvil recoge la
+  versión nueva solo (`autoUpdate`).
+- Sin conexión: el hogar se recuerda por dispositivo (`localStorage`
+  `hogar:{uid}`) y abre sin red. Si no hay hogar recordado y no hay red, no
+  se crea uno nuevo (evita hogares duplicados).
 - Probar sin tocar datos reales: `.claude/launch.json` → «demo» (otro puerto,
-  sin clave de Firebase, modo demo).
+  sin clave de Firebase, modo demo). «demo-construida» sirve `dist-demo`
+  (`VITE_FIREBASE_API_KEY= npx vite build --outDir dist-demo`) para probar
+  sin conexión: cargar, parar el servidor y recargar.
 - Fuentes en `public/fuentes/`, sacadas del prototipo. `iconos.woff2` solo
   trae los iconos del prototipo: si hace falta uno nuevo, hay que generar
   otra vez ese archivo.
@@ -171,5 +183,5 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Fase 1.6: probar sin conexión (móvil en modo avión) y publicar en Firebase
-Hosting para usarla en el móvil y que Ainhoa entre.
+Usarla unos días. Luego fase 2: Variedad (resumen semanal) y fruta de
+temporada del Levante.

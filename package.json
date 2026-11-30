@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "probar-reglas": "firebase emulators:exec --only firestore --project demo-alimentacion \"node --test pruebas/reglas.test.js\"",
-    "publicar-reglas": "firebase deploy --only firestore:rules"
+    "publicar-reglas": "firebase deploy --only firestore:rules",
+    "publicar": "vite build && firebase deploy --only hosting"
   },
   "dependencies": {
     "firebase": "^13.4.0",
