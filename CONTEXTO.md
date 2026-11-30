@@ -1,7 +1,7 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 0, prototipo de pantallas en
-`docs/prototipos/app.html` pendiente de decisiones. Aún no hay código._
+_Actualizado: 30-nov-2026. Estado: fase 0 terminada; diseño cerrado en
+`docs/DISENO_ANALISIS.md`. Aún no hay código._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -71,8 +71,8 @@ quesos; Marisco y pescado; Congelados; Conservas, caldos y cremas; Arroz,
 legumbres y pasta; Aceite, especias y salsas; Cereales y galletas; Postres y
 yogures; Agua y refrescos; Limpieza y hogar; Otros.
 
-## Diseño (provisional hasta cerrar el prototipo)
-Tokens propuestos (claro / oscuro):
+## Diseño (cerrado el 30-nov-2026, detalle en `docs/DISENO_ANALISIS.md`)
+Tokens (claro / oscuro):
 
 | Token | Claro | Oscuro |
 |---|---|---|
@@ -93,7 +93,7 @@ Tipografía: Manrope 600–700 para títulos (22 px pantalla, 17 px bloque),
 Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 
 ## Plan por fases
-- **Fase 0** (ahora): prototipo y decisiones en `docs/DISENO_ANALISIS.md`.
+- **Fase 0** (hecha): prototipo y decisiones en `docs/DISENO_ANALISIS.md`.
 - **Fase 1, primer objetivo que se pueda probar**: meter las 8 comidas,
   montar la semana y generar la lista compartida.
   1. Proyecto Vite + PWA, tokens y capa `src/datos/` (con modo demo en
@@ -112,5 +112,5 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   sesiones de Claude Code.
 
 ## Siguiente paso
-Cerrar las decisiones del prototipo y apuntarlas en
-`docs/DISENO_ANALISIS.md`; después, fase 1.1.
+Fase 1.1: proyecto Vite + PWA, tokens y capa `src/datos/` con modo demo.
+Antes, dar acceso de escritura al repositorio (ver «Pendiente de Fabio»).

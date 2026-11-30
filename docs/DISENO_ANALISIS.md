@@ -1,7 +1,7 @@
 # Diseño de la app — decisiones
 
-_Inicio: 30-nov-2026. Estado: prototipo `docs/prototipos/app.html` enviado;
-ninguna decisión cerrada todavía. La app aún no existe._
+_Inicio: 30-nov-2026. Estado: todas las pantallas de la fase 1 cerradas en
+el prototipo `docs/prototipos/app.html` (30-nov-2026); la app aún no existe._
 
 ## 1. Punto de partida
 App nueva: no hay «Actual». En el prototipo, el móvil de la izquierda es la
@@ -9,9 +9,9 @@ recomendación (fija) y el de la derecha la versión que Fabio prueba con los
 interruptores. Dirección de `convenciones-pwa`: MD3, pastel desaturado,
 claro/oscuro automático, sin emojis, en español, móvil primero.
 
-## 2. Decisiones del sistema (propuesta, por confirmar)
+## 2. Decisiones del sistema (cerradas el 30-nov-2026)
 
-| Área | Propuesta |
+| Área | Decisión |
 |---|---|
 | Color principal | Tinta #1F2A44 (oscuro #C7D2FE) |
 | Etiquetas | 4 grupos con icono y color; nombre siempre al lado |
@@ -44,7 +44,7 @@ Iconos de etiqueta (Material Symbols): legumbre `grain`, pescado azul y
 blanco `set_meal`, huevo `egg`, crucífera `eco`, hoja verde `spa`,
 integral `bakery_dining`.
 
-## 3. Pantallas (propuesta, por confirmar)
+## 3. Pantallas (cerradas el 30-nov-2026)
 - **Semana**: bloque «Hoy» arriba con comida y cena; debajo el resto de días
   con el nombre del día encima y los dos platos; iconos de etiqueta a la
   derecha. Hueco vacío: «Añadir cena» en color principal. Nota «Se repite
@@ -65,6 +65,12 @@ integral `bakery_dining`.
 - **Hogar**: miembros, invitar por correo de Google, salir.
 
 ## 4. Descartes
+- Semana en «7 días igual» o en tabla: el bloque «Hoy» enseña lo que importa
+  sin buscarlo.
+- Lo marcado tachado en su sitio o escondido: mejor que baje a «En el carro».
+- Lista generada con botón: la lista viva no se queda desfasada.
+- Lista de platos con filtro: dos bloques seguidos se leen sin tocar nada.
+- Etiquetas con punto o solo texto; movimiento sobrio o expresivo.
 - Terracota y oliva como color principal: chocan con Legumbre y Verdura.
 - Un color por etiqueta (7): no se distinguen; se agrupan en 4.
 
