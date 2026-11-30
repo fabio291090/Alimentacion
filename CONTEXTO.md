@@ -1,0 +1,116 @@
+# CONTEXTO — Alimentación (menú semanal)
+
+_Actualizado: 30-nov-2026. Estado: fase 0, prototipo de pantallas en
+`docs/prototipos/app.html` pendiente de decisiones. Aún no hay código._
+
+## Qué es
+PWA para planificar la comida y la cena de cada día de la semana y sacar de
+ahí la lista de la compra, compartida en tiempo real entre Fabio y Ainhoa
+(la marcamos los dos en el súper). Tiene que funcionar sin conexión.
+
+- Dieta: sin carne; sí pescado y huevos. Los platos de ejemplo lo respetan.
+- Hoy el plan está en notas o de memoria: no hay nada que migrar.
+- Fuera de alcance: calorías y macros.
+- Se usa sobre todo en el móvil Android (en casa y en el súper) y también en
+  el PC: se diseña primero para móvil.
+
+## Camino decidido
+- PWA con Firebase (skill `convenciones-pwa`): Vite + React +
+  vite-plugin-pwa, Firebase Auth con Google, Firestore con
+  `persistentLocalCache` + `persistentMultipleTabManager`, Firebase Hosting.
+- No se encontró `plantilla-pwa` en GitHub: se sigue la estructura de la
+  skill (`src/estilos/tokens.css`, `src/datos/index.js`).
+- Diferencia con otras apps personales: hay dos usuarios. Las reglas de
+  Firestore dan acceso a los miembros de un hogar, no a un solo `uid`.
+
+## Pantallas
+1. **Semana**: comida y cena de cada día. Es una plantilla semanal sin
+   fechas: se repite hasta que se cambie. Tocar un hueco abre una hoja para
+   elegir plato (solo los de ese tipo).
+2. **Platos**: recetario. Nombre, tipo (comida, cena o los dos), etiquetas e
+   ingredientes. Cada ingrediente recuerda su sección de Mercadona y si está
+   «siempre en casa» (sal, aceite: no se apunta en la compra).
+3. **Compra**: lista generada desde la semana, agrupada por secciones de
+   Mercadona en el orden del recorrido, con casillas, extras a mano y quién
+   marcó cada cosa.
+4. **Variedad** (fase 2): resumen semanal (verduras distintas, legumbre,
+   pescado azul, integral) y fruta de temporada del Levante.
+5. Entrar con Google y **Hogar** (miembros e invitar por correo).
+
+Etiquetas iniciales, en 4 grupos de color (icono y nombre siempre juntos):
+- Legumbre: legumbre.
+- Pescado y huevo: pescado azul, pescado blanco, huevo.
+- Verdura: crucífera, hoja verde.
+- Integral: integral.
+
+## Datos (Firestore), propuesta
+```
+hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
+                             nombres: {uid: "Fabio"}
+  platos/{id}                nombre, tipo: comida|cena|ambos, etiquetas: [],
+                             ingredientes: [{ingredienteId, nota}]
+  ingredientes/{id}          nombre, seccion, siempreEnCasa
+  plan/semana                lun..dom: {comida: platoId|null, cena: platoId|null}
+  compra/{clave}             clave = ingredienteId o uuid si es extra;
+                             marcado, marcadoPor (uid), extra, nombre, seccion
+```
+- La lista no se guarda entera: se calcula de `plan` + `platos` +
+  `ingredientes`, y en `compra` solo van las marcas y los extras. Así no hay
+  que «regenerar» y los dos ven lo mismo.
+- «Nueva compra» borra las marcas y los extras marcados.
+- Reglas: un hogar lo leen y escriben solo sus `miembros`. Un usuario cuyo
+  correo esté en `invitados` puede añadir su propio `uid` a `miembros` y
+  quitarse de `invitados` (así entra Ainhoa). Las subcolecciones comprueban
+  la pertenencia con `get()` del hogar.
+- Al entrar se busca el hogar con `miembros array-contains uid`; si no hay,
+  se mira `invitados array-contains email`; si tampoco, se crea uno.
+
+Secciones de Mercadona (orden por defecto, editable más adelante): Fruta y
+verdura; Panadería y pastelería; Huevos, leche y mantequilla; Charcutería y
+quesos; Marisco y pescado; Congelados; Conservas, caldos y cremas; Arroz,
+legumbres y pasta; Aceite, especias y salsas; Cereales y galletas; Postres y
+yogures; Agua y refrescos; Limpieza y hogar; Otros.
+
+## Diseño (provisional hasta cerrar el prototipo)
+Tokens propuestos (claro / oscuro):
+
+| Token | Claro | Oscuro |
+|---|---|---|
+| `--principal` (tinta) | #1F2A44 | #C7D2FE |
+| `--fondo` | #F6F5F1 | #121412 |
+| `--superficie` | #FFFFFF | #1C1E1C |
+| `--superficie-alta` | #EEEDE7 | #262926 |
+| `--texto` | #1B1D1B | #E5E7E3 |
+| `--texto-suave` | #5D625E | #A4AAA5 |
+| `--aviso` | #B3261E | #F2B8B5 |
+
+Grupos de etiqueta (icono / fondo), comprobados con `comprobar-colores.mjs`:
+Legumbre #8A5A00 / #F5E8CC (oscuro #E8C06A / #3A2F17); Pescado y huevo
+#1F5F8F / #DBE9F5 (#8FC2EC / #1B2F40); Verdura #2F6B3A / #DCEFDC
+(#8FD49C / #1F3323); Integral #8A3F7A / #F3DFEE (#E6A8D8 / #3A2236).
+
+Tipografía: Manrope 600–700 para títulos (22 px pantalla, 17 px bloque),
+Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
+
+## Plan por fases
+- **Fase 0** (ahora): prototipo y decisiones en `docs/DISENO_ANALISIS.md`.
+- **Fase 1, primer objetivo que se pueda probar**: meter las 8 comidas,
+  montar la semana y generar la lista compartida.
+  1. Proyecto Vite + PWA, tokens y capa `src/datos/` (con modo demo en
+     memoria para probar sin Firebase).
+  2. Firebase: entrar con Google, hogar e invitación, reglas.
+  3. Platos (lista y editar).
+  4. Semana (plantilla y hoja de elegir plato).
+  5. Compra (lista calculada, casillas compartidas, extras, nueva compra).
+  6. Sin conexión probado y publicar en Firebase Hosting.
+- **Fase 2**: Variedad y fruta de temporada del Levante.
+
+## Pendiente de Fabio
+- Crear el proyecto de Firebase con su cuenta personal (se le guiará paso a
+  paso en la fase 1.2).
+- Dar acceso de escritura al repositorio `fabio291090/Alimentacion` a las
+  sesiones de Claude Code.
+
+## Siguiente paso
+Cerrar las decisiones del prototipo y apuntarlas en
+`docs/DISENO_ANALISIS.md`; después, fase 1.1.
