@@ -168,6 +168,12 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Sin conexión: el hogar se recuerda por dispositivo (`localStorage`
   `hogar:{uid}`) y abre sin red. Si no hay hogar recordado y no hay red, no
   se crea uno nuevo (evita hogares duplicados).
+- Ingredientes iniciales (lista de Fabio, 80) en `datos/iniciales.js`;
+  cargados en el hogar real el 30-nov-2026. `datos/cargarIniciales.js` los
+  carga sin duplicar (por nombre sin tildes) desde la consola del navegador
+  con la app abierta y la sesión iniciada. Avena, semillas, nueces y café en
+  «Cereales y galletas»; tofu, hummus y queso fresco batido en «Charcutería
+  y quesos». Solo aceite y sal son «siempre en casa».
 - Probar sin tocar datos reales: `.claude/launch.json` → «demo» (otro puerto,
   sin clave de Firebase, modo demo). «demo-construida» sirve `dist-demo`
   (`VITE_FIREBASE_API_KEY= npx vite build --outDir dist-demo`) para probar
