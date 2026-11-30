@@ -6,3 +6,4 @@ dev-dist/
 .env.*
 *.log
 .DS_Store
+!.env.ejemplo
