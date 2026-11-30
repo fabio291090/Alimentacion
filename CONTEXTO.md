@@ -1,8 +1,7 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 1.2 hecha y proyecto de Firebase
-creado (Firestore en Madrid, reglas publicadas). Falta `.env`, activar Google
-y probarlo con Ainhoa._
+_Actualizado: 30-nov-2026. Estado: fase 1.2 hecha y Firebase funcionando
+(Fabio ya entra con Google). Falta probar la invitación con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -111,13 +110,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   web», Firestore `(default)` en `europe-southwest1`, reglas publicadas.
 - `firebase.json` lleva `location`: sin ella, `deploy` crea la base sola en
   EE. UU. (`nam5`) si no existe.
-- Config web: `npx firebase apps:sdkconfig WEB` (va en `.env`, que Claude no
-  puede leer ni escribir).
+- Config web en `.env` (Claude no puede leerlo ni escribirlo). Generarlo con
+  `apps:sdkconfig WEB --json` y PowerShell, nunca copiando la clave del chat:
+  el chat la muestra con «•» y Firebase la rechaza (`api-key-not-valid`).
+- Google activado en Authentication. Si entrar falla, `Entrar.jsx` apunta el
+  error en la consola.
 
 ## Pendiente de Fabio
-- Crear `.env` con la configuración web y activar Google en Authentication
-  (la consola; no se puede desde la línea de comandos).
-- Probar: entra Fabio, invita a Ainhoa, Ainhoa entra y ve el mismo hogar.
+- Probar: Fabio invita a Ainhoa, Ainhoa entra y ve el mismo hogar.
 
 ## Código
 - `src/datos/index.js` usa `firebase.js` si hay `.env` con

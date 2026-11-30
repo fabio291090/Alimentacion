@@ -12,6 +12,7 @@ export default function Entrar() {
     } catch (e) {
       // Cerrar la ventana de Google no es un error.
       if (e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request') return
+      console.error('No se pudo entrar', e)
       setError('No se pudo entrar. Revisa la conexión y vuelve a intentarlo.')
     }
   }
