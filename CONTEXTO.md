@@ -108,9 +108,6 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 ## Pendiente de Fabio
 - Crear el proyecto de Firebase con su cuenta personal (se le guiará paso a
   paso en la fase 1.2).
-- Dar acceso de escritura al repositorio `fabio291090/Alimentacion` a las
-  sesiones de Claude Code.
 
 ## Siguiente paso
 Fase 1.1: proyecto Vite + PWA, tokens y capa `src/datos/` con modo demo.
-Antes, dar acceso de escritura al repositorio (ver «Pendiente de Fabio»).
