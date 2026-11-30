@@ -1,7 +1,7 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 1.2 hecha y Firebase funcionando
-(Fabio ya entra con Google). Falta probar la invitación con Ainhoa._
+_Actualizado: 30-nov-2026. Estado: fase 1.3 hecha (Platos: lista, buscar,
+editar, borrar). Firebase funcionando; falta probar la invitación con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -99,7 +99,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   1. (Hecha) Proyecto Vite + PWA, tokens y capa `src/datos/` (con modo demo
      en memoria para probar sin Firebase).
   2. (Hecha en código) Firebase: entrar con Google, hogar e invitación, reglas.
-  3. Platos (lista y editar).
+  3. (Hecha) Platos (lista y editar).
   4. Semana (plantilla y hoja de elegir plato).
   5. Compra (lista calculada, casillas compartidas, extras, nueva compra).
   6. Sin conexión probado y publicar en Firebase Hosting.
@@ -138,7 +138,17 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Reglas en `firestore.rules`; `npm run probar-reglas` (emulador, 8 pruebas
   en `pruebas/reglas.test.js`); `npm run publicar-reglas` para subirlas.
 - Sin router: `App.jsx` cambia de pantalla con un estado. Sin sesión,
-  pantalla Entrar; los círculos de la cabecera abren Hogar.
+  pantalla Entrar; los círculos de la cabecera abren Hogar; `editando`
+  abre `EditarPlato` (las pantallas reciben `alEditarPlato(plato|null)`).
+- Componentes: `Hoja` (hoja inferior con velo, Escape y `pie`; sirve para
+  «Elegir plato»), `Etiqueta` (ficha de color), `SiluetaFilas` (carga).
+  `normalizar` y `porNombre` (en `datos/texto.js`) para buscar sin tildes.
+- Editar plato: los ingredientes nuevos o retocados se guardan al pulsar
+  «Guardar plato» (id propio desde el principio). Borrar se confirma en una
+  hoja (papelera en la cabecera, en vez del menú de tres puntos del
+  prototipo). Si hay cambios, cerrar pregunta antes.
+- Probar sin tocar datos reales: `.claude/launch.json` → «demo» (otro puerto,
+  sin clave de Firebase, modo demo).
 - Fuentes en `public/fuentes/`, sacadas del prototipo. `iconos.woff2` solo
   trae los iconos del prototipo: si hace falta uno nuevo, hay que generar
   otra vez ese archivo.
@@ -150,5 +160,5 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Cuando Fabio confirme que Firebase funciona: fase 1.3, Platos (lista y
-editar).
+Fase 1.4, Semana: bloque «Hoy», resto de días y hoja «Elegir plato» (usar
+`Hoja`).

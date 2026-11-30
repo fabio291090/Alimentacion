@@ -25,3 +25,4 @@ export const {
 
 export { DIAS, MOMENTOS, SECCIONES, ETIQUETAS, diaDeHoy } from './catalogo.js'
 export { useDatos } from './useDatos.js'
+export { normalizar, porNombre } from './texto.js'

@@ -37,9 +37,13 @@
   --texto: #1b1d1b;
   --texto-suave: #5d625e;
   --aviso: #b3261e;
+  --sobre-aviso: #ffffff;
   --linea: rgb(27 29 27 / 0.09);
   --sombra: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
   --sombra-fab: 0 3px 8px rgb(0 0 0 / 0.18);
+  --sombra-segm: 0 1px 2px rgb(0 0 0 / 0.1);
+  --opacidad-tenue: 0.6;
+  --opacidad-asa: 0.4;
   --velo: rgb(0 0 0 / 0.38);
   --silueta: #e7e5df;
   --brillo: rgb(255 255 255 / 0.7);
@@ -77,10 +81,16 @@
   --peso-titulo: 700;
   --interlineado: 1.4;
   --icono: 20px;
+  --icono-et: 15px;
+  --icono-vacio: 40px;
 
   /* Espacios */
+  --e-0-5: 2px;
+  --e-0-75: 3px;
   --e-1: 4px;
+  --e-1-5: 6px;
   --e-2: 8px;
+  --e-2-5: 10px;
   --e-3: 12px;
   --e-3-5: 14px;
   --e-4: 16px;
@@ -108,9 +118,16 @@
   --entrar-texto-ancho: 260px;
   --silueta-titulo: 28px;
   --silueta-bloque: 150px;
+  --silueta-linea: 12px;
+  --silueta-linea-peq: 10px;
+  --fab-alto: 52px;
+  --asa-ancho: 36px;
+  --asa-alto: 4px;
+  --hoja-alto-max: 85dvh;
 
   /* Radios */
   --r-peq: 10px;
+  --r-segm: 9px;
   --r-campo: 12px;
   --r-boton: 14px;
   --r: 16px;
@@ -140,6 +157,7 @@
     --texto: #e5e7e3;
     --texto-suave: #a4aaa5;
     --aviso: #f2b8b5;
+    --sobre-aviso: #601410;
     --linea: rgb(255 255 255 / 0.08);
     --sombra: none;
     --silueta: #262926;

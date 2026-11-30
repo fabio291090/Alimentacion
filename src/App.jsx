@@ -6,6 +6,7 @@ import Platos from './pantallas/Platos.jsx'
 import Compra from './pantallas/Compra.jsx'
 import Entrar from './pantallas/Entrar.jsx'
 import Hogar from './pantallas/Hogar.jsx'
+import EditarPlato from './pantallas/EditarPlato.jsx'
 
 const PANTALLAS = { semana: Semana, platos: Platos, compra: Compra }
 
@@ -13,6 +14,8 @@ export default function App() {
   const usuario = useDatos(observarSesion)
   const [pantalla, setPantalla] = useState('semana')
   const [verHogar, setVerHogar] = useState(false)
+  // { plato } mientras se edita uno (plato null si es nuevo).
+  const [editando, setEditando] = useState(null)
 
   // Mientras se comprueba la sesión y se abre el hogar.
   if (usuario === undefined) {
@@ -44,10 +47,18 @@ export default function App() {
     )
   }
 
+  if (editando) {
+    return (
+      <div className="app">
+        <EditarPlato plato={editando.plato} alVolver={() => setEditando(null)} />
+      </div>
+    )
+  }
+
   const Pantalla = PANTALLAS[pantalla]
   return (
     <div className="app">
-      <Pantalla alAbrirHogar={() => setVerHogar(true)} />
+      <Pantalla alAbrirHogar={() => setVerHogar(true)} alEditarPlato={(plato) => setEditando({ plato })} />
       <BarraInferior actual={pantalla} alCambiar={setPantalla} />
     </div>
   )

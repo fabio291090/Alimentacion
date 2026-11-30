@@ -1,0 +1,399 @@
+import { useMemo, useState } from 'react'
+import Hoja from '../componentes/Hoja.jsx'
+import Icono from '../componentes/Icono.jsx'
+import {
+  ETIQUETAS,
+  SECCIONES,
+  borrarPlato,
+  escucharIngredientes,
+  guardarIngrediente,
+  guardarPlato,
+  normalizar,
+  porNombre,
+  useDatos,
+} from '../datos/index.js'
+
+const TIPOS = [
+  ['comida', 'Comida'],
+  ['cena', 'Cena'],
+  ['ambos', 'Las dos'],
+]
+
+// `plato` es null para uno nuevo.
+export default function EditarPlato({ plato, alVolver }) {
+  const guardados = useDatos(escucharIngredientes)
+  const [nombre, setNombre] = useState(plato?.nombre ?? '')
+  const [tipo, setTipo] = useState(plato?.tipo ?? 'comida')
+  const [etiquetas, setEtiquetas] = useState(plato?.etiquetas ?? [])
+  const [lista, setLista] = useState(plato?.ingredientes ?? [])
+  // Ingredientes nuevos o retocados: se guardan al pulsar «Guardar plato».
+  const [cambiados, setCambiados] = useState({})
+  const [hoja, setHoja] = useState(null)
+  const [tocado, setTocado] = useState(false)
+  const [aviso, setAviso] = useState('')
+
+  const ingredientes = useMemo(() => {
+    const m = new Map((guardados ?? []).map((i) => [i.id, i]))
+    for (const i of Object.values(cambiados)) m.set(i.id, i)
+    return m
+  }, [guardados, cambiados])
+
+  function cambiar(fn) {
+    return (...args) => {
+      setTocado(true)
+      setAviso('')
+      fn(...args)
+    }
+  }
+
+  const alternarEtiqueta = cambiar((clave) => {
+    const nuevas = new Set(etiquetas)
+    if (nuevas.has(clave)) nuevas.delete(clave)
+    else nuevas.add(clave)
+    // Siempre en el orden del catálogo.
+    setEtiquetas(Object.keys(ETIQUETAS).filter((k) => nuevas.has(k)))
+  })
+
+  const quitar = cambiar((ingredienteId) => {
+    setLista((l) => l.filter((i) => i.ingredienteId !== ingredienteId))
+  })
+
+  const anadir = cambiar((ingrediente) => {
+    setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '' }])
+    setHoja(null)
+  })
+
+  const guardarIng = cambiar((ingrediente, nuevo) => {
+    setCambiados((c) => ({ ...c, [ingrediente.id]: ingrediente }))
+    if (nuevo) setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '' }])
+    setHoja(null)
+  })
+
+  function guardar(e) {
+    e.preventDefault()
+    const limpio = nombre.trim()
+    if (!limpio) {
+      setAviso('Ponle un nombre al plato.')
+      document.getElementById('nombre-plato')?.focus()
+      return
+    }
+    for (const ing of Object.values(cambiados)) guardarIngrediente(ing)
+    guardarPlato({
+      ...(plato && { id: plato.id }),
+      nombre: limpio,
+      tipo,
+      etiquetas,
+      ingredientes: lista,
+    })
+    alVolver()
+  }
+
+  function cerrar() {
+    if (tocado) setHoja({ tipo: 'salir' })
+    else alVolver()
+  }
+
+  return (
+    <>
+      <header className="cabecera">
+        <button type="button" className="icono-btn pulsable" onClick={cerrar} aria-label="Cerrar sin guardar">
+          <Icono nombre="close" />
+        </button>
+        <h1 className="cabecera-titulo cabecera-titulo-peq">{plato ? 'Editar plato' : 'Nuevo plato'}</h1>
+        {plato && (
+          <button type="button" className="icono-btn pulsable" onClick={() => setHoja({ tipo: 'borrar' })} aria-label="Borrar plato">
+            <Icono nombre="delete" />
+          </button>
+        )}
+      </header>
+
+      <main className="cuerpo">
+        <form id="form-plato" onSubmit={guardar} noValidate>
+          <div className="campo">
+            <input
+              id="nombre-plato"
+              autoComplete="off"
+              autoFocus={!plato}
+              placeholder=" "
+              value={nombre}
+              onChange={cambiar((e) => setNombre(e.target.value))}
+            />
+            <label htmlFor="nombre-plato">Nombre</label>
+          </div>
+        </form>
+
+        <h2 className="seccion-t" id="t-tipo">Cuándo se come</h2>
+        <div className="segm" role="radiogroup" aria-labelledby="t-tipo">
+          {TIPOS.map(([clave, texto]) => (
+            <button
+              key={clave}
+              type="button"
+              role="radio"
+              aria-checked={tipo === clave}
+              className={tipo === clave ? 'segm-elegido' : ''}
+              onClick={cambiar(() => setTipo(clave))}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
+
+        <h2 className="seccion-t">Etiquetas</h2>
+        <div className="etq-sel">
+          {Object.entries(ETIQUETAS).map(([clave, e]) => {
+            const puesta = etiquetas.includes(clave)
+            return (
+              <button
+                key={clave}
+                type="button"
+                aria-pressed={puesta}
+                className={`et g-${e.grupo} pulsable ${puesta ? '' : 'et-quitada'}`}
+                onClick={() => alternarEtiqueta(clave)}
+              >
+                <Icono nombre={puesta ? 'check' : e.icono} />
+                {e.nombre}
+              </button>
+            )
+          })}
+        </div>
+
+        <h2 className="seccion-t">Ingredientes · {lista.length}</h2>
+        <div className="tarjeta">
+          {lista.map(({ ingredienteId }) => {
+            const ing = ingredientes.get(ingredienteId)
+            if (!ing) {
+              return (
+                <div key={ingredienteId} className="fila">
+                  <div className="fila-txt silueta-lineas">
+                    <div className="silueta silueta-linea" />
+                  </div>
+                </div>
+              )
+            }
+            return (
+              <div key={ingredienteId} className="fila">
+                <button
+                  type="button"
+                  className="fila-txt boton-texto"
+                  onClick={() => setHoja({ tipo: 'ingrediente', ingrediente: ing })}
+                >
+                  <span className="fila-nombre">
+                    {ing.nombre}
+                    {ing.siempreEnCasa && <span className="ficha-casa">Siempre en casa</span>}
+                  </span>
+                  <span className="fila-sec">{ing.seccion}</span>
+                </button>
+                <button type="button" className="icono-btn pulsable" onClick={() => quitar(ingredienteId)} aria-label={`Quitar ${ing.nombre}`}>
+                  <Icono nombre="close" />
+                </button>
+              </div>
+            )
+          })}
+          <button type="button" className="fila fila-boton fila-accion pulsable" onClick={() => setHoja({ tipo: 'anadir' })}>
+            <Icono nombre="add" />
+            Añadir ingrediente
+          </button>
+        </div>
+        <p className="nota-texto">
+          Al añadir un ingrediente nuevo se elige su sección de Mercadona una vez;
+          los platos que lo usen lo recuerdan. Lo que está «siempre en casa» no va
+          a la compra.
+        </p>
+      </main>
+
+      <div className="pie">
+        {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
+        <button type="submit" form="form-plato" className="boton pulsable">Guardar plato</button>
+      </div>
+
+      {hoja?.tipo === 'anadir' && (
+        <HojaAnadir
+          ingredientes={ingredientes}
+          yaEstan={new Set(lista.map((i) => i.ingredienteId))}
+          alElegir={anadir}
+          alCrear={(texto) => setHoja({
+            tipo: 'ingrediente',
+            nuevo: true,
+            ingrediente: {
+              id: crypto.randomUUID(),
+              nombre: texto.charAt(0).toLocaleUpperCase('es') + texto.slice(1),
+              seccion: '',
+              siempreEnCasa: false,
+            },
+          })}
+          alCerrar={() => setHoja(null)}
+        />
+      )}
+      {hoja?.tipo === 'ingrediente' && (
+        <HojaIngrediente
+          ingrediente={hoja.ingrediente}
+          nuevo={!!hoja.nuevo}
+          alGuardar={(ing) => guardarIng(ing, !!hoja.nuevo)}
+          alCerrar={() => setHoja(null)}
+        />
+      )}
+      {hoja?.tipo === 'borrar' && (
+        <Hoja
+          titulo={`¿Borrar «${plato.nombre}»?`}
+          alCerrar={() => setHoja(null)}
+          pie={(
+            <>
+              <button type="button" className="boton boton-peligro pulsable" onClick={() => { borrarPlato(plato.id); alVolver() }}>
+                <Icono nombre="delete" />
+                Borrar plato
+              </button>
+              <button type="button" className="boton boton-sec pulsable" onClick={() => setHoja(null)}>Cancelar</button>
+            </>
+          )}
+        >
+          <p className="nota-texto hoja-texto">
+            Desaparece del recetario y se quita de los huecos de la semana donde esté.
+            Sus ingredientes se quedan para otros platos.
+          </p>
+        </Hoja>
+      )}
+      {hoja?.tipo === 'salir' && (
+        <Hoja
+          titulo="¿Salir sin guardar?"
+          alCerrar={() => setHoja(null)}
+          pie={(
+            <>
+              <button type="button" className="boton pulsable" onClick={() => setHoja(null)}>Seguir editando</button>
+              <button type="button" className="boton boton-sec pulsable" onClick={alVolver}>Descartar cambios</button>
+            </>
+          )}
+        >
+          <p className="nota-texto hoja-texto">Se perderán los cambios de este plato.</p>
+        </Hoja>
+      )}
+    </>
+  )
+}
+
+// Buscar un ingrediente que ya existe o crear uno nuevo con lo escrito.
+function HojaAnadir({ ingredientes, yaEstan, alElegir, alCrear, alCerrar }) {
+  const [texto, setTexto] = useState('')
+  const q = normalizar(texto)
+  const todos = [...ingredientes.values()]
+  const libres = todos.filter((i) => !yaEstan.has(i.id)).sort(porNombre)
+  const encontrados = q ? libres.filter((i) => normalizar(i.nombre).includes(q)) : libres
+  const existe = todos.some((i) => normalizar(i.nombre) === q)
+
+  function alPulsarTecla(e) {
+    if (e.key !== 'Enter') return
+    e.preventDefault()
+    const exacto = encontrados.find((i) => normalizar(i.nombre) === q)
+    if (exacto) alElegir(exacto)
+    else if (q && !existe) alCrear(texto.trim())
+  }
+
+  return (
+    <Hoja titulo="Añadir ingrediente" alCerrar={alCerrar}>
+      <div className="hoja-fijo">
+        <label className="buscar">
+          <Icono nombre="search" />
+          <input
+            type="search"
+            autoFocus
+            placeholder="Buscar o escribir uno nuevo"
+            aria-label="Buscar o escribir uno nuevo"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={alPulsarTecla}
+          />
+        </label>
+      </div>
+      <div>
+        {q && !existe && (
+          <button type="button" className="fila fila-boton fila-accion" onClick={() => alCrear(texto.trim())}>
+            <Icono nombre="add" />
+            Crear «{texto.trim()}»
+          </button>
+        )}
+        {encontrados.map((i) => (
+          <button key={i.id} type="button" className="fila fila-boton" onClick={() => alElegir(i)}>
+            <span className="fila-txt">
+              <span className="fila-nombre">{i.nombre}</span>
+              <span className="fila-sec">{i.seccion}</span>
+            </span>
+          </button>
+        ))}
+        {!q && libres.length === 0 && (
+          <p className="nota-texto hoja-texto">Escribe el nombre del ingrediente para crearlo.</p>
+        )}
+      </div>
+    </Hoja>
+  )
+}
+
+// Nombre, sección de Mercadona y «Siempre en casa» de un ingrediente.
+function HojaIngrediente({ ingrediente, nuevo, alGuardar, alCerrar }) {
+  const [nombre, setNombre] = useState(ingrediente.nombre)
+  const [seccion, setSeccion] = useState(ingrediente.seccion ?? '')
+  const [casa, setCasa] = useState(!!ingrediente.siempreEnCasa)
+  const [aviso, setAviso] = useState('')
+
+  function listo(e) {
+    e.preventDefault()
+    if (!nombre.trim()) {
+      setAviso('Escribe el nombre del ingrediente.')
+      return
+    }
+    if (!seccion) {
+      setAviso('Elige en qué sección de Mercadona está.')
+      return
+    }
+    alGuardar({ ...ingrediente, nombre: nombre.trim(), seccion, siempreEnCasa: casa })
+  }
+
+  return (
+    <Hoja
+      titulo={nuevo ? 'Nuevo ingrediente' : 'Ingrediente'}
+      alCerrar={alCerrar}
+      pie={(
+        <>
+          {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
+          <button type="submit" form="form-ingrediente" className="boton pulsable">
+            {nuevo ? 'Añadir al plato' : 'Hecho'}
+          </button>
+        </>
+      )}
+    >
+      <form id="form-ingrediente" className="hoja-form" onSubmit={listo} noValidate>
+        <div className="campo">
+          <input
+            id="nombre-ing"
+            autoComplete="off"
+            placeholder=" "
+            value={nombre}
+            onChange={(e) => { setNombre(e.target.value); setAviso('') }}
+          />
+          <label htmlFor="nombre-ing">Nombre</label>
+        </div>
+        <div className="campo">
+          <select
+            id="seccion-ing"
+            autoFocus={nuevo}
+            value={seccion}
+            onChange={(e) => { setSeccion(e.target.value); setAviso('') }}
+          >
+            <option value="" disabled>Elige una sección</option>
+            {SECCIONES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <label htmlFor="seccion-ing">Sección de Mercadona</label>
+          <Icono nombre="expand_more" clase="campo-flecha" />
+        </div>
+        <label className="interruptor">
+          <span className="fila-txt">
+            <span className="fila-nombre">Siempre en casa</span>
+            <span className="fila-sec">Como la sal o el aceite: no se apunta en la compra.</span>
+          </span>
+          <input type="checkbox" checked={casa} onChange={(e) => setCasa(e.target.checked)} />
+        </label>
+        {!nuevo && (
+          <p className="nota-texto">Los cambios valen para todos los platos que lo usan.</p>
+        )}
+      </form>
+    </Hoja>
+  )
+}
