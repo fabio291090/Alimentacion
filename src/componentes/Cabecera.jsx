@@ -3,7 +3,7 @@ import { escucharHogar, useDatos } from '../datos/index.js'
 // Colores de los círculos de cada miembro, por orden de llegada al hogar.
 const COLORES = ['avatar-principal', 'avatar-int']
 
-export default function Cabecera({ titulo, subtitulo }) {
+export default function Cabecera({ titulo, subtitulo, alAbrirHogar }) {
   const hogar = useDatos(escucharHogar)
   const miembros = hogar ? hogar.miembros.map((uid) => hogar.nombres[uid] ?? '?') : []
 
@@ -14,13 +14,18 @@ export default function Cabecera({ titulo, subtitulo }) {
         {subtitulo && <span className="cabecera-sub">{subtitulo}</span>}
       </h1>
       {miembros.length > 0 && (
-        <span className="avatares" aria-label={`Hogar: ${miembros.join(' y ')}`}>
+        <button
+          type="button"
+          className="avatares pulsable"
+          onClick={alAbrirHogar}
+          aria-label={`Hogar: ${miembros.join(' y ')}`}
+        >
           {miembros.map((nombre, i) => (
             <span key={i} className={`avatar ${COLORES[i % COLORES.length]}`} aria-hidden="true">
               {nombre.charAt(0)}
             </span>
           ))}
-        </span>
+        </button>
       )}
     </header>
   )

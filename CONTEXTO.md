@@ -1,7 +1,8 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 1.1 hecha (proyecto, tokens, capa de
-datos en modo demo y esqueleto con barra inferior y 3 pantallas vacías)._
+_Actualizado: 30-nov-2026. Estado: fase 1.2 hecha en código (Firebase, Entrar,
+Hogar e invitación, reglas probadas). Falta que Fabio cree el proyecto de
+Firebase y lo pruebe con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -98,7 +99,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   montar la semana y generar la lista compartida.
   1. (Hecha) Proyecto Vite + PWA, tokens y capa `src/datos/` (con modo demo
      en memoria para probar sin Firebase).
-  2. Firebase: entrar con Google, hogar e invitación, reglas.
+  2. (Hecha en código) Firebase: entrar con Google, hogar e invitación, reglas.
   3. Platos (lista y editar).
   4. Semana (plantilla y hoja de elegir plato).
   5. Compra (lista calculada, casillas compartidas, extras, nueva compra).
@@ -106,13 +107,17 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - **Fase 2**: Variedad y fruta de temporada del Levante.
 
 ## Pendiente de Fabio
-- Crear el proyecto de Firebase con su cuenta personal (se le guiará paso a
-  paso en la fase 1.2).
+- Crear el proyecto de Firebase (pasos en el resumen de la sesión 1.2):
+  Google activado en Authentication, Firestore en `europe-southwest1`,
+  `.env` con la configuración web, `npx firebase login`,
+  `npx firebase use <id>` y `npm run publicar-reglas`.
+- Probar: entra Fabio, invita a Ainhoa, Ainhoa entra y ve el mismo hogar.
 
-## Código (fase 1.1)
-- `src/datos/index.js` reexporta `demo.js` (en memoria, se pierde al
-  recargar). En la 1.2 se cambia esa línea por `firebase.js` con las mismas
-  funciones: `observarSesion`, `entrar`, `salir`, `escucharHogar`,
+## Código
+- `src/datos/index.js` usa `firebase.js` si hay `.env` con
+  `VITE_FIREBASE_API_KEY` y, si no, `demo.js` (en memoria, se pierde al
+  recargar). Plantilla en `.env.ejemplo`. Las dos tienen las mismas
+  funciones: `observarSesion`, `entrar`, `salir`, `escucharHogar`, `invitar`,
   `escucharPlatos`/`guardarPlato`/`borrarPlato`,
   `escucharIngredientes`/`guardarIngrediente`, `escucharPlan`/`guardarHueco`,
   `escucharCompra`/`marcar`/`anadirExtra`/`nuevaCompra`. Las pantallas usan
@@ -120,7 +125,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - `src/datos/catalogo.js`: días, secciones, etiquetas (claves `legumbre`,
   `pescadoAzul`, `pescadoBlanco`, `huevo`, `crucifera`, `hojaVerde`,
   `integral`). La sección del ingrediente se guarda por su nombre.
-- Sin router: `App.jsx` cambia de pantalla con un estado.
+- `observarSesion` entrega `{uid, nombre, email, hogarId}` cuando ya hay
+  hogar (lo busca, se une si está invitado o lo crea); `null` sin sesión.
+  Entrar es con ventana emergente de Google (`signInWithPopup`).
+- Escrituras en Firebase sin esperar al servidor (sin conexión no acaban).
+- Reglas en `firestore.rules`; `npm run probar-reglas` (emulador, 8 pruebas
+  en `pruebas/reglas.test.js`); `npm run publicar-reglas` para subirlas.
+- Sin router: `App.jsx` cambia de pantalla con un estado. Sin sesión,
+  pantalla Entrar; los círculos de la cabecera abren Hogar.
 - Fuentes en `public/fuentes/`, sacadas del prototipo. `iconos.woff2` solo
   trae los iconos del prototipo: si hace falta uno nuevo, hay que generar
   otra vez ese archivo.
@@ -128,8 +140,9 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   apple-touch).
 - `npm audit` avisa de 4 fallos moderados en `workbox-build` (solo se usa al
   construir, no llega al móvil). Arreglarlo baja vite-plugin-pwa de versión:
-  se deja así.
+  se deja así. Con Firebase también avisa de `@grpc/grpc-js`, que Firestore
+  solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Fase 1.2: Firebase (entrar con Google, hogar e invitación, reglas). Fabio
-crea antes el proyecto de Firebase, guiado paso a paso.
+Cuando Fabio confirme que Firebase funciona: fase 1.3, Platos (lista y
+editar).

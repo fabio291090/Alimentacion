@@ -54,10 +54,17 @@
   --int: #8a3f7a;
   --int-f: #f3dfee;
 
+  /* Colores fijos del logo de Google (no cambian con el tema) */
+  --google-rojo: #ea4335;
+  --google-amarillo: #fbbc05;
+  --google-verde: #34a853;
+  --google-azul: #4285f4;
+
   /* Tipografía */
   --fuente-titulo: 'Manrope', 'Inter', system-ui, sans-serif;
   --fuente-texto: 'Inter', system-ui, sans-serif;
   --fuente-iconos: 'Material Symbols Outlined';
+  --t-entrar: 26px;
   --t-pantalla: 22px;
   --t-hoja: 19px;
   --t-bloque: 17px;
@@ -75,9 +82,12 @@
   --e-1: 4px;
   --e-2: 8px;
   --e-3: 12px;
+  --e-3-5: 14px;
   --e-4: 16px;
   --e-5: 20px;
   --e-6: 24px;
+  --campo-arriba: 22px;
+  --campo-izquierda: 15px;
   --cabecera-alto: 64px;
   --cabecera-arriba: 18px;
   --cabecera-abajo: 10px;
@@ -89,9 +99,20 @@
   --pildora-ancho: 60px;
   --pildora-alto: 30px;
   --borde-foco: 2px;
+  --avatar-grande: 36px;
+  --icono-btn: 40px;
+  --toque-min: 48px;
+  --logo: 72px;
+  --logo-icono: 38px;
+  --r-logo: 22px;
+  --entrar-texto-ancho: 260px;
+  --silueta-titulo: 28px;
+  --silueta-bloque: 150px;
 
   /* Radios */
   --r-peq: 10px;
+  --r-campo: 12px;
+  --r-boton: 14px;
   --r: 16px;
   --r-hoy: 20px;
   --r-hoja: 24px;

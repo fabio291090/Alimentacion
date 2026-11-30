@@ -87,7 +87,7 @@ const datos = crearDatos()
 // ===== Avisos a quien escucha (como onSnapshot de Firestore) =====
 const oyentes = { sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(), compra: new Set() }
 const foto = {
-  sesion: () => (datos.usuario ? { ...datos.usuario } : null),
+  sesion: () => (datos.usuario ? { ...datos.usuario, hogarId: datos.hogar.id } : null),
   hogar: () => structuredClone(datos.hogar),
   platos: () => structuredClone([...datos.platos.values()]),
   ingredientes: () => structuredClone([...datos.ingredientes.values()]),
@@ -115,6 +115,11 @@ export async function salir() {
   avisar('sesion')
 }
 export const escucharHogar = (aviso) => escuchar('hogar', aviso)
+export async function invitar(email) {
+  const limpio = email.trim().toLowerCase()
+  if (!datos.hogar.invitados.includes(limpio)) datos.hogar.invitados.push(limpio)
+  avisar('hogar')
+}
 
 // ===== Platos e ingredientes =====
 export const escucharPlatos = (aviso) => escuchar('platos', aviso)

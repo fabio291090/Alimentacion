@@ -1,9 +1,9 @@
 import Cabecera from '../componentes/Cabecera.jsx'
 
-export default function Compra() {
+export default function Compra({ alAbrirHogar }) {
   return (
     <>
-      <Cabecera titulo="Compra" subtitulo="De la semana actual" />
+      <Cabecera alAbrirHogar={alAbrirHogar} titulo="Compra" subtitulo="De la semana actual" />
       <main className="cuerpo" />
     </>
   )

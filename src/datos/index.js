@@ -1,10 +1,15 @@
 // Única puerta de datos para las pantallas.
-// Para pasar a Firebase (fase 1.2) se cambia solo la línea de './demo.js'.
-export {
+// Con .env (VITE_FIREBASE_API_KEY) usa Firebase; sin él, el modo demo en memoria.
+const fuente = import.meta.env.VITE_FIREBASE_API_KEY
+  ? await import('./firebase.js')
+  : await import('./demo.js')
+
+export const {
   observarSesion,
   entrar,
   salir,
   escucharHogar,
+  invitar,
   escucharPlatos,
   guardarPlato,
   borrarPlato,
@@ -16,7 +21,7 @@ export {
   marcar,
   anadirExtra,
   nuevaCompra,
-} from './demo.js'
+} = fuente
 
 export { DIAS, MOMENTOS, SECCIONES, ETIQUETAS, diaDeHoy } from './catalogo.js'
 export { useDatos } from './useDatos.js'

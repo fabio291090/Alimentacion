@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// Un hogar solo lo leen y escriben sus miembros.
+// Quien tenga su correo en `invitados` puede unirse una vez.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function sesion() {
+      return request.auth != null;
+    }
+
+    function correo() {
+      return request.auth.token.email.lower();
+    }
+
+    function correoVerificado() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function esMiembro(hogarId) {
+      return sesion()
+        && request.auth.uid in get(/databases/$(db)/documents/hogares/$(hogarId)).data.miembros;
+    }
+
+    match /hogares/{hogarId} {
+      allow read: if sesion() && (
+        request.auth.uid in resource.data.miembros
+        || (correoVerificado() && correo() in resource.data.invitados)
+      );
+
+      allow create: if sesion()
+        && request.resource.data.miembros == [request.auth.uid]
+        && request.resource.data.invitados == []
+        && request.resource.data.keys().hasOnly(['nombre', 'miembros', 'invitados', 'nombres']);
+
+      allow update: if sesion() && (
+        // Un miembro puede cambiarlo todo menos dejar el hogar sin miembros.
+        (request.auth.uid in resource.data.miembros
+          && request.resource.data.miembros.size() > 0)
+        // Un invitado solo puede unirse: añade su uid, quita su correo y pone su nombre.
+        || (correoVerificado()
+          && correo() in resource.data.invitados
+          && !(request.auth.uid in resource.data.miembros)
+          && request.resource.data.miembros == resource.data.miembros.concat([request.auth.uid])
+          && request.resource.data.invitados == resource.data.invitados.removeAll([correo()])
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['miembros', 'invitados', 'nombres'])
+          && request.resource.data.nombres.diff(resource.data.nombres).affectedKeys()
+               .hasOnly([request.auth.uid]))
+      );
+
+      allow delete: if false;
+
+      match /{coleccion}/{doc} {
+        allow read, write: if esMiembro(hogarId);
+      }
+    }
+  }
+}

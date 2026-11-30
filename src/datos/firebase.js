@@ -1,0 +1,197 @@
+// Datos en Firebase: Auth con Google y Firestore con caché sin conexión.
+// Mismas funciones que demo.js. Modelo de datos en CONTEXTO.md.
+import { initializeApp } from 'firebase/app'
+import {
+  GoogleAuthProvider,
+  getAuth,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth'
+import {
+  arrayRemove,
+  arrayUnion,
+  collection,
+  doc,
+  getDocs,
+  initializeFirestore,
+  limit,
+  onSnapshot,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  query,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore'
+import { DIAS } from './catalogo.js'
+
+const app = initializeApp({
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+})
+const auth = getAuth(app)
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+})
+
+const id = () => crypto.randomUUID()
+
+// Sin conexión, la promesa de una escritura no termina hasta sincronizar:
+// se lanza y no se espera. El dato ya está en la caché local.
+function escribir(promesa) {
+  promesa.catch((error) => console.error('No se pudo guardar', error))
+}
+
+// ===== Sesión y hogar =====
+let usuario = null
+let planActual = null // última semana recibida, para borrarPlato
+
+async function buscarOCrearHogar(u) {
+  const email = (u.email ?? '').toLowerCase()
+  const nombre = u.displayName?.split(' ')[0] || email.split('@')[0]
+  const hogares = collection(db, 'hogares')
+
+  const mio = await getDocs(query(hogares, where('miembros', 'array-contains', u.uid), limit(1)))
+  if (!mio.empty) return mio.docs[0].id
+
+  const invitado = await getDocs(query(hogares, where('invitados', 'array-contains', email), limit(1)))
+  if (!invitado.empty) {
+    const ref = invitado.docs[0].ref
+    await updateDoc(ref, {
+      miembros: arrayUnion(u.uid),
+      invitados: arrayRemove(email),
+      [`nombres.${u.uid}`]: nombre,
+    })
+    return ref.id
+  }
+
+  const hogarId = id()
+  await setDoc(doc(hogares, hogarId), {
+    nombre: 'Casa',
+    miembros: [u.uid],
+    invitados: [],
+    nombres: { [u.uid]: nombre },
+  })
+  return hogarId
+}
+
+export function observarSesion(aviso) {
+  return onAuthStateChanged(auth, async (u) => {
+    if (!u) {
+      usuario = null
+      aviso(null)
+      return
+    }
+    try {
+      const hogarId = await buscarOCrearHogar(u)
+      usuario = { uid: u.uid, nombre: u.displayName ?? '', email: (u.email ?? '').toLowerCase(), hogarId }
+      aviso({ ...usuario })
+    } catch (error) {
+      console.error('No se pudo abrir el hogar', error)
+      usuario = null
+      aviso(null)
+    }
+  })
+}
+
+export async function entrar() {
+  await signInWithPopup(auth, new GoogleAuthProvider())
+}
+
+export async function salir() {
+  await signOut(auth)
+}
+
+const ruta = (...partes) => ['hogares', usuario.hogarId, ...partes].join('/')
+
+export function escucharHogar(aviso) {
+  return onSnapshot(doc(db, ruta()), (d) => aviso(d.exists() ? { id: d.id, ...d.data() } : null))
+}
+
+export async function invitar(email) {
+  const limpio = email.trim().toLowerCase()
+  escribir(updateDoc(doc(db, ruta()), { invitados: arrayUnion(limpio) }))
+}
+
+// ===== Colecciones =====
+function escucharColeccion(nombre, aviso, clave = 'id') {
+  return onSnapshot(collection(db, ruta(nombre)), (s) =>
+    aviso(s.docs.map((d) => ({ ...d.data(), [clave]: d.id }))),
+  )
+}
+
+export const escucharPlatos = (aviso) => escucharColeccion('platos', aviso)
+export async function guardarPlato(plato) {
+  const { id: platoId = id(), ...datos } = plato
+  escribir(setDoc(doc(db, ruta('platos', platoId)), datos))
+  return platoId
+}
+export async function borrarPlato(platoId) {
+  const batch = writeBatch(db)
+  batch.delete(doc(db, ruta('platos', platoId)))
+  // Deja vacíos los huecos de la semana que lo usaban.
+  const cambios = {}
+  for (const { clave } of DIAS) {
+    for (const m of ['comida', 'cena']) {
+      if (planActual?.[clave]?.[m] === platoId) cambios[clave] = { ...cambios[clave], [m]: null }
+    }
+  }
+  if (Object.keys(cambios).length) batch.set(doc(db, ruta('plan', 'semana')), cambios, { merge: true })
+  escribir(batch.commit())
+}
+
+export const escucharIngredientes = (aviso) => escucharColeccion('ingredientes', aviso)
+export async function guardarIngrediente(ingrediente) {
+  const { id: ingId = id(), ...datos } = ingrediente
+  escribir(setDoc(doc(db, ruta('ingredientes', ingId)), datos))
+  return ingId
+}
+
+// ===== Plan semanal =====
+const semanaVacia = () =>
+  Object.fromEntries(DIAS.map(({ clave }) => [clave, { comida: null, cena: null }]))
+export function escucharPlan(aviso) {
+  return onSnapshot(doc(db, ruta('plan', 'semana')), (d) => {
+    const vacia = semanaVacia()
+    const datos = d.exists() ? d.data() : {}
+    planActual = Object.fromEntries(
+      Object.entries(vacia).map(([dia, huecos]) => [dia, { ...huecos, ...datos[dia] }]),
+    )
+    aviso(planActual)
+  })
+}
+export async function guardarHueco(dia, momento, platoId) {
+  escribir(setDoc(doc(db, ruta('plan', 'semana')), { [dia]: { [momento]: platoId ?? null } }, { merge: true }))
+}
+
+// ===== Compra (solo marcas y extras; la lista se calcula) =====
+export const escucharCompra = (aviso) => escucharColeccion('compra', aviso, 'clave')
+export async function marcar(clave, marcado) {
+  escribir(setDoc(
+    doc(db, ruta('compra', clave)),
+    { marcado, marcadoPor: marcado ? usuario.uid : null },
+    { merge: true },
+  ))
+}
+export async function anadirExtra({ nombre, seccion }) {
+  const clave = id()
+  escribir(setDoc(doc(db, ruta('compra', clave)), {
+    extra: true, nombre, seccion, marcado: false, marcadoPor: null,
+  }))
+  return clave
+}
+export async function nuevaCompra() {
+  const s = await getDocs(collection(db, ruta('compra')))
+  const batch = writeBatch(db)
+  s.forEach((d) => {
+    const c = d.data()
+    if (!c.extra || c.marcado) batch.delete(d.ref)
+  })
+  escribir(batch.commit())
+}
