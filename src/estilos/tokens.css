@@ -44,9 +44,6 @@
   --sombra-segm: 0 1px 2px rgb(0 0 0 / 0.1);
   --opacidad-tenue: 0.6;
   --opacidad-asa: 0.4;
-  --opacidad-hoy: 0.75;
-  --hoy-ficha: rgb(255 255 255 / 0.16);
-  --hoy-brillo: rgb(255 255 255 / 0.12);
   --bloque-pista: rgb(0 0 0 / 0.07);
   --bloque-ficha: #ffffff;
   --bloque-silueta: rgb(0 0 0 / 0.06);
@@ -162,8 +159,6 @@
   --avatar-quien: 22px;
   --progreso-alto: 4px;
   --silueta-progreso: 30px;
-  --hoy-circulo: 200px;
-  --hoy-circulo-fuera: -60px;
   --silueta-cifra: 28px;
   --mes-ancho: 92px;
   --icono-btn-peq: 32px;
@@ -229,8 +224,6 @@
     --sombra: none;
     --silueta: #262926;
     --brillo: rgb(255 255 255 / 0.06);
-    --hoy-ficha: rgb(58 18 8 / 0.1);
-    --hoy-brillo: rgb(255 255 255 / 0.3);
     --bloque-pista: rgb(255 255 255 / 0.08);
     --bloque-ficha: rgb(255 255 255 / 0.07);
     --bloque-silueta: rgb(255 255 255 / 0.05);

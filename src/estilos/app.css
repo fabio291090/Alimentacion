@@ -892,26 +892,35 @@ button.avatares {
   margin-top: var(--e-1);
   padding: var(--e-2) var(--e-4) var(--e-4);
   border-radius: var(--r-hoy);
-  background: var(--principal);
-  color: var(--sobre-principal);
+  background: var(--principal-suave);
+  color: var(--texto);
 }
 
-.hoy::after {
-  content: '';
-  position: absolute;
-  top: var(--hoy-circulo-fuera);
-  right: var(--hoy-circulo-fuera);
-  width: var(--hoy-circulo);
-  height: var(--hoy-circulo);
-  border-radius: 50%;
-  background: radial-gradient(var(--hoy-brillo), transparent 70%);
-  pointer-events: none;
+/* Aparece suave la primera vez que se abre Semana */
+.hoy-entra {
+  animation: hoy-entra var(--d-aparecer) var(--curva);
+}
+
+@keyframes hoy-entra {
+  from {
+    opacity: 0;
+    transform: translateY(var(--aparecer-y)) scale(var(--escala-aparecer));
+  }
 }
 
 .hoy-dia {
   margin: var(--e-2) 0 0;
   font-size: var(--t-secundario);
-  opacity: var(--opacidad-hoy);
+  font-weight: var(--peso-fuerte);
+  color: var(--principal);
+}
+
+.hoy-linea {
+  height: var(--linea-fina);
+  margin: var(--e-3-5) 0 0;
+  border: 0;
+  background: currentColor;
+  opacity: var(--opacidad-linea-bloque);
 }
 
 .hoy-hueco {
@@ -934,7 +943,7 @@ button.avatares {
 
 .hoy-hueco > .icono {
   margin-top: var(--e-0-5);
-  opacity: var(--opacidad-hoy);
+  color: var(--principal);
 }
 
 .hoy-txt {
@@ -945,7 +954,8 @@ button.avatares {
 
 .hoy-momento {
   font-size: var(--t-mini);
-  opacity: var(--opacidad-hoy);
+  font-weight: var(--peso-fuerte);
+  color: var(--principal);
 }
 
 .hoy-plato {
@@ -955,20 +965,71 @@ button.avatares {
   line-height: var(--interlineado-titulo);
 }
 
+.hoy .chips {
+  margin-top: var(--e-2);
+}
+
+/* Fichas sobre el bloque: fondo claro, nombre en el color del texto e
+   icono en el de su grupo */
 .hoy .et {
-  background: var(--hoy-ficha);
-  color: inherit;
+  background: var(--bloque-ficha);
+  color: var(--texto);
 }
 
-.hoy-iconos {
-  display: flex;
-  gap: var(--e-1);
-  margin-top: var(--e-1);
+.hoy .et.g-leg .icono { color: var(--leg); }
+.hoy .et.g-pes .icono { color: var(--pes); }
+.hoy .et.g-ver .icono { color: var(--ver); }
+.hoy .et.g-int .icono { color: var(--int); }
+.hoy .et.g-hue .icono { color: var(--hue); }
+.hoy .et.g-car .icono { color: var(--car); }
+
+/* Siluetas de Semana mientras carga */
+.silueta-hoy {
+  display: grid;
+  gap: var(--e-2-5);
+  padding-top: var(--e-4);
 }
 
-.hoy-iconos .icono {
-  font-size: var(--icono-et-semana);
-  opacity: var(--opacidad-hoy);
+.silueta-hoy .silueta {
+  background: var(--bloque-silueta);
+}
+
+.silueta-hoy .silueta-linea-peq {
+  width: 22%;
+}
+
+.silueta-plato {
+  width: 80%;
+  height: var(--icono-hueco);
+}
+
+.silueta-corta {
+  width: 60%;
+}
+
+.silueta-dia {
+  width: 18%;
+  margin-bottom: var(--e-1);
+}
+
+.silueta-hueco {
+  display: grid;
+  grid-template-columns: var(--icono-hueco) 1fr var(--circulo-et);
+  gap: var(--e-2);
+  align-items: center;
+  min-height: var(--hueco-alto);
+}
+
+.silueta-circulo-peq,
+.silueta-circulo {
+  width: var(--icono-hueco);
+  height: var(--icono-hueco);
+  border-radius: 50%;
+}
+
+.silueta-circulo {
+  width: var(--circulo-et);
+  height: var(--circulo-et);
 }
 
 /* Semana: resto de días */
@@ -1133,6 +1194,7 @@ button.avatares {
 
 .num-plato {
   flex-shrink: 0;
+  animation: marcar var(--d-saltar) var(--curva);
   display: grid;
   place-items: center;
   width: var(--num-plato);

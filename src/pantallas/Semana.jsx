@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import Cabecera from '../componentes/Cabecera.jsx'
 import Etiqueta from '../componentes/Etiqueta.jsx'
 import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
-import SiluetaFilas from '../componentes/SiluetaFilas.jsx'
+import { vibrar } from '../componentes/vibrar.js'
 import {
   DIAS, ETIQUETAS, MOMENTOS, PLATOS_POR_HUECO, diaDeHoy, escucharPlan, escucharPlatos, guardarHueco,
   idsDelHueco, normalizar, porNombre, useDatos,
@@ -12,28 +12,57 @@ import {
 const ICONO_MOMENTO = { comida: 'light_mode', cena: 'bedtime' }
 const NOMBRE_MOMENTO = { comida: 'Comida', cena: 'Cena' }
 
+// «Hoy» aparece suave solo la primera vez que se abre Semana en esta sesión,
+// no cada vez que se vuelve a la pestaña.
+let hoyYaSalio = false
+
+// «Jueves, 4 de diciembre»
+function fechaDeHoy() {
+  const t = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
+  return t.charAt(0).toLocaleUpperCase('es') + t.slice(1)
+}
+
 export default function Semana({ alAbrirHogar, alEditarPlato }) {
   const plan = useDatos(escucharPlan)
   const platos = useDatos(escucharPlatos)
   // { dia, momento } mientras se elige plato para un hueco.
   const [eligiendo, setEligiendo] = useState(null)
+  const [hoyEntra] = useState(() => !hoyYaSalio)
+  useEffect(() => {
+    hoyYaSalio = true
+  }, [])
 
   const porId = new Map((platos ?? []).map((p) => [p.id, p]))
   // Platos de un hueco (0 a 2), sin los que ya no existen.
   const platosDe = (dia, momento) =>
     idsDelHueco(plan?.[dia]?.[momento]).map((id) => porId.get(id)).filter(Boolean)
-  const llenos = plan && platos
-    ? DIAS.reduce((n, { clave }) => n + MOMENTOS.filter((m) => platosDe(clave, m).length).length, 0)
-    : 0
   const hoy = diaDeHoy()
 
   let cuerpo
   if (plan === undefined || platos === undefined) {
     cuerpo = (
       <>
-        <div className="silueta silueta-bloque" aria-busy="true" />
+        <div className="hoy silueta-hoy" aria-busy="true">
+          <div className="silueta silueta-linea-peq" />
+          <div className="silueta silueta-plato" />
+          <div className="silueta silueta-plato silueta-corta" />
+          <div className="silueta silueta-plato" />
+        </div>
         <h2 className="seccion-t">Resto de la semana</h2>
-        <SiluetaFilas n={5} />
+        <div className="tarjeta" aria-busy="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="fila-dia">
+              <div className="silueta silueta-linea-peq silueta-dia" />
+              {[0, 1].map((j) => (
+                <div key={j} className="silueta-hueco">
+                  <div className="silueta silueta-circulo-peq" />
+                  <div className="silueta silueta-linea" />
+                  <div className="silueta silueta-circulo" />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </>
     )
   } else if (platos.length === 0) {
@@ -52,14 +81,15 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
     const elegir = (dia, momento) => setEligiendo({ dia, momento })
     cuerpo = (
       <>
-        <section className="hoy" aria-label="Hoy">
-          <p className="hoy-dia">Hoy, {DIAS.find((d) => d.clave === hoy).nombre.toLocaleLowerCase('es')}</p>
-          {MOMENTOS.map((m) => {
+        <section className={`hoy ${hoyEntra ? 'hoy-entra' : ''}`} aria-label="Hoy">
+          <p className="hoy-dia">Hoy</p>
+          {MOMENTOS.map((m, i) => {
             const ps = platosDe(hoy, m)
             const ets = etiquetasDe(ps)
             return (
+              <Fragment key={m}>
+              {i > 0 && <hr className="hoy-linea" />}
               <button
-                key={m}
                 type="button"
                 className="hoy-hueco pulsable"
                 onClick={() => elegir(hoy, m)}
@@ -72,12 +102,13 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
                     ? ps.map((p) => <span key={p.id} className="hoy-plato">{p.nombre}</span>)
                     : <span className="hoy-plato">Sin plato</span>}
                   {ets.length > 0 && (
-                    <span className="hoy-iconos">
-                      {ets.map((k) => <Icono key={k} nombre={ETIQUETAS[k].icono} />)}
+                    <span className="chips">
+                      {ets.map((k) => <Etiqueta key={k} clave={k} />)}
                     </span>
                   )}
                 </span>
               </button>
+              </Fragment>
             )
           })}
         </section>
@@ -103,7 +134,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
 
   return (
     <>
-      <Cabecera alAbrirHogar={alAbrirHogar} titulo="Semana" subtitulo={llenos ? `${llenos} comidas y cenas` : ''} />
+      <Cabecera alAbrirHogar={alAbrirHogar} antetitulo={fechaDeHoy()} titulo="Semana" />
       <main className="cuerpo">{cuerpo}</main>
       {eligiendo && (
         <HojaElegir
@@ -206,7 +237,14 @@ function HojaElegir({ dia, momento, platos, actuales, alGuardar, alNuevo, alCerr
               Nuevo plato
             </button>
           )}
-          <button type="button" className="boton pulsable" onClick={() => alGuardar(elegidos)}>
+          <button
+            type="button"
+            className="boton pulsable"
+            onClick={() => {
+              vibrar()
+              alGuardar(elegidos)
+            }}
+          >
             <Icono nombre="check" />
             Hecho
           </button>
