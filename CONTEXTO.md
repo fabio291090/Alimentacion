@@ -2,8 +2,10 @@
 
 _Actualizado: 1-dic-2026. Estado: fase 1 publicada en
 https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
-1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate hechos
-el 1-dic-2026 (sin publicar). Falta la invitación con Ainhoa._
+1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate
+publicados el 1-dic-2026. Rediseño 1 (acabado) hecho en código el
+1-dic-2026, sin publicar (`docs/REDISENO1_ANALISIS.md`). Falta la
+invitación con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -37,7 +39,8 @@ ahí la lista de la compra, compartida en tiempo real entre Fabio y Ainhoa
 3. **Compra**: lista generada desde la semana, agrupada por secciones de
    Mercadona en el orden del recorrido, con casillas, extras a mano y quién
    marcó cada cosa.
-4. **Variedad** (fase 2): resumen semanal (verduras distintas, legumbre,
+4. **Variedad** (fase 2; rediseño 1): verduras distintas y cuántas veces
+   sale cada grupo de etiqueta, con sus días; antes era (legumbre,
    pescado azul, integral) y fruta de temporada del Levante.
 5. Entrar con Google y **Hogar** (miembros e invitar por correo).
 
@@ -180,7 +183,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   pantalla Entrar; los círculos de la cabecera abren Hogar; `editando`
   abre `EditarPlato` (las pantallas reciben `alEditarPlato(plato|null)`).
 - Componentes: `Hoja` (hoja inferior con velo, Escape y `pie`; sirve para
-  «Elegir plato»), `Etiqueta` (ficha de color), `SiluetaFilas` (carga).
+  «Elegir plato»), `Etiqueta` (ficha de color). Siluetas de carga con la forma de cada
+  pantalla, dentro de cada una. Rediseño 1: `Cabecera` acepta
+  `antetitulo` (línea pequeña encima del título, en las cuatro pestañas);
+  `vibrar()` (`componentes/vibrar.js`) al confirmar; `useContar(valor)`
+  (`componentes/useContar.js`) para cifras que cuentan la primera vez;
+  bloque suave `.bloque` con `.cifra-grande` (Compra y Variedad);
+  casilla redonda `.casilla`; etiquetas de las listas en círculo
+  (`.hueco-iconos .ico-et`); nombres en dos líneas.
   `normalizar` y `porNombre` (en `datos/texto.js`) para buscar sin tildes.
 - Editar plato: los ingredientes nuevos o retocados se guardan al pulsar
   «Guardar plato» (id propio desde el principio). Borrar se confirma en una
@@ -220,9 +230,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Variedad: `datos/variedad.js` (`calcularVariedad`) cuenta verduras
   distintas (ingredientes de «Fruta y verdura» menos frutas, patata y
   boniato, por la primera palabra sin tildes) y las veces y días de
-  legumbre, pescado azul e integral; `useVariedad()` en `datos/index.js`.
-  Fruta por mes en `datos/temporada.js` (`FRUTA_TEMPORADA`, `MESES`,
-  `OTRAS_FRUTAS`), fija y orientativa. Pantalla `pantallas/Variedad.jsx`,
+  `grupos` (uno por grupo de `GRUPOS`, con `veces` y `dias` como índices 0
+  = lunes); `useVariedad()` en `datos/index.js`. Fruta y verdura por mes
+  en `datos/temporada.js` (`FRUTA_TEMPORADA`, `VERDURA_TEMPORADA`,
+  `MESES`, `OTRAS_FRUTAS`), fijas y orientativas. Pantalla `pantallas/Variedad.jsx`,
   cuarta pestaña (icono `nutrition`).
 - `iconos.woff2` (regenerado el 1-dic-2026) trae: add, arrow_back,
   autorenew, bakery_dining, bedtime, calendar_view_week, check, check_box,
@@ -237,14 +248,16 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   Material Symbols Outlined con `icon_names=` y la lista completa.
 - El lint ignora `dist-demo`.
 - Platos (1-dic-2026): una línea por plato con los iconos de etiqueta a la
-  derecha y filtros por grupo arriba (`GRUPOS` en `catalogo.js`); Editar
-  plato sigue con fichas de icono y nombre.
+  derecha y filtros por grupo arriba (`GRUPOS` en `catalogo.js`); desde el
+  rediseño 1, selector «Comidas | Cenas» y una sola lista. Editar plato
+  sigue con fichas de icono y nombre, y ✓ en las elegidas.
 - `npm audit` avisa de 4 fallos moderados en `workbox-build` (solo se usa al
   construir, no llega al móvil). Arreglarlo baja vite-plugin-pwa de versión:
   se deja así. Con Firebase también avisa de `@grpc/grpc-js`, que Firestore
   solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Publicar (con el sí de Fabio) y poner las etiquetas nuevas a los platos que
-ya tenéis (por ejemplo Verdura a la crema de calabacín). Ideas para más
+Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:
+vibración, «Hoy» que aparece al abrir, la fila que se aparta en Compra.
+Revisar la tabla de verdura de temporada con el mercado. Ideas para más
 adelante en `docs/DISENO_ANALISIS.md`.

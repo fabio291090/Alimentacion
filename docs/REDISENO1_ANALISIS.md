@@ -3,8 +3,8 @@
 _Inicio: 1-dic-2026. Estado: las cuatro pantallas cerradas en prototipo
 (`docs/prototipos/semana-acabado.html`, `compra-acabado.html`,
 `platos-acabado.html` y `variedad-acabado.html`, 1-dic-2026). Hoja de ruta
-propuesta (sección 7), pendiente de que Fabio la confirme. La app aún no se
-ha tocado._
+confirmada; las cinco fases hechas en código el 1-dic-2026 (commits
+b99bb9c a a576569), sin publicar._
 
 ## 1. Punto de partida
 
@@ -143,7 +143,7 @@ Nada.
 
 Ninguna todavía.
 
-## 7. Hoja de ruta (propuesta, sin confirmar)
+## 7. Hoja de ruta (confirmada y hecha el 1-dic-2026)
 
 1. **Sistema y piezas comunes**: tokens nuevos en `tokens.css` (cifra
    34 px, casilla, antetítulo, rebote, salto); `Cabecera` con antetítulo;
@@ -164,3 +164,11 @@ Ninguna todavía.
 
 Cada fase: lint, build, prueba en el modo demo a 375 px en claro y en
 oscuro, y un commit. Publicar y subir solo con el sí de Fabio, al final.
+
+Cambios respecto al plan: el icono de Verdura en las filas de Variedad es
+`eco` (el de `GRUPOS`), no `potted_plant`. Se quitaron los tokens y estilos
+viejos (`--hoy-ficha`, `--hoy-brillo`, `--t-cifra`, `.progreso`,
+`.rejilla-variedad`…) y `SiluetaFilas`.
+
+No visto en vivo (solo se comprueba en el móvil): la vibración, el rebote
+de la hoja con el dedo, y «Hoy» que aparece solo al abrir la app.
