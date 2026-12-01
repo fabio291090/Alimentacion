@@ -1,8 +1,8 @@
 # Rediseño 1 — acabado premium
 
-_Inicio: 1-dic-2026. Estado: Semana y Compra cerradas en prototipo
-(`docs/prototipos/semana-acabado.html` y `compra-acabado.html`,
-1-dic-2026); faltan Platos y Variedad. La app aún no se ha tocado._
+_Inicio: 1-dic-2026. Estado: Semana, Compra y Platos cerradas en prototipo
+(`docs/prototipos/semana-acabado.html`, `compra-acabado.html` y
+`platos-acabado.html`, 1-dic-2026); falta Variedad. La app aún no se ha tocado._
 
 ## 1. Punto de partida
 
@@ -37,7 +37,7 @@ Compra, Platos, Variedad.
 | Etiquetas con sitio (Hoy, hojas) | Ficha con icono y nombre. Sobre el bloque suave: fondo `--superficie`, texto `--texto`, icono en el color de su grupo |
 | Etiquetas en listas | Icono de 15 px en un círculo de 24 px con el fondo suave del grupo (`--leg-f`…) y el icono en su color; 4 px entre círculos |
 | Nombres largos | Hasta dos líneas (`line-clamp: 2`, interlineado 1,3) en lugar de cortarlos en una |
-| Cabecera | Antetítulo con la fecha («Jueves, 4 de diciembre», 12 px, peso 600, `--texto-suave`) encima del título; fuera el subtítulo de conteo |
+| Cabecera | En todas las pestañas, un antetítulo con contenido encima del título (12 px, peso 600, `--texto-suave`); en Semana, la fecha («Jueves, 4 de diciembre», 12 px, peso 600, `--texto-suave`) encima del título; fuera el subtítulo de conteo |
 | Carga | Siluetas con la forma de la pantalla: el bloque en `--principal-suave` con sus líneas dentro, y filas con círculo de momento, línea y círculo de etiqueta |
 | Casillas | Redondas: círculo de 24 px con borde de 2 px en `--texto-suave` al 70 %; marcada, relleno `--principal` con ✓ de 16 px en `--sobre-principal` |
 | Cifras protagonistas | Manrope 34 px, peso 700, interlineado 1, cifras tabulares; cuentan de 0 a su valor en 700 ms (salida cúbica) al abrir la pantalla |
@@ -74,6 +74,18 @@ Compra, Platos, Variedad.
 - **Cargando**: silueta del bloque y filas con la casilla redonda.
 - Secciones sin icono.
 
+### Platos
+
+- **Cabecera**: antetítulo «15 en el recetario» encima de «Platos».
+- **Comidas y cenas**: segmentado en pastilla arriba («Comidas · 10 |
+  Cenas · 7», debajo de los filtros) y una sola lista; desaparecen los
+  títulos «Comidas · 10» y «Cenas · 7». Los platos de «las dos» salen en
+  las dos. Con búsqueda o filtro, el segmentado sigue mandando.
+- **Filas**: etiquetas en círculo y nombre en dos líneas (sistema).
+- **Editar plato**: las etiquetas elegidas llevan ✓ (16 px) al final y
+  saltan al tocarlas; `navigator.vibrate(10)` al guardar.
+- **Cargando**: silueta del buscador, de los filtros y filas con círculos.
+
 ## 4. Descartes
 
 - Bloque «Hoy» hondo (degradado oscuro con brillo): Fabio prefiere el suave.
@@ -84,10 +96,11 @@ Compra, Platos, Variedad.
 - Compra con aro de progreso: la barra se lee igual y ocupa menos.
 - Origen sin texto: no se sabe para qué plato es cada cosa.
 - Icono en los títulos de sección de Compra: adorno que no hace falta.
+- Días de la semana debajo de cada plato: más texto en cada fila.
 
 ## 5. Pendiente de prototipar
 
-- Platos y Variedad, con lo decidido en Semana y Compra.
+- Variedad, con lo decidido en Semana, Compra y Platos.
 
 ## 6. Ideas para más adelante
 
