@@ -1,7 +1,8 @@
 # Diseño de la app — decisiones
 
-_Inicio: 30-nov-2026. Estado: todas las pantallas de la fase 1 cerradas en
-el prototipo `docs/prototipos/app.html` (30-nov-2026); la app aún no existe._
+_Inicio: 30-nov-2026. Estado: fase 1 cerrada en `docs/prototipos/app.html`
+(30-nov-2026) y Variedad cerrada en `docs/prototipos/variedad.html`
+(1-dic-2026)._
 
 ## 1. Punto de partida
 App nueva: no hay «Actual». En el prototipo, el móvil de la izquierda es la
@@ -18,7 +19,7 @@ claro/oscuro automático, sin emojis, en español, móvil primero.
 | Tipografía | Manrope 700 títulos (22 px), Inter 15 px texto, 13 px secundario |
 | Superficies | Fondo cálido #F6F5F1, tarjetas blancas con sombra suave solo en claro, radio 16 px |
 | Protagonista | Un bloque «Hoy» en tinta, radio 20 px, solo en Semana |
-| Navegación | Barra inferior: Semana, Platos, Compra (Variedad en fase 2) |
+| Navegación | Barra inferior: Semana, Platos, Compra y Variedad (icono `nutrition`) |
 | Movimiento | Moderado: pulsación .97 en 120 ms, hoja que sube en 280 ms, casilla que salta al marcar, barra que crece en 700 ms, vibración 10 ms al marcar |
 | Carga | Siluetas con brillo cada 1,3 s; nada de «Cargando…» |
 
@@ -63,6 +64,18 @@ integral `bakery_dining`.
   cabecera. Lista viva.
 - **Entrar**: logo, «Menú semanal», «Entrar con Google».
 - **Hogar**: miembros, invitar por correo de Google, salir.
+- **Variedad** (cerrada el 1-dic-2026, `docs/prototipos/variedad.html`):
+  cabecera «Variedad» / «De la semana actual». Bloque «Esta semana» con
+  **cuatro tarjetas** 2×2 (icono y color de su grupo, número en Manrope
+  28 px): Verduras «N distintas», Legumbre, Pescado azul e Integral en
+  «N veces» (sin metas), con los **días** debajo («Lun · Jue · Dom»).
+  **Verduras** = ingredientes distintos de «Fruta y verdura» de la semana,
+  sin las frutas de la tabla de temporada ni patata y boniato. Si falta algo:
+  número en gris y «Ninguna esta semana», **sin rojo**. Debajo, «Verduras de
+  la semana» en fichas verdes. Después, **Fruta de temporada** del Levante
+  en fichas, con el mes y **flechas** para ver otros meses; nota «Levante:
+  Murcia, Valencia y Alicante. Orientativo.» Semana vacía: aviso con icono
+  y la fruta sigue saliendo. Cargando: cuatro tarjetas en silueta.
 
 ## 4. Descartes
 - Semana en «7 días igual» o en tabla: el bloque «Hoy» enseña lo que importa
@@ -72,10 +85,14 @@ integral `bakery_dining`.
 - Lista de platos con filtro: dos bloques seguidos se leen sin tocar nada.
 - Etiquetas con punto o solo texto; movimiento sobrio o expresivo.
 - Terracota y oliva como color principal: chocan con Legumbre y Verdura.
+- Variedad en lista o en bloque oscuro: las tarjetas se leen de un vistazo y
+  el bloque oscuro es solo de Semana. «Sí/No» dice poco y las metas serían
+  inventadas. Avisos en rojo: alarman sin motivo. Fruta con «empieza» o en
+  lista: ocupa más sin aportar mucho.
 - Un color por etiqueta (7): no se distinguen; se agrupan en 4.
 
 ## 5. Pendiente de prototipar
-- Variedad (fase 2).
+- Nada.
 
 ## 6. Ideas para más adelante
 1. (30-nov-2026) Cambiar el orden de las secciones según el recorrido del

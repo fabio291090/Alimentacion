@@ -1,8 +1,9 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 30-nov-2026. Estado: fase 1 terminada y publicada en
-https://alimentacion-semanal.web.app. Falta que Fabio la pruebe en el móvil
-(modo avión) y la invitación con Ainhoa._
+_Actualizado: 1-dic-2026. Estado: fase 1 publicada en
+https://alimentacion-semanal.web.app. Fase 2 (Variedad) hecha en código y
+probada en modo demo; sin publicar todavía. Falta que Fabio la pruebe en el
+móvil (modo avión) y la invitación con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
@@ -105,7 +106,8 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   5. (Hecha) Compra (lista calculada, casillas compartidas, extras, nueva compra).
   6. (Hecha) Sin conexión probado (versión construida, servidor apagado) y
      publicada en Firebase Hosting.
-- **Fase 2**: Variedad y fruta de temporada del Levante.
+- **Fase 2** (hecha en código el 1-dic-2026, sin publicar): Variedad y fruta
+  de temporada del Levante. Diseño en `docs/prototipos/variedad.html`.
 
 ## Firebase
 - Proyecto `alimentacion-semanal` (en `.firebaserc`), app web «Alimentacion
@@ -183,11 +185,26 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   otra vez ese archivo.
 - Iconos de la PWA: `public/icono.svg` y sus PNG (192, 512, maskable,
   apple-touch).
+- Variedad: `datos/variedad.js` (`calcularVariedad`) cuenta verduras
+  distintas (ingredientes de «Fruta y verdura» menos frutas, patata y
+  boniato, por la primera palabra sin tildes) y las veces y días de
+  legumbre, pescado azul e integral; `useVariedad()` en `datos/index.js`.
+  Fruta por mes en `datos/temporada.js` (`FRUTA_TEMPORADA`, `MESES`,
+  `OTRAS_FRUTAS`), fija y orientativa. Pantalla `pantallas/Variedad.jsx`,
+  cuarta pestaña (icono `nutrition`).
+- `iconos.woff2` (regenerado el 1-dic-2026) trae: add, arrow_back,
+  autorenew, bakery_dining, bedtime, calendar_view_week, check, check_box,
+  check_box_outline_blank, chevron_left, chevron_right, close, cloud_off,
+  delete, eco, egg, expand_more, grain, light_mode, logout, menu_book,
+  more_vert, nutrition, person_add, restart_alt, restaurant, search,
+  set_meal, shopping_cart, spa. Para añadir uno, pedir a Google Fonts
+  Material Symbols Outlined con `icon_names=` y la lista completa.
+- El lint ignora `dist-demo`.
 - `npm audit` avisa de 4 fallos moderados en `workbox-build` (solo se usa al
   construir, no llega al móvil). Arreglarlo baja vite-plugin-pwa de versión:
   se deja así. Con Firebase también avisa de `@grpc/grpc-js`, que Firestore
   solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Usarla unos días. Luego fase 2: Variedad (resumen semanal) y fruta de
-temporada del Levante.
+Publicar la fase 2 (`npm run publicar`, con el sí de Fabio) y usarla unos
+días. Ideas para más adelante en `docs/DISENO_ANALISIS.md`.

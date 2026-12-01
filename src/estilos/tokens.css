@@ -92,6 +92,9 @@
   --icono-et-semana: 16px;
   --t-hoy-plato: 19px;
   --interlineado-titulo: 1.25;
+  --t-cifra: 28px;
+  --icono-dato: 18px;
+  --interlineado-cifra: 1.1;
 
   /* Espacios */
   --e-0-5: 2px;
@@ -140,6 +143,9 @@
   --silueta-progreso: 30px;
   --hoy-circulo: 200px;
   --hoy-circulo-fuera: -60px;
+  --silueta-cifra: 28px;
+  --mes-ancho: 92px;
+  --icono-btn-peq: 32px;
 
   /* Radios */
   --r-peq: 10px;

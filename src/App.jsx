@@ -4,11 +4,12 @@ import { observarSesion, useDatos } from './datos/index.js'
 import Semana from './pantallas/Semana.jsx'
 import Platos from './pantallas/Platos.jsx'
 import Compra from './pantallas/Compra.jsx'
+import Variedad from './pantallas/Variedad.jsx'
 import Entrar from './pantallas/Entrar.jsx'
 import Hogar from './pantallas/Hogar.jsx'
 import EditarPlato from './pantallas/EditarPlato.jsx'
 
-const PANTALLAS = { semana: Semana, platos: Platos, compra: Compra }
+const PANTALLAS = { semana: Semana, platos: Platos, compra: Compra, variedad: Variedad }
 
 export default function App() {
   const usuario = useDatos(observarSesion)
