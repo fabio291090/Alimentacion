@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { abrirHoja, soltarHoja } from './historial.js'
 
 // Hoja que sube desde abajo sobre un velo oscuro.
-// Se cierra tocando el velo o con Escape. `pie` va fijo debajo (botones).
+// Se cierra tocando el velo, con Escape o con el botón Atrás del móvil. `pie` va fijo debajo (botones).
 export default function Hoja({ titulo, alCerrar, pie, children }) {
   const hoja = useRef(null)
   const cerrar = useRef(alCerrar)
+  const entrada = useRef(null) // id de su entrada en el historial
+  const montada = useRef(false)
 
   useEffect(() => {
     cerrar.current = alCerrar
@@ -16,7 +19,11 @@ export default function Hoja({ titulo, alCerrar, pie, children }) {
     if (!hoja.current.contains(document.activeElement)) hoja.current.focus()
     const tecla = (e) => e.key === 'Escape' && cerrar.current()
     document.addEventListener('keydown', tecla)
+    montada.current = true
+    if (!entrada.current) entrada.current = abrirHoja(() => cerrar.current())
     return () => {
+      montada.current = false
+      soltarHoja(entrada.current, () => montada.current)
       document.removeEventListener('keydown', tecla)
       antes?.focus?.()
     }

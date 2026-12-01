@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import BarraInferior from './componentes/BarraInferior.jsx'
 import { PESTANAS } from './componentes/pestanas.js'
+import { alAtras, cuandoQuieto } from './componentes/historial.js'
 import { observarSesion, useDatos } from './datos/index.js'
 import Semana from './pantallas/Semana.jsx'
 import Platos from './pantallas/Platos.jsx'
@@ -39,6 +40,7 @@ export default function App() {
   })
   useEffect(() => {
     const alVolver = (e) => {
+      if (alAtras()) return // era de una hoja: ya está cerrada
       const destino = e.state?.app ? e.state : BASE
       const ahora = vistaActual.current
       if (ahora.capa === 'editar' && !destino.capa) {
@@ -67,19 +69,22 @@ export default function App() {
       desdeHistorial.current = false
       return
     }
-    const actual = window.history.state?.app ? window.history.state : BASE
-    if (actual.pantalla === pantalla && actual.capa === capa) return
-    if (!capa && actual.capa && actual.pantalla === pantalla) {
-      window.history.back() // se cierra la capa: el popstate no cambia nada
-    } else if (capa) {
-      window.history.pushState({ app: true, pantalla, capa, nivel: actual.nivel + 1 }, '')
-    } else if (pantalla === 'semana' && actual.nivel > 0) {
-      window.history.go(-actual.nivel)
-    } else if (actual.pantalla !== 'semana' && !actual.capa) {
-      window.history.replaceState({ app: true, pantalla, capa: null, nivel: actual.nivel }, '')
-    } else {
-      window.history.pushState({ app: true, pantalla, capa: null, nivel: actual.nivel + 1 }, '')
-    }
+    // Si una hoja acaba de cerrarse, su back() va primero.
+    cuandoQuieto(() => {
+      const actual = window.history.state?.app ? window.history.state : BASE
+      if (actual.pantalla === pantalla && actual.capa === capa) return
+      if (!capa && actual.capa && actual.pantalla === pantalla) {
+        window.history.back() // se cierra la capa: el popstate no cambia nada
+      } else if (capa) {
+        window.history.pushState({ app: true, pantalla, capa, nivel: actual.nivel + 1 }, '')
+      } else if (pantalla === 'semana' && actual.nivel > 0) {
+        window.history.go(-actual.nivel)
+      } else if (actual.pantalla !== 'semana' && !actual.capa) {
+        window.history.replaceState({ app: true, pantalla, capa: null, nivel: actual.nivel }, '')
+      } else {
+        window.history.pushState({ app: true, pantalla, capa: null, nivel: actual.nivel + 1 }, '')
+      }
+    })
   }, [usuario, pantalla, capa])
 
   // Deslizar a izquierda o derecha cambia de pestaña, sin fin (de Variedad se

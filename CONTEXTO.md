@@ -168,7 +168,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   (1-dic-2026, como Contabilidapp): en `App.jsx`, Semana es la base del
   historial; las otras pestañas se sustituyen entre sí (Atrás vuelve a
   Semana); Hogar y Editar plato se apilan (Atrás las cierra; en Editar
-  plato pregunta si hay cambios, con la prop `atras`). No se desliza con
+  plato pregunta si hay cambios, con la prop `atras`). Las hojas también
+  dejan entrada y Atrás las cierra primero (`componentes/historial.js`;
+  `cuandoQuieto` espera a que se quite la entrada de una hoja antes de tocar
+  el historial). No se desliza con
   una hoja abierta ni sobre los filtros. Orden en `componentes/pestanas.js`.
 - Sin router: `App.jsx` cambia de pantalla con un estado. Sin sesión,
   pantalla Entrar; los círculos de la cabecera abren Hogar; `editando`
