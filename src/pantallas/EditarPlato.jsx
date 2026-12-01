@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
+import { vibrar } from '../componentes/vibrar.js'
 import {
   ETIQUETAS,
   GRUPOS,
@@ -78,6 +79,7 @@ export default function EditarPlato({ plato, atras, alVolver }) {
       document.getElementById('nombre-plato')?.focus()
       return
     }
+    vibrar()
     for (const ing of Object.values(cambiados)) guardarIngrediente(ing)
     guardarPlato({
       ...(plato && { id: plato.id }),
@@ -163,8 +165,9 @@ export default function EditarPlato({ plato, atras, alVolver }) {
                     className={`et g-${e.grupo} pulsable ${puesta ? '' : 'et-quitada'}`}
                     onClick={() => alternarEtiqueta(clave)}
                   >
-                    <Icono nombre={puesta ? 'check' : e.icono} />
+                    <Icono nombre={e.icono} />
                     {e.nombre}
+                    {puesta && <Icono nombre="check" clase="et-ok" />}
                   </button>
                 )
               })}

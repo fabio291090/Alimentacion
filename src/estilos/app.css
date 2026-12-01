@@ -693,6 +693,13 @@ button.avatares {
   cursor: pointer;
 }
 
+/* ✓ al final de la etiqueta elegida; salta al ponerla */
+.etq-sel .et-ok {
+  margin-left: var(--e-0-5);
+  font-size: var(--icono-casilla);
+  animation: marcar var(--d-saltar) var(--curva);
+}
+
 .etq-sel .et.et-quitada {
   background: none;
   color: var(--texto-suave);
@@ -723,6 +730,34 @@ button.avatares {
   color: var(--texto);
   font-weight: var(--peso-fuerte);
   box-shadow: var(--sombra-segm);
+}
+
+/* Platos: Comidas | Cenas debajo de los filtros */
+.segm-dos {
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--e-3);
+}
+
+.seccion-arriba-peq {
+  margin-top: var(--e-3);
+}
+
+.silueta-buscar {
+  height: var(--toque-min);
+  border-radius: var(--r-pildora);
+}
+
+.silueta-filtro {
+  flex-shrink: 0;
+  width: var(--pildora-ancho);
+  height: var(--hueco-alto);
+  border-radius: var(--r-pildora);
+}
+
+.silueta-segm {
+  height: var(--toque-min);
+  margin-top: var(--e-3);
+  border-radius: var(--r-campo);
 }
 
 /* Desplegable con la misma pinta que los campos */

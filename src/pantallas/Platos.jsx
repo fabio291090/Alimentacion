@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import Cabecera from '../componentes/Cabecera.jsx'
 import Icono from '../componentes/Icono.jsx'
-import SiluetaFilas from '../componentes/SiluetaFilas.jsx'
 import {
   ETIQUETAS, GRUPOS, escucharIngredientes, escucharPlatos, normalizar, porNombre, useDatos,
 } from '../datos/index.js'
@@ -12,10 +11,30 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   const [texto, setTexto] = useState('')
   // Grupo de etiqueta elegido en los filtros (leg, pes, ver, int) o null.
   const [grupo, setGrupo] = useState(null)
+  // Lista que se ve: 'comida' o 'cena' (los de «las dos» salen en ambas).
+  const [momento, setMomento] = useState('comida')
 
   let cuerpo
   if (platos === undefined) {
-    cuerpo = <SiluetaFilas n={6} />
+    cuerpo = (
+      <div aria-busy="true">
+        <div className="silueta silueta-buscar" />
+        <div className="filtros">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="silueta silueta-filtro" />)}
+        </div>
+        <div className="silueta silueta-segm" />
+        <div className="tarjeta seccion-arriba-peq">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="fila">
+              <div className="fila-txt">
+                <div className="silueta silueta-linea" />
+              </div>
+              <div className="silueta silueta-circulo" />
+            </div>
+          ))}
+        </div>
+      </div>
+    )
   } else if (platos.length === 0) {
     cuerpo = (
       <div className="vacio-blq">
@@ -39,6 +58,9 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
       .filter((p) => !grupo || p.etiquetas?.some((k) => ETIQUETAS[k]?.grupo === grupo))
       .sort(porNombre)
     const nombreGrupo = GRUPOS.find((g) => g.clave === grupo)?.nombre
+    const comidas = visibles.filter((p) => p.tipo !== 'cena')
+    const cenas = visibles.filter((p) => p.tipo !== 'comida')
+    const lista = momento === 'comida' ? comidas : cenas
 
     cuerpo = (
       <>
@@ -67,13 +89,25 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
             </button>
           ))}
         </div>
-        {visibles.length === 0 && (
+        <div className="segm segm-dos" role="group" aria-label="Ver comidas o cenas">
+          {[['comida', 'Comidas', comidas], ['cena', 'Cenas', cenas]].map(([m, nombre, ps]) => (
+            <button
+              key={m}
+              type="button"
+              className={momento === m ? 'segm-elegido' : ''}
+              aria-pressed={momento === m}
+              onClick={() => setMomento(m)}
+            >
+              {nombre} · {ps.length}
+            </button>
+          ))}
+        </div>
+        {lista.length === 0 && (
           <p className="nota-texto">
-            Ningún plato{q ? ` con «${texto.trim()}»` : ''}{grupo ? ` de ${nombreGrupo.toLocaleLowerCase('es')}` : ''}.
+            Ninguna {momento}{q ? ` con «${texto.trim()}»` : ''}{grupo ? ` de ${nombreGrupo.toLocaleLowerCase('es')}` : ''}.
           </p>
         )}
-        <Bloque titulo="Comidas" platos={visibles.filter((p) => p.tipo !== 'cena')} alEditar={alEditarPlato} />
-        <Bloque titulo="Cenas" platos={visibles.filter((p) => p.tipo !== 'comida')} alEditar={alEditarPlato} />
+        <Lista platos={lista} alEditar={alEditarPlato} />
       </>
     )
   }
@@ -81,8 +115,8 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   return (
     <>
       <Cabecera alAbrirHogar={alAbrirHogar}
+        antetitulo={platos?.length ? `${platos.length} en el recetario` : ''}
         titulo="Platos"
-        subtitulo={platos?.length ? `${platos.length} en el recetario` : ''}
       />
       <div className="zona">
         <main className="cuerpo cuerpo-con-fab">{cuerpo}</main>
@@ -97,13 +131,12 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   )
 }
 
-// «Comidas» o «Cenas». Los platos de «las dos» salen en ambos.
-function Bloque({ titulo, platos, alEditar }) {
+// Comidas o cenas. Los platos de «las dos» salen en ambas.
+function Lista({ platos, alEditar }) {
   if (platos.length === 0) return null
   return (
     <>
-      <h2 className="seccion-t">{titulo} · {platos.length}</h2>
-      <div className="tarjeta">
+      <div className="tarjeta seccion-arriba-peq">
         {platos.map((p) => (
           <button
             key={p.id}
