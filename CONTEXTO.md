@@ -130,7 +130,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `signInWithCredential`. Necesita `GOOGLE_CLIENT_ID` (el «Web client ID»
   de Firebase, público) y que ese cliente tenga como orígenes autorizados
   https://alimentacion-semanal.web.app y http://localhost:5173. Sin él,
-  queda la ventana de Firebase (`signInWithPopup`).
+  queda la ventana de Firebase (`signInWithPopup`). Los orígenes van en
+  «Orígenes autorizados de JavaScript», no en «URIs de redireccionamiento»
+  (si no, error 400 origin_mismatch). Funciona en el móvil desde el
+  1-dic-2026.
 - Google activado en Authentication. Si entrar falla, `Entrar.jsx` apunta el
   error en la consola.
 
