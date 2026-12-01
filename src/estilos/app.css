@@ -182,6 +182,34 @@ button {
   grid-template-rows: auto 1fr;
 }
 
+/* Pestaña actual: no cuenta en la rejilla; recoge los gestos de deslizar.
+   Al deslizar, el contenido entra desde su lado. */
+.vista-pestana {
+  display: contents;
+}
+
+.entra-desde-derecha .cuerpo {
+  animation: entrar-derecha var(--d-hoja) var(--curva);
+}
+
+.entra-desde-izquierda .cuerpo {
+  animation: entrar-izquierda var(--d-hoja) var(--curva);
+}
+
+@keyframes entrar-derecha {
+  from {
+    transform: translateX(var(--desliz));
+    opacity: var(--opacidad-entrar);
+  }
+}
+
+@keyframes entrar-izquierda {
+  from {
+    transform: translateX(calc(-1 * var(--desliz)));
+    opacity: var(--opacidad-entrar);
+  }
+}
+
 /* Botón de los círculos del hogar */
 button.avatares {
   border: 0;

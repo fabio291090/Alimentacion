@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
 import {
@@ -20,8 +20,8 @@ const TIPOS = [
   ['ambos', 'Las dos'],
 ]
 
-// `plato` es null para uno nuevo.
-export default function EditarPlato({ plato, alVolver }) {
+// `plato` es null para uno nuevo. `atras` sube con cada Atrás del móvil.
+export default function EditarPlato({ plato, atras, alVolver }) {
   const guardados = useDatos(escucharIngredientes)
   const [nombre, setNombre] = useState(plato?.nombre ?? '')
   const [tipo, setTipo] = useState(plato?.tipo ?? 'comida')
@@ -93,6 +93,15 @@ export default function EditarPlato({ plato, alVolver }) {
     if (tocado) setHoja({ tipo: 'salir' })
     else alVolver()
   }
+
+  // Atrás del móvil hace lo mismo que la X: si hay cambios, pregunta.
+  const cerrarRef = useRef(cerrar)
+  useEffect(() => {
+    cerrarRef.current = cerrar
+  })
+  useEffect(() => {
+    if (atras) cerrarRef.current()
+  }, [atras])
 
   return (
     <>

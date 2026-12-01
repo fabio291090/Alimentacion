@@ -21,7 +21,7 @@ claro/oscuro automático, sin emojis, en español, móvil primero.
 | Tipografía | Manrope 700 títulos (22 px), Inter 15 px texto, 13 px secundario |
 | Superficies | Fondo cálido #F6F5F1, tarjetas blancas con sombra suave solo en claro, radio 16 px |
 | Protagonista | Un bloque «Hoy» en el color principal, radio 20 px, solo en Semana |
-| Navegación | Barra inferior: Semana, Platos, Compra y Variedad (icono `nutrition`) |
+| Navegación | Barra inferior: Semana, Platos, Compra y Variedad (icono `nutrition`). Deslizar a los lados cambia de pestaña sin fin (el contenido entra 32 px desde su lado); Atrás vuelve a Semana y cierra Hogar o Editar plato, como en Contabilidapp (1-dic-2026) |
 | Movimiento | Moderado: pulsación .97 en 120 ms, hoja que sube en 280 ms, casilla que salta al marcar, barra que crece en 700 ms, vibración 10 ms al marcar |
 | Carga | Siluetas con brillo cada 1,3 s; nada de «Cargando…» |
 

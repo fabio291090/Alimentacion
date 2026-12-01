@@ -172,6 +172,8 @@
   --d-barra: 700ms;
   --d-brillo: 1.3s;
   --escala-pulsar: 0.97;
+  --desliz: 32px;
+  --opacidad-entrar: 0.4;
   --escala-marcar-min: 0.6;
   --escala-marcar-max: 1.15;
 }
@@ -218,5 +220,6 @@
     --d-hoja: 0ms;
     --d-barra: 0ms;
     --escala-pulsar: 1;
+    --desliz: 0px;
   }
 }

@@ -1,12 +1,6 @@
 import Icono from './Icono.jsx'
 import { useListaCompra } from '../datos/index.js'
-
-const PESTANAS = [
-  { id: 'semana', icono: 'calendar_view_week', texto: 'Semana' },
-  { id: 'platos', icono: 'menu_book', texto: 'Platos' },
-  { id: 'compra', icono: 'shopping_cart', texto: 'Compra' },
-  { id: 'variedad', icono: 'nutrition', texto: 'Variedad' },
-]
+import { PESTANAS } from './pestanas.js'
 
 export default function BarraInferior({ actual, alCambiar }) {
   const lista = useListaCompra()
