@@ -56,7 +56,7 @@ export async function anadirPlatos(lista, existentes) {
 }
 
 export {
-  DIAS, MOMENTOS, SECCIONES, ETIQUETAS, GRUPOS, PLATOS_POR_HUECO, diaDeHoy, idsDelHueco,
+  DIAS, MOMENTOS, SECCIONES, ETIQUETAS, GRUPOS, PLATOS_POR_HUECO, cadaUno, diaDeHoy, idsDelHueco,
 } from './catalogo.js'
 export { useDatos } from './useDatos.js'
 export { prepararGoogle, pintarBotonGoogle } from './google.js'

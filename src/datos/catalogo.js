@@ -61,10 +61,24 @@ export const GRUPOS = [
 export const PLATOS_POR_HUECO = 2
 
 // Un hueco guarda una lista de ids de plato. Los guardados antes eran un id
-// suelto o null: se leen igual.
+// suelto o null: se leen igual. Una cena de cada uno es
+// { cada: { [uid]: [id] } } (puede estar vacía: «Cada uno la suya»).
 export function idsDelHueco(valor) {
   if (Array.isArray(valor)) return valor.filter(Boolean)
-  return valor ? [valor] : []
+  if (valor?.cada) return Object.values(valor.cada).flat().filter(Boolean)
+  return typeof valor === 'string' && valor ? [valor] : []
+}
+
+// Platos de cada persona si es una cena de cada uno; si no, null.
+export function cadaUno(valor) {
+  return valor && typeof valor === 'object' && !Array.isArray(valor) && valor.cada ? valor.cada : null
+}
+
+// El hueco sin ese plato (al borrar un plato del recetario).
+export function quitarDelHueco(valor, platoId) {
+  const cada = cadaUno(valor)
+  if (!cada) return idsDelHueco(valor).filter((id) => id !== platoId)
+  return { cada: Object.fromEntries(Object.entries(cada).map(([uid, ids]) => [uid, ids.filter((id) => id !== platoId)])) }
 }
 
 // Clave del día de hoy (lun..dom).

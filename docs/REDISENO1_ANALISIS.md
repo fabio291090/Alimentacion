@@ -117,6 +117,25 @@ Compra, Platos, Variedad.
   lechuga, puerro, romanesco, zanahoria).
 - **Cargando**: silueta del bloque con fichas y filas con círculo.
 
+### Comida, cena y cenas de cada uno (1-dic-2026, `comida-cena.html`)
+
+- **Comida y cena**: en la lista de la semana, la palabra «Comida» o «Cena»
+  (12 px, peso 600, `--texto-suave`) en una columna de 46 px a la
+  izquierda, en lugar del sol y la luna. En «Hoy» desaparecen los iconos;
+  ya pone «Comida» y «Cena» encima.
+- **Cena de cada uno** (Fabio: a veces cada uno cena una cosa; solo cenas):
+  en la hoja de la cena, segmentado «Juntos | Cada uno la suya». Con
+  «Cada uno», una ficha por persona (inicial en su círculo, nombre y su
+  plato) para elegir de quién es el plato; tocar un plato se lo pone a esa
+  persona (uno cada uno). Se puede dejar sin platos.
+- **En la semana**: si hay platos, una línea por persona con su inicial en
+  su círculo de color, el plato y sus etiquetas; si no, «Cada uno la suya»
+  en cursiva y `--texto-suave`. Los platos de cada uno van a la compra y a
+  Variedad.
+- Descartes: palabra encima (más alto), hora (no siempre coméis a esa
+  hora), raya de color (hay que aprenderla), nombre delante del plato
+  (ocupa más que la inicial).
+
 ## 4. Descartes
 
 - Bloque «Hoy» hondo (degradado oscuro con brillo): Fabio prefiere el suave.

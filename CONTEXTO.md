@@ -60,7 +60,9 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
                              ingredientes: [{ingredienteId, nota}]
   ingredientes/{id}          nombre, seccion, siempreEnCasa
   plan/semana                lun..dom: {comida: [platoId], cena: [platoId]}
-                             (0 a 2 ids; los antiguos, un id o null)
+                             (0 a 2 ids; los antiguos, un id o null).
+                             Cena de cada uno: {cada: {uid: [id]}}
+                             (vacío = «Cada uno la suya»)
   compra/{clave}             clave = ingredienteId o uuid si es extra;
                              marcado, marcadoPor (uid), extra, nombre, seccion
 ```
@@ -275,6 +277,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `wa.me/?text=`), «Imprimir» y, si el móvil lo permite, «Otras apps»
   (`navigator.share`). Al imprimir solo sale `.imprimir` (tabla de días,
   en blanco y negro; tokens `--papel`, `--tinta-papel`…).
+
+- Comida y cena (1-dic-2026): en la lista, la palabra «Comida»/«Cena» a la
+  izquierda (`.hueco-momento`, `--momento-ancho`); sin sol ni luna. Las
+  cenas pueden ser «Cada uno la suya»: segmentado en la hoja, un plato
+  por persona (o ninguno), con la inicial en su círculo. `cadaUno()`,
+  `idsDelHueco()` (los junta todos para compra y Variedad) y
+  `quitarDelHueco()` en `catalogo.js`; `guardarHueco` sustituye el hueco
+  entero (`mergeFields`). Prototipo `docs/prototipos/comida-cena.html`.
 
 ## Siguiente paso
 Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:

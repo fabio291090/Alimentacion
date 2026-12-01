@@ -1,6 +1,6 @@
 // Modo demo: todo en memoria, con los platos de ejemplo del prototipo.
 // Se pierde al recargar. Misma forma que tendrá Firestore (ver CONTEXTO.md).
-import { DIAS, SECCIONES, idsDelHueco } from './catalogo.js'
+import { DIAS, SECCIONES, quitarDelHueco } from './catalogo.js'
 
 const id = () => crypto.randomUUID()
 
@@ -36,10 +36,11 @@ const PLATOS = [
   ['c6', 'Ensalada de quinoa y garbanzos', 'ambos', ['legumbre', 'hojaVerde'], ['quinoa', 'garbanzos', 'lechuga', 'tomate', 'aceite']],
   ['e1', 'Crema de calabacín', 'ambos', ['verdura'], ['calabacin', 'cebolla', 'patata', 'caldo', 'aceite']],
 ]
-// Comida y cena; una lista es entrante y principal.
+// Comida y cena; una lista es entrante y principal. { F, A } es una cena de
+// cada uno (vacía: «Cada uno la suya»).
 const PLAN = {
-  lun: ['p1', 'c1'], mar: ['p3', 'c2'], mie: ['p4', 'c4'], jue: [['e1', 'p6'], 'c5'],
-  vie: ['p8', 'c3'], sab: ['p5', null], dom: ['p7', ['e1', 'c6']],
+  lun: ['p1', 'c1'], mar: ['p3', 'c2'], mie: ['p4', { F: 'c4', A: 'c3' }], jue: [['e1', 'p6'], 'c5'],
+  vie: ['p8', 'c3'], sab: ['p5', {}], dom: ['p7', ['e1', 'c6']],
 }
 
 function crearDatos() {
@@ -60,12 +61,15 @@ function crearDatos() {
       ingredientes: ings.map((i) => ({ ingredienteId: ingId[i], nota: '' })),
     },
   ]))
+  const [f, a] = usuarios
   const plan = Object.fromEntries(DIAS.map(({ clave }) => {
     const [c, n] = PLAN[clave]
     const ids = (v) => [v].flat().filter(Boolean).map((k) => platoId[k])
-    return [clave, { comida: ids(c), cena: ids(n) }]
+    const cena = n && typeof n === 'object' && !Array.isArray(n)
+      ? { cada: Object.fromEntries([[f.uid, ids(n.F)], [a.uid, ids(n.A)]].filter(([, v]) => v.length)) }
+      : ids(n)
+    return [clave, { comida: ids(c), cena }]
   }))
-  const [f, a] = usuarios
   const extra = (nombre, s, marcadoPor = null) => {
     const clave = id()
     return [clave, { clave, extra: true, nombre, seccion: SECCIONES[s], marcado: !!marcadoPor, marcadoPor }]
@@ -136,7 +140,7 @@ export async function guardarPlato(plato) {
 export async function borrarPlato(platoId) {
   datos.platos.delete(platoId)
   for (const dia of Object.values(datos.plan)) {
-    for (const m of Object.keys(dia)) dia[m] = idsDelHueco(dia[m]).filter((id) => id !== platoId)
+    for (const m of Object.keys(dia)) dia[m] = quitarDelHueco(dia[m], platoId)
   }
   avisar('platos')
   avisar('plan')
@@ -153,8 +157,8 @@ export async function guardarIngrediente(ingrediente) {
 // ===== Plan semanal =====
 export const escucharPlan = (aviso) => escuchar('plan', aviso)
 // `ids`: lista de 0 a 2 platos, en orden (entrante primero).
-export async function guardarHueco(dia, momento, ids) {
-  datos.plan[dia][momento] = [...ids]
+export async function guardarHueco(dia, momento, valor) {
+  datos.plan[dia][momento] = Array.isArray(valor) ? [...valor] : { cada: { ...valor.cada } }
   avisar('plan')
 }
 

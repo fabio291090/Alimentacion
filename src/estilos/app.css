@@ -1049,22 +1049,21 @@ button.avatares {
 
 .silueta-hueco {
   display: grid;
-  grid-template-columns: var(--icono-hueco) 1fr var(--circulo-et);
+  grid-template-columns: var(--momento-ancho) 1fr var(--circulo-et);
   gap: var(--e-2);
   align-items: center;
   min-height: var(--hueco-alto);
 }
 
-.silueta-circulo-peq,
-.silueta-circulo {
-  width: var(--icono-hueco);
-  height: var(--icono-hueco);
-  border-radius: 50%;
+.silueta-momento {
+  width: 80%;
+  height: var(--silueta-linea-peq);
 }
 
 .silueta-circulo {
   width: var(--circulo-et);
   height: var(--circulo-et);
+  border-radius: 50%;
 }
 
 /* Semana: resto de días */
@@ -1093,7 +1092,7 @@ button.avatares {
 /* Icono del momento a la izquierda y cada plato en su línea */
 .hueco {
   display: grid;
-  grid-template-columns: var(--icono-hueco) 1fr;
+  grid-template-columns: var(--momento-ancho) 1fr;
   align-items: center;
   column-gap: var(--e-2);
   width: 100%;
@@ -1107,8 +1106,15 @@ button.avatares {
   cursor: pointer;
 }
 
-.hueco > .icono {
-  font-size: var(--icono-hueco);
+.hueco-momento {
+  grid-row: 1;
+  font-size: var(--t-mini);
+  font-weight: var(--peso-fuerte);
+  color: var(--texto-suave);
+}
+
+.hueco-libre {
+  font-style: italic;
   color: var(--texto-suave);
 }
 
@@ -1126,9 +1132,6 @@ button.avatares {
   padding-bottom: var(--e-1);
 }
 
-.hueco > .icono {
-  grid-row: 1;
-}
 
 .hueco-nombre {
   flex: 1;
@@ -1961,4 +1964,65 @@ a.boton {
     width: 18%;
     font-weight: var(--peso-fuerte);
   }
+}
+
+/* Cenas de cada uno */
+.hoy-persona {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.hoy-libre {
+  font-style: italic;
+  color: var(--texto-suave);
+}
+
+.segm-hoja {
+  margin: 0 0 var(--e-2);
+}
+
+.quien-sel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e-2);
+  margin-bottom: var(--e-2);
+}
+
+.quien {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-width: 0;
+  min-height: var(--toque-min);
+  padding: var(--e-1-5) var(--e-2-5) var(--e-1-5) var(--e-1-5);
+  border: var(--linea-fina) solid var(--linea);
+  border-radius: var(--r-campo);
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quien-elegido {
+  border-color: transparent;
+  background: var(--principal-suave);
+}
+
+.quien-txt {
+  display: grid;
+  min-width: 0;
+}
+
+.quien-txt b {
+  font-weight: var(--peso-fuerte);
+}
+
+.quien-txt small {
+  overflow: hidden;
+  font-size: var(--t-mini);
+  color: var(--texto-suave);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -26,7 +26,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { DIAS, idsDelHueco } from './catalogo.js'
+import { DIAS, idsDelHueco, quitarDelHueco } from './catalogo.js'
 import { olvidarCuentaGoogle } from './google.js'
 
 const app = initializeApp({
@@ -177,8 +177,8 @@ export async function borrarPlato(platoId) {
   const cambios = {}
   for (const { clave } of DIAS) {
     for (const m of ['comida', 'cena']) {
-      const ids = idsDelHueco(planActual?.[clave]?.[m])
-      if (ids.includes(platoId)) cambios[clave] = { ...cambios[clave], [m]: ids.filter((i) => i !== platoId) }
+      const valor = planActual?.[clave]?.[m]
+      if (idsDelHueco(valor).includes(platoId)) cambios[clave] = { ...cambios[clave], [m]: quitarDelHueco(valor, platoId) }
     }
   }
   if (Object.keys(cambios).length) batch.set(doc(db, ruta('plan', 'semana')), cambios, { merge: true })
@@ -207,8 +207,15 @@ export function escucharPlan(aviso) {
 }
 // `ids`: lista de 0 a 2 platos, en orden (entrante primero). Con `merge` la
 // lista se sustituye entera.
-export async function guardarHueco(dia, momento, ids) {
-  escribir(setDoc(doc(db, ruta('plan', 'semana')), { [dia]: { [momento]: [...ids] } }, { merge: true }))
+// `valor`: lista de ids, o { cada: { [uid]: [id] } } para una cena de cada
+// uno. Se sustituye el hueco entero (mergeFields), sin mezclar con lo de antes.
+export async function guardarHueco(dia, momento, valor) {
+  const nuevo = Array.isArray(valor) ? [...valor] : { cada: { ...valor.cada } }
+  escribir(setDoc(
+    doc(db, ruta('plan', 'semana')),
+    { [dia]: { [momento]: nuevo } },
+    { mergeFields: [`${dia}.${momento}`] },
+  ))
 }
 
 // ===== Compra (solo marcas y extras; la lista se calcula) =====
