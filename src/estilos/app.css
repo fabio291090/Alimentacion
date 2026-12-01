@@ -1885,3 +1885,80 @@ button.avatares {
   color: var(--principal);
   animation: marcar var(--d-saltar) var(--curva);
 }
+
+/* Compartir la semana */
+a.boton {
+  text-decoration: none;
+}
+
+.pie-dos > :only-child {
+  grid-column: 1 / -1;
+}
+
+.texto-compartir {
+  margin: 0 var(--e-4) var(--e-2);
+  padding: var(--e-3) var(--e-3-5);
+  border-radius: var(--r-campo);
+  background: var(--superficie-alta);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-secundario);
+  line-height: var(--interlineado);
+  white-space: pre-wrap;
+}
+
+/* Imprimir: solo la tabla del menú, en blanco y negro */
+.imprimir {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: var(--margen-papel);
+  }
+
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: var(--papel);
+  }
+
+  body > :not(.imprimir) {
+    display: none !important;
+  }
+
+  .imprimir {
+    display: block;
+    color: var(--tinta-papel);
+    font-family: var(--fuente-texto);
+    font-size: var(--t-imprimir);
+  }
+
+  .imprimir h1 {
+    margin: 0 0 var(--e-4);
+    font-family: var(--fuente-titulo);
+    font-size: var(--t-imprimir-titulo);
+  }
+
+  .imprimir table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .imprimir th,
+  .imprimir td {
+    padding: var(--e-2) var(--e-2-5);
+    border: var(--linea-fina) solid var(--linea-papel);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .imprimir thead th {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .imprimir tbody th {
+    width: 18%;
+    font-weight: var(--peso-fuerte);
+  }
+}

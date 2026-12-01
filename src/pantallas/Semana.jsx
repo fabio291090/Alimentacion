@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Cabecera from '../componentes/Cabecera.jsx'
 import Etiqueta from '../componentes/Etiqueta.jsx'
 import Hoja from '../componentes/Hoja.jsx'
@@ -27,6 +28,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
   const platos = useDatos(escucharPlatos)
   // { dia, momento } mientras se elige plato para un hueco.
   const [eligiendo, setEligiendo] = useState(null)
+  const [compartiendo, setCompartiendo] = useState(false)
   const [hoyEntra] = useState(() => !hoyYaSalio)
   useEffect(() => {
     hoyYaSalio = true
@@ -134,8 +136,26 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
 
   return (
     <>
-      <Cabecera alAbrirHogar={alAbrirHogar} antetitulo={fechaDeHoy()} titulo="Semana" />
+      <Cabecera
+        alAbrirHogar={alAbrirHogar}
+        antetitulo={fechaDeHoy()}
+        titulo="Semana"
+        accion={plan && platos?.length > 0 && (
+          <button
+            type="button"
+            className="icono-btn pulsable"
+            onClick={() => setCompartiendo(true)}
+            aria-label="Compartir o imprimir la semana"
+          >
+            <Icono nombre="share" />
+          </button>
+        )}
+      />
       <main className="cuerpo">{cuerpo}</main>
+      {compartiendo && (
+        <HojaCompartir texto={textoSemana(platosDe)} alCerrar={() => setCompartiendo(false)} />
+      )}
+      {plan && platos && createPortal(<MenuImprimir platosDe={platosDe} />, document.body)}
       {eligiendo && (
         <HojaElegir
           {...eligiendo}
@@ -150,6 +170,89 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
         />
       )}
     </>
+  )
+}
+
+const SALTO = String.fromCharCode(10)
+const nombres = (ps) => (ps.length ? ps.map((p) => p.nombre).join(' y ') : '—')
+
+// Menú en texto para mandarlo por WhatsApp (con *negrita* de WhatsApp).
+function textoSemana(platosDe) {
+  const dias = DIAS.map(({ clave, nombre }) => [
+    `*${nombre}*`,
+    `☀️ ${nombres(platosDe(clave, 'comida'))}`,
+    `🌙 ${nombres(platosDe(clave, 'cena'))}`,
+  ].join(SALTO))
+  return ['*Menú de la semana*', ...dias].join(SALTO + SALTO)
+}
+
+// Hoja «Compartir la semana»: WhatsApp, otras apps o imprimir.
+function HojaCompartir({ texto, alCerrar }) {
+  const otras = typeof navigator.share === 'function'
+  return (
+    <Hoja
+      titulo="Compartir la semana"
+      alCerrar={alCerrar}
+      pie={(
+        <>
+          <a
+            className="boton pulsable"
+            href={`https://wa.me/?text=${encodeURIComponent(texto)}`}
+            target="_blank"
+            rel="noreferrer"
+            onClick={alCerrar}
+          >
+            <Icono nombre="share" />
+            Enviar por WhatsApp
+          </a>
+          <div className="pie-dos">
+            <button type="button" className="boton boton-sec pulsable" onClick={() => window.print()}>
+              <Icono nombre="print" />
+              Imprimir
+            </button>
+            {otras && (
+              <button
+                type="button"
+                className="boton boton-sec pulsable"
+                onClick={() => navigator.share({ text: texto }).catch(() => {})}
+              >
+                <Icono nombre="more_vert" />
+                Otras apps
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    >
+      <pre className="texto-compartir">{texto.replaceAll('*', '')}</pre>
+    </Hoja>
+  )
+}
+
+// Solo se ve al imprimir: tabla de días con comida y cena.
+function MenuImprimir({ platosDe }) {
+  return (
+    <section className="imprimir" aria-hidden="true">
+      <h1>Menú de la semana</h1>
+      <table>
+        <thead>
+          <tr>
+            <th />
+            <th>Comida</th>
+            <th>Cena</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DIAS.map(({ clave, nombre }) => (
+            <tr key={clave}>
+              <th>{nombre}</th>
+              <td>{nombres(platosDe(clave, 'comida'))}</td>
+              <td>{nombres(platosDe(clave, 'cena'))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
 

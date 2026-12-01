@@ -1,3 +1,4 @@
+import Icono from './Icono.jsx'
 import { escucharHogar, useDatos } from '../datos/index.js'
 import { colorDeMiembro, inicialDe } from './miembros.js'
 
@@ -15,18 +16,23 @@ export default function Cabecera({ antetitulo, titulo, subtitulo, alAbrirHogar, 
         {subtitulo && <span className="cabecera-sub">{subtitulo}</span>}
       </h1>
       {accion}
-      {miembros.length > 0 && (
+      {/* Siempre hay botón de cuenta: con las iniciales si ya llegó el hogar. */}
+      {miembros.length > 0 ? (
         <button
           type="button"
           className="avatares pulsable"
           onClick={alAbrirHogar}
-          aria-label={`Hogar: ${miembros.map((uid) => hogar.nombres[uid] ?? '?').join(' y ')}`}
+          aria-label={`Hogar: ${miembros.map((uid) => hogar.nombres?.[uid] ?? '?').join(' y ')}`}
         >
           {miembros.map((uid) => (
             <span key={uid} className={`avatar ${colorDeMiembro(hogar, uid)}`} aria-hidden="true">
               {inicialDe(hogar, uid)}
             </span>
           ))}
+        </button>
+      ) : (
+        <button type="button" className="icono-btn pulsable" onClick={alAbrirHogar} aria-label="Hogar y cuenta">
+          <Icono nombre="account_circle" />
         </button>
       )}
     </header>

@@ -33,18 +33,18 @@ export default function Hogar({ usuario, alVolver }) {
         <h2 className="seccion-t">Quién comparte la semana y la compra</h2>
         {hogar ? (
           <div className="tarjeta">
-            {hogar.miembros.map((uid, i) => (
+            {(hogar.miembros ?? []).map((uid, i) => (
               <div key={uid} className="fila">
                 <span className={`avatar avatar-grande ${COLORES[i % COLORES.length]}`} aria-hidden="true">
-                  {(hogar.nombres[uid] ?? '?').charAt(0)}
+                  {(hogar.nombres?.[uid] ?? '?').charAt(0)}
                 </span>
                 <div className="fila-txt">
-                  <div>{hogar.nombres[uid] ?? 'Sin nombre'}</div>
+                  <div>{hogar.nombres?.[uid] ?? 'Sin nombre'}</div>
                   {uid === usuario.uid && <div className="fila-sec">Tú</div>}
                 </div>
               </div>
             ))}
-            {hogar.invitados.map((email) => (
+            {(hogar.invitados ?? []).map((email) => (
               <div key={email} className="fila">
                 <Icono nombre="person_add" clase="fila-icono" />
                 <div className="fila-txt">
@@ -54,6 +54,11 @@ export default function Hogar({ usuario, alVolver }) {
               </div>
             ))}
           </div>
+        ) : hogar === null ? (
+          <p className="nota-texto">
+            No se pudo cargar quién está en el hogar. Puedes invitar igualmente; si sigue sin salir,
+            cierra la app y vuelve a entrar.
+          </p>
         ) : (
           <div className="tarjeta silueta-bloque" aria-busy="true" />
         )}

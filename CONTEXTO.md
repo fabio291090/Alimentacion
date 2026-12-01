@@ -235,13 +235,13 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   en `datos/temporada.js` (`FRUTA_TEMPORADA`, `VERDURA_TEMPORADA`,
   `MESES`, `OTRAS_FRUTAS`), fijas y orientativas. Pantalla `pantallas/Variedad.jsx`,
   cuarta pestaña (icono `nutrition`).
-- `iconos.woff2` (regenerado el 1-dic-2026) trae: add, arrow_back,
+- `iconos.woff2` (regenerado el 1-dic-2026) trae: account_circle, add, arrow_back,
   autorenew, bakery_dining, bedtime, calendar_view_week, check, check_box,
   check_box_outline_blank, chevron_left, chevron_right, close, cloud_off,
   delete, deployed_code, dinner_dining, eco, egg, expand_more, grain,
   kebab_dining, light_mode, logout, menu_book, more_vert, nutrition,
-  person_add, potted_plant, restart_alt, restaurant, rice_bowl, search,
-  set_meal, shopping_cart, spa.
+  person_add, potted_plant, print, restart_alt, restaurant, rice_bowl,
+  search, set_meal, share, shopping_cart, spa.
 - Iconos de la PWA en tomate (1-dic-2026), hechos con Edge sin ventana
   (`msedge --headless --screenshot`) a partir de `icono.svg`; el móvil
   instalado puede tardar en cambiar el icono de la pantalla de inicio. Para añadir uno, pedir a Google Fonts
@@ -266,6 +266,15 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   marcar ingredientes, y `anadirPlatos()` los guarda reutilizando los
   ingredientes por nombre. Los quitados se recuerdan en ese móvil
   (localStorage `alimentacion.propuestos-descartados`).
+
+- Cuenta (1-dic-2026): la cabecera enseña siempre un botón para Hogar; si
+  el hogar no llega (lectura fallida), un icono `account_circle` en vez de
+  las iniciales. `escucharHogar` avisa con null si falla.
+- Compartir e imprimir la semana (1-dic-2026): botón `share` en la cabecera
+  de Semana → hoja con el menú en texto, «Enviar por WhatsApp» (enlace
+  `wa.me/?text=`), «Imprimir» y, si el móvil lo permite, «Otras apps»
+  (`navigator.share`). Al imprimir solo sale `.imprimir` (tabla de días,
+  en blanco y negro; tokens `--papel`, `--tinta-papel`…).
 
 ## Siguiente paso
 Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:

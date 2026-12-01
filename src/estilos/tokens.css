@@ -67,6 +67,14 @@
   --car: #a3333d;
   --car-f: #f6dcde;
 
+  /* Papel al imprimir (no cambia con el tema) */
+  --papel: #ffffff;
+  --tinta-papel: #000000;
+  --linea-papel: #b5b5b5;
+  --t-imprimir-titulo: 20pt;
+  --t-imprimir: 11pt;
+  --margen-papel: 14mm;
+
   /* Colores fijos del logo de Google (no cambian con el tema) */
   --google-rojo: #ea4335;
   --google-amarillo: #fbbc05;

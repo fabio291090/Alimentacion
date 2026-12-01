@@ -142,7 +142,14 @@ export async function salir() {
 const ruta = (...partes) => ['hogares', usuario.hogarId, ...partes].join('/')
 
 export function escucharHogar(aviso) {
-  return onSnapshot(doc(db, ruta()), (d) => aviso(d.exists() ? { id: d.id, ...d.data() } : null))
+  return onSnapshot(
+    doc(db, ruta()),
+    (d) => aviso(d.exists() ? { id: d.id, ...d.data() } : null),
+    (error) => {
+      console.error('No se pudo leer el hogar', error)
+      aviso(null)
+    },
+  )
 }
 
 export async function invitar(email) {
