@@ -2,6 +2,7 @@
 
 _Inicio: 30-nov-2026. Estado: fase 1 cerrada en `docs/prototipos/app.html`
 (30-nov-2026) y Variedad cerrada en `docs/prototipos/variedad.html`
+(1-dic-2026). Platos rehecha con menos texto en `docs/prototipos/platos.html`
 (1-dic-2026)._
 
 ## 1. Punto de partida
@@ -15,7 +16,7 @@ claro/oscuro automático, sin emojis, en español, móvil primero.
 | Área | Decisión |
 |---|---|
 | Color principal | Tinta #1F2A44 (oscuro #C7D2FE) |
-| Etiquetas | 4 grupos con icono y color; nombre siempre al lado |
+| Etiquetas | 4 grupos con icono y color; nombre al lado, salvo en las listas (Semana y Platos), donde van solo los iconos y el nombre está en un sitio fijo de la pantalla (filtros de Platos) |
 | Tipografía | Manrope 700 títulos (22 px), Inter 15 px texto, 13 px secundario |
 | Superficies | Fondo cálido #F6F5F1, tarjetas blancas con sombra suave solo en claro, radio 16 px |
 | Protagonista | Un bloque «Hoy» en tinta, radio 20 px, solo en Semana |
@@ -52,7 +53,11 @@ integral `bakery_dining`.
   cada semana hasta que la cambies».
 - **Elegir plato**: hoja inferior con buscador; solo platos de ese tipo (y
   los de «las dos»); el elegido marcado; «Dejar vacío» o «Nuevo plato».
-- **Platos**: buscador; bloques «Comidas» y «Cenas»; botón flotante
+- **Platos**: buscador; debajo, **filtros** por grupo (icono y nombre;
+  tocar uno deja solo sus platos y otra vez lo quita; hacen de leyenda);
+  bloques «Comidas» y «Cenas»; cada plato en **una línea** con los **iconos
+  de color a la derecha**, como en Semana, sin nada debajo del nombre (cambio
+  del 1-dic-2026: antes llevaba fichas con icono y nombre); botón flotante
   «Nuevo plato».
 - **Editar plato**: nombre, cuándo se come (Comida / Cena / Las dos),
   etiquetas como fichas, ingredientes con su sección y «Siempre en casa»,
@@ -85,6 +90,9 @@ integral `bakery_dining`.
 - Lista de platos con filtro: dos bloques seguidos se leen sin tocar nada.
 - Etiquetas con punto o solo texto; movimiento sobrio o expresivo.
 - Terracota y oliva como color principal: chocan con Legumbre y Verdura.
+- Platos con círculo de color, en dos columnas o con los ingredientes debajo:
+  más ruido o caben menos platos; la leyenda fija ocupa sitio sin servir para
+  nada más.
 - Variedad en lista o en bloque oscuro: las tarjetas se leen de un vistazo y
   el bloque oscuro es solo de Semana. «Sí/No» dice poco y las metas serían
   inventadas. Avisos en rojo: alarman sin motivo. Fruta con «empieza» o en

@@ -200,6 +200,9 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   set_meal, shopping_cart, spa. Para añadir uno, pedir a Google Fonts
   Material Symbols Outlined con `icon_names=` y la lista completa.
 - El lint ignora `dist-demo`.
+- Platos (1-dic-2026): una línea por plato con los iconos de etiqueta a la
+  derecha y filtros por grupo arriba (`GRUPOS` en `catalogo.js`); Editar
+  plato sigue con fichas de icono y nombre.
 - `npm audit` avisa de 4 fallos moderados en `workbox-build` (solo se usa al
   construir, no llega al móvil). Arreglarlo baja vite-plugin-pwa de versión:
   se deja así. Con Firebase también avisa de `@grpc/grpc-js`, que Firestore

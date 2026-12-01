@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import Cabecera from '../componentes/Cabecera.jsx'
-import Etiqueta from '../componentes/Etiqueta.jsx'
 import Icono from '../componentes/Icono.jsx'
 import SiluetaFilas from '../componentes/SiluetaFilas.jsx'
-import { escucharIngredientes, escucharPlatos, normalizar, porNombre, useDatos } from '../datos/index.js'
+import {
+  ETIQUETAS, GRUPOS, escucharIngredientes, escucharPlatos, normalizar, porNombre, useDatos,
+} from '../datos/index.js'
 
 export default function Platos({ alAbrirHogar, alEditarPlato }) {
   const platos = useDatos(escucharPlatos)
   const ingredientes = useDatos(escucharIngredientes)
   const [texto, setTexto] = useState('')
+  // Grupo de etiqueta elegido en los filtros (leg, pes, ver, int) o null.
+  const [grupo, setGrupo] = useState(null)
 
   let cuerpo
   if (platos === undefined) {
@@ -33,7 +36,9 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
       .filter((p) => !q
         || normalizar(p.nombre).includes(q)
         || p.ingredientes?.some((i) => nombreIng.get(i.ingredienteId)?.includes(q)))
+      .filter((p) => !grupo || p.etiquetas?.some((k) => ETIQUETAS[k]?.grupo === grupo))
       .sort(porNombre)
+    const nombreGrupo = GRUPOS.find((g) => g.clave === grupo)?.nombre
 
     cuerpo = (
       <>
@@ -47,8 +52,25 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
             onChange={(e) => setTexto(e.target.value)}
           />
         </label>
-        {q && visibles.length === 0 && (
-          <p className="nota-texto">Ningún plato con «{texto.trim()}».</p>
+        {/* Filtros: también son la leyenda de los iconos de cada plato. */}
+        <div className="filtros" role="group" aria-label="Ver solo platos con">
+          {GRUPOS.map((g) => (
+            <button
+              key={g.clave}
+              type="button"
+              className={`filtro g-${g.clave} pulsable ${grupo === g.clave ? 'filtro-elegido' : ''}`}
+              aria-pressed={grupo === g.clave}
+              onClick={() => setGrupo(grupo === g.clave ? null : g.clave)}
+            >
+              <Icono nombre={g.icono} />
+              {g.nombre}
+            </button>
+          ))}
+        </div>
+        {visibles.length === 0 && (
+          <p className="nota-texto">
+            Ningún plato{q ? ` con «${texto.trim()}»` : ''}{grupo ? ` de ${nombreGrupo.toLocaleLowerCase('es')}` : ''}.
+          </p>
         )}
         <Bloque titulo="Comidas" platos={visibles.filter((p) => p.tipo !== 'cena')} alEditar={alEditarPlato} />
         <Bloque titulo="Cenas" platos={visibles.filter((p) => p.tipo !== 'comida')} alEditar={alEditarPlato} />
@@ -83,18 +105,40 @@ function Bloque({ titulo, platos, alEditar }) {
       <h2 className="seccion-t">{titulo} · {platos.length}</h2>
       <div className="tarjeta">
         {platos.map((p) => (
-          <button key={p.id} type="button" className="fila fila-boton pulsable" onClick={() => alEditar(p)}>
-            <span className="fila-txt">
-              <span className="fila-nombre">{p.nombre}</span>
-              {p.etiquetas?.length > 0 && (
-                <span className="chips">
-                  {p.etiquetas.map((k) => <Etiqueta key={k} clave={k} />)}
-                </span>
-              )}
-            </span>
+          <button
+            key={p.id}
+            type="button"
+            className="fila fila-boton pulsable"
+            onClick={() => alEditar(p)}
+            aria-label={etiquetasDe(p).length
+              ? `${p.nombre}. ${etiquetasDe(p).map((k) => ETIQUETAS[k].nombre).join(', ')}`
+              : undefined}
+          >
+            <PlatoFila plato={p} />
           </button>
         ))}
       </div>
+    </>
+  )
+}
+
+// Nombre en una línea e iconos de sus etiquetas a la derecha (como en Semana).
+const etiquetasDe = (plato) => (plato.etiquetas ?? []).filter((k) => ETIQUETAS[k])
+
+function PlatoFila({ plato }) {
+  const etiquetas = etiquetasDe(plato)
+  return (
+    <>
+      <span className="fila-txt fila-txt-una">
+        <span className="fila-nombre">{plato.nombre}</span>
+      </span>
+      {etiquetas.length > 0 && (
+        <span className="hueco-iconos">
+          {etiquetas.map((k) => (
+            <Icono key={k} nombre={ETIQUETAS[k].icono} clase={`ico-et g-${ETIQUETAS[k].grupo}`} />
+          ))}
+        </span>
+      )}
     </>
   )
 }

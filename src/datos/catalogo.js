@@ -41,6 +41,14 @@ export const ETIQUETAS = {
   integral: { nombre: 'Integral', grupo: 'int', icono: 'bakery_dining' },
 }
 
+// Los 4 grupos de color, en orden (filtros de Platos).
+export const GRUPOS = [
+  { clave: 'leg', nombre: 'Legumbre', icono: 'grain' },
+  { clave: 'pes', nombre: 'Pescado y huevo', icono: 'set_meal' },
+  { clave: 'ver', nombre: 'Verdura', icono: 'eco' },
+  { clave: 'int', nombre: 'Integral', icono: 'bakery_dining' },
+]
+
 // Clave del día de hoy (lun..dom).
 export function diaDeHoy(fecha = new Date()) {
   return DIAS[(fecha.getDay() + 6) % 7].clave
