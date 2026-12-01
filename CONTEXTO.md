@@ -1,8 +1,8 @@
 # CONTEXTO — Alimentación (menú semanal)
 
 _Actualizado: 1-dic-2026. Estado: fase 1 publicada en
-https://alimentacion-semanal.web.app. Fase 2 (Variedad) hecha en código y
-probada en modo demo; sin publicar todavía. Falta que Fabio la pruebe en el
+https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
+1-dic-2026. Falta que Fabio la pruebe en el
 móvil (modo avión) y la invitación con Ainhoa._
 
 ## Qué es
@@ -106,7 +106,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   5. (Hecha) Compra (lista calculada, casillas compartidas, extras, nueva compra).
   6. (Hecha) Sin conexión probado (versión construida, servidor apagado) y
      publicada en Firebase Hosting.
-- **Fase 2** (hecha en código el 1-dic-2026, sin publicar): Variedad y fruta
+- **Fase 2** (hecha y publicada el 1-dic-2026): Variedad y fruta
   de temporada del Levante. Diseño en `docs/prototipos/variedad.html`.
 
 ## Firebase
@@ -206,5 +206,5 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Publicar la fase 2 (`npm run publicar`, con el sí de Fabio) y usarla unos
-días. Ideas para más adelante en `docs/DISENO_ANALISIS.md`.
+Usarla unos días y revisar la tabla de fruta con lo que se ve en el
+mercado. Ideas para más adelante en `docs/DISENO_ANALISIS.md`.
