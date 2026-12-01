@@ -1,8 +1,8 @@
 # Rediseño 1 — acabado premium
 
-_Inicio: 1-dic-2026. Estado: Semana cerrada en prototipo
-(`docs/prototipos/semana-acabado.html`, 1-dic-2026); faltan Compra, Platos
-y Variedad. La app aún no se ha tocado._
+_Inicio: 1-dic-2026. Estado: Semana y Compra cerradas en prototipo
+(`docs/prototipos/semana-acabado.html` y `compra-acabado.html`,
+1-dic-2026); faltan Platos y Variedad. La app aún no se ha tocado._
 
 ## 1. Punto de partida
 
@@ -39,6 +39,8 @@ Compra, Platos, Variedad.
 | Nombres largos | Hasta dos líneas (`line-clamp: 2`, interlineado 1,3) en lugar de cortarlos en una |
 | Cabecera | Antetítulo con la fecha («Jueves, 4 de diciembre», 12 px, peso 600, `--texto-suave`) encima del título; fuera el subtítulo de conteo |
 | Carga | Siluetas con la forma de la pantalla: el bloque en `--principal-suave` con sus líneas dentro, y filas con círculo de momento, línea y círculo de etiqueta |
+| Casillas | Redondas: círculo de 24 px con borde de 2 px en `--texto-suave` al 70 %; marcada, relleno `--principal` con ✓ de 16 px en `--sobre-principal` |
+| Cifras protagonistas | Manrope 34 px, peso 700, interlineado 1, cifras tabulares; cuentan de 0 a su valor en 700 ms (salida cúbica) al abrir la pantalla |
 | Movimiento | Nivel Contabilidapp. Hoja con rebote (420 ms: sube, se pasa 6 px y vuelve); el número de orden salta al marcar (escala 0,6 → 1,15 → 1 en 320 ms); el bloque «Hoy» aparece una vez al abrir la app (opacidad 0 → 1, 8 px y escala 0,985 en 420 ms), no al cambiar de pestaña; `navigator.vibrate(10)` al pulsar «Hecho» |
 
 ## 3. Pantallas
@@ -55,6 +57,23 @@ Compra, Platos, Variedad.
 - **Elegir plato**: igual, con el rebote de la hoja, el salto del 1 y el 2 y
   la vibración en «Hecho».
 
+### Compra
+
+- **Cabecera**: antetítulo «Para esta semana» encima de «Compra», con
+  «Nueva compra» a la derecha. Desaparece «De la semana actual».
+- **Cuánto llevas**: bloque suave (como «Hoy», radio 20 px, relleno
+  16 × 18 px) con la cifra grande que cuenta, «de 18 en el carro», el % en
+  `--principal` peso 600 a la derecha, barra de 6 px que crece (fondo negro
+  al 7 %, blanco al 8 % en oscuro) y «Faltan 14». Con todo cogido: círculo
+  de 40 px tomate con ✓ y «Todo en el carro» (Manrope 19 px).
+- **Casillas redondas** (ver sistema).
+- **Origen**: «Tortilla de calabacín y 2 más» en lugar de «3 platos: …».
+  Lo añadido a mano sigue con su ficha.
+- **Al marcar**: el ✓ salta, la fila se aparta 16 px a la derecha
+  fundiéndose (260 ms) y pasa a «En el carro»; `navigator.vibrate(10)`.
+- **Cargando**: silueta del bloque y filas con la casilla redonda.
+- Secciones sin icono.
+
 ## 4. Descartes
 
 - Bloque «Hoy» hondo (degradado oscuro con brillo): Fabio prefiere el suave.
@@ -62,10 +81,13 @@ Compra, Platos, Variedad.
 - Etiquetas como puntos con leyenda: obliga a mirar la leyenda.
 - Día a la izquierda en columna: quita ancho a los nombres.
 - Cabecera compacta: la fecha da más información.
+- Compra con aro de progreso: la barra se lee igual y ocupa menos.
+- Origen sin texto: no se sabe para qué plato es cada cosa.
+- Icono en los títulos de sección de Compra: adorno que no hace falta.
 
 ## 5. Pendiente de prototipar
 
-- Compra, Platos y Variedad, con lo decidido en Semana.
+- Platos y Variedad, con lo decidido en Semana y Compra.
 
 ## 6. Ideas para más adelante
 
