@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Cabecera from '../componentes/Cabecera.jsx'
 import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
-import SiluetaFilas from '../componentes/SiluetaFilas.jsx'
 import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
+import useContar from '../componentes/useContar.js'
+import { vibrar } from '../componentes/vibrar.js'
 import {
   SECCIONES, anadirExtra, escucharHogar, escucharIngredientes, marcar, normalizar, nuevaCompra,
   porSecciones, useDatos, useListaCompra,
@@ -16,31 +17,65 @@ export default function Compra({ alAbrirHogar, alIrA }) {
   const [hoja, setHoja] = useState(null)
   // Clave de lo último marcado, para que la casilla salte una vez.
   const [recien, setRecien] = useState(null)
+  // Clave de lo que se acaba de marcar mientras se aparta hacia el carro.
+  const [saliendo, setSaliendo] = useState(null)
 
   function alMarcar(cosa) {
     const marcado = !cosa.marcado
     marcar(cosa.clave, marcado)
     if (marcado) {
       setRecien(cosa.clave)
-      navigator.vibrate?.(10)
+      vibrar()
+      const d = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--d-salir'))
+      if (d > 0) setSaliendo(cosa.clave)
     }
   }
 
+  // Al acabar de apartarse, pasa a «En el carro».
+  useEffect(() => {
+    if (!saliendo) return undefined
+    const d = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--d-salir'))
+    const t = setTimeout(() => setSaliendo(null), d)
+    return () => clearTimeout(t)
+  }, [saliendo])
+
   const cosas = lista?.cosas ?? []
   const enCarro = cosas.filter((c) => c.marcado)
-  const pendientes = cosas.filter((c) => !c.marcado)
-  const pct = cosas.length ? Math.round((enCarro.length / cosas.length) * 100) : 0
+  const pendientes = cosas.filter((c) => !c.marcado || c.clave === saliendo)
+  const yaEnCarro = enCarro.filter((c) => c.clave !== saliendo)
 
   const fila = (c) => (
-    <Cosa key={c.clave} cosa={c} hogar={hogar} salta={c.clave === recien} alPulsar={() => alMarcar(c)} />
+    <Cosa
+      key={c.clave}
+      cosa={c}
+      hogar={hogar}
+      salta={c.clave === recien}
+      sale={c.clave === saliendo}
+      alPulsar={() => alMarcar(c)}
+    />
   )
 
   let cuerpo
   if (lista === undefined) {
     cuerpo = (
       <>
-        <div className="silueta silueta-progreso" aria-busy="true" />
-        <SiluetaFilas n={6} />
+        <div className="bloque bloque-silueta" aria-busy="true">
+          <div className="silueta silueta-cifra" />
+          <div className="silueta silueta-barra" />
+          <div className="silueta silueta-linea-peq" />
+        </div>
+        <div className="silueta silueta-anadir" />
+        <div className="tarjeta seccion-arriba" aria-busy="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="fila">
+              <div className="silueta silueta-casilla" />
+              <div className="fila-txt silueta-lineas">
+                <div className="silueta silueta-linea" />
+                <div className="silueta silueta-linea-peq" />
+              </div>
+            </div>
+          ))}
+        </div>
       </>
     )
   } else if (cosas.length === 0) {
@@ -62,22 +97,7 @@ export default function Compra({ alAbrirHogar, alIrA }) {
   } else {
     cuerpo = (
       <>
-        <div className="progreso">
-          <p className="progreso-txt">
-            <span><b>{enCarro.length} de {cosas.length}</b> en el carro</span>
-            <span>{pct} %</span>
-          </p>
-          <div
-            className="progreso-barra"
-            role="progressbar"
-            aria-label="En el carro"
-            aria-valuemin={0}
-            aria-valuemax={cosas.length}
-            aria-valuenow={enCarro.length}
-          >
-            <i style={{ width: `${pct}%` }} />
-          </div>
-        </div>
+        <Progreso hechos={enCarro.length} total={cosas.length} />
 
         <button type="button" className="anadir pulsable" onClick={() => setHoja('anadir')}>
           <Icono nombre="add" />
@@ -94,20 +114,13 @@ export default function Compra({ alAbrirHogar, alIrA }) {
           </section>
         ))}
 
-        {pendientes.length === 0 && (
-          <p className="nota-linea nota-hecho">
-            <Icono nombre="check" />
-            Todo en el carro.
-          </p>
-        )}
-
-        {enCarro.length > 0 && (
+        {yaEnCarro.length > 0 && (
           <section aria-label="En el carro">
             <h2 className="seccion-t seccion-t-num">
               <span>En el carro</span>
-              <span>{enCarro.length}</span>
+              <span>{yaEnCarro.length}</span>
             </h2>
-            <div className="tarjeta">{enCarro.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(fila)}</div>
+            <div className="tarjeta">{yaEnCarro.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map(fila)}</div>
           </section>
         )}
 
@@ -124,8 +137,8 @@ export default function Compra({ alAbrirHogar, alIrA }) {
     <>
       <Cabecera
         alAbrirHogar={alAbrirHogar}
+        antetitulo="Para esta semana"
         titulo="Compra"
-        subtitulo="De la semana actual"
         accion={cosas.length > 0 && (
           <button type="button" className="enlace pulsable" onClick={() => setHoja('nueva')}>
             <Icono nombre="restart_alt" />
@@ -160,24 +173,59 @@ export default function Compra({ alAbrirHogar, alIrA }) {
   )
 }
 
-// Una cosa de la lista: casilla, nombre, de qué platos viene y quién la marcó.
-function Cosa({ cosa, hogar, salta, alPulsar }) {
+// Bloque de arriba: cuántas cosas van en el carro, con la cifra que cuenta.
+function Progreso({ hechos, total }) {
+  const cifra = useContar(hechos)
+  const pct = Math.round((hechos / total) * 100)
+  if (hechos === total) {
+    return (
+      <div className="bloque bloque-hecho">
+        <Icono nombre="check" clase="bloque-hecho-ico" />
+        <p className="bloque-hecho-txt">
+          <b>Todo en el carro</b>
+          <span>{total} {total === 1 ? 'cosa' : 'cosas'}. Buen trabajo.</span>
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="bloque">
+      <p className="bloque-cifras">
+        <span className="cifra-grande">{cifra}</span>
+        <span className="bloque-de">de {total} en el carro</span>
+        <span className="bloque-pct">{pct} %</span>
+      </p>
+      <div
+        className="progreso-barra barra-gruesa"
+        role="progressbar"
+        aria-label="En el carro"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={hechos}
+      >
+        <i style={{ width: `${pct}%` }} />
+      </div>
+      <p className="bloque-resto">Faltan {total - hechos}</p>
+    </div>
+  )
+}
+
+// Una cosa de la lista: casilla, nombre, de qué plato viene y quién la marcó.
+function Cosa({ cosa, hogar, salta, sale, alPulsar }) {
   const origen = cosa.platos.length > 1
-    ? `${cosa.platos.length} platos: ${cosa.platos.join(', ')}`
+    ? `${cosa.platos[0]} y ${cosa.platos.length - 1} más`
     : cosa.platos[0]
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={cosa.marcado}
-      className={`fila fila-boton cosa pulsable ${cosa.marcado ? 'cosa-marcada' : ''}`}
+      className={`fila fila-boton cosa pulsable ${cosa.marcado ? 'cosa-marcada' : ''} ${sale ? 'cosa-sale' : ''}`}
       onClick={alPulsar}
     >
-      <Icono
-        nombre={cosa.marcado ? 'check_box' : 'check_box_outline_blank'}
-        lleno={cosa.marcado}
-        clase={`cosa-caja ${salta && cosa.marcado ? 'cosa-salta' : ''}`}
-      />
+      <span className={`casilla ${salta && cosa.marcado ? 'cosa-salta' : ''}`}>
+        {cosa.marcado && <Icono nombre="check" />}
+      </span>
       <span className="fila-txt">
         <span className="fila-nombre cosa-nombre">{cosa.nombre}</span>
         {cosa.extra

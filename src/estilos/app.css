@@ -1235,23 +1235,6 @@ button.avatares {
   font-size: var(--icono-hueco);
 }
 
-.progreso {
-  margin: var(--e-1) var(--e-1) 0;
-}
-
-.progreso-txt {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  font-size: var(--t-secundario);
-  color: var(--texto-suave);
-}
-
-.progreso-txt b {
-  color: var(--texto);
-  font-weight: var(--peso-fuerte);
-}
-
 .progreso-barra {
   height: var(--progreso-alto);
   margin-top: var(--e-1-5);
@@ -1268,11 +1251,6 @@ button.avatares {
   transform-origin: left;
   transition: width var(--d-barra) var(--curva);
   animation: crecer var(--d-barra) var(--curva);
-}
-
-.silueta-progreso {
-  height: var(--silueta-progreso);
-  margin: var(--e-1) 0 var(--e-3-5);
 }
 
 .anadir {
@@ -1303,17 +1281,155 @@ button.avatares {
   gap: var(--e-2);
 }
 
-.cosa-caja {
-  font-size: var(--icono-caja);
+/* Bloque suave con la cifra protagonista (Compra y Variedad) */
+.bloque {
+  margin-top: var(--e-1);
+  padding: var(--e-4) var(--e-4-5);
+  border-radius: var(--r-hoy);
+  background: var(--principal-suave);
+}
+
+.bloque p {
+  margin: 0;
+}
+
+.bloque-cifras {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-1-5);
+}
+
+.cifra-grande {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-cifra-grande);
+  font-weight: var(--peso-titulo);
+  line-height: var(--interlineado-cifra-grande);
+  font-variant-numeric: tabular-nums;
+}
+
+.bloque-de {
   color: var(--texto-suave);
 }
 
-.cosa-marcada .cosa-caja {
+.bloque-pct {
+  margin-left: auto;
+  font-size: var(--t-secundario);
+  font-weight: var(--peso-fuerte);
   color: var(--principal);
+  white-space: nowrap;
+}
+
+.barra-gruesa {
+  height: var(--barra-gruesa);
+  margin-top: var(--e-3);
+  background: var(--bloque-pista);
+}
+
+.bloque-resto {
+  margin-top: var(--e-2);
+  font-size: var(--t-secundario);
+  color: var(--texto-suave);
+}
+
+.bloque-hecho {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.bloque-hecho-ico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--circulo-hecho);
+  height: var(--circulo-hecho);
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+  font-size: var(--icono-caja);
+  animation: marcar var(--d-saltar) var(--curva);
+}
+
+.bloque-hecho-txt {
+  display: grid;
+  color: var(--texto-suave);
+  font-size: var(--t-secundario);
+}
+
+.bloque-hecho-txt b {
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-hoy-plato);
+  color: var(--texto);
+}
+
+.bloque-silueta {
+  display: grid;
+  gap: var(--e-2-5);
+}
+
+.bloque-silueta .silueta {
+  background: var(--bloque-silueta);
+}
+
+.silueta-barra {
+  height: var(--barra-gruesa);
+}
+
+.silueta-anadir {
+  height: var(--toque-min);
+  margin-top: var(--e-3-5);
+  border-radius: var(--r);
+}
+
+.seccion-arriba {
+  margin-top: var(--e-5);
+}
+
+/* Casilla redonda: se rellena del color principal con ✓ */
+.casilla {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--casilla);
+  height: var(--casilla);
+  border: var(--casilla-borde) solid var(--texto-suave);
+  border-radius: 50%;
+  opacity: var(--opacidad-casilla);
+}
+
+.casilla .icono {
+  font-size: var(--icono-casilla);
+  font-variation-settings: 'FILL' 0, 'wght' var(--icono-casilla-peso), 'GRAD' 0, 'opsz' 20;
+}
+
+.cosa-marcada .casilla {
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
+  opacity: 1;
+}
+
+.silueta-casilla {
+  flex-shrink: 0;
+  width: var(--casilla);
+  height: var(--casilla);
+  border-radius: 50%;
 }
 
 .cosa-salta {
-  animation: marcar var(--d-marcar) var(--curva);
+  animation: marcar var(--d-saltar) var(--curva);
+}
+
+/* Al marcar, la fila se aparta hacia el carro */
+.cosa-sale {
+  animation: salir var(--d-salir) var(--curva) forwards;
+}
+
+@keyframes salir {
+  to {
+    opacity: 0;
+    transform: translateX(var(--salir));
+  }
 }
 
 .cosa-marcada .cosa-nombre {
