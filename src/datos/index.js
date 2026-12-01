@@ -39,8 +39,7 @@ export { prepararGoogle, pintarBotonGoogle } from './google.js'
 export const conSelectorGoogle = !!(GOOGLE_CLIENT_ID && import.meta.env.VITE_FIREBASE_API_KEY)
 export { normalizar, porNombre } from './texto.js'
 export { calcularLista, porSecciones } from './lista.js'
-export { ETIQUETAS_VARIEDAD } from './variedad.js'
-export { MESES, FRUTA_TEMPORADA } from './temporada.js'
+export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
 
 // Lista de la compra viva (semana + platos + ingredientes + marcas).
 // undefined mientras falta algún dato.

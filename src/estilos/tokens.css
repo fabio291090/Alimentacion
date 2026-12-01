@@ -98,9 +98,7 @@
   --icono-et-semana: 16px;
   --t-hoy-plato: 19px;
   --interlineado-titulo: 1.25;
-  --t-cifra: 28px;
   --icono-dato: 18px;
-  --interlineado-cifra: 1.1;
   /* Rediseño 1 (docs/REDISENO1_ANALISIS.md) */
   --t-cifra-grande: 34px;
   --t-veces: 20px;
@@ -186,7 +184,6 @@
   --curva: cubic-bezier(0.2, 0, 0, 1);
   --d-pulsar: 120ms;
   --d-fundido: 150ms;
-  --d-marcar: 220ms;
   --d-hoja: 280ms;
   --d-barra: 700ms;
   --d-brillo: 1.3s;
@@ -247,7 +244,6 @@
   :root {
     --d-pulsar: 0ms;
     --d-fundido: 0ms;
-    --d-marcar: 0ms;
     --d-hoja: 0ms;
     --d-barra: 0ms;
     --escala-pulsar: 1;

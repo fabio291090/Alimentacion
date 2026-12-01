@@ -1324,7 +1324,7 @@ button.avatares {
   background: var(--principal-suave);
 }
 
-.bloque p {
+:where(.bloque p) {
   margin: 0;
 }
 
@@ -1542,66 +1542,24 @@ button.avatares {
 }
 
 /* Variedad */
-.seccion-t-arriba {
-  margin-top: var(--e-1);
-}
-
-.rejilla-variedad {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--e-2-5);
-}
-
-.dato-variedad {
-  display: grid;
-  align-content: start;
-  gap: var(--e-1);
-  min-width: 0;
-  padding: var(--e-3-5);
-}
-
-.dato-nombre {
-  display: flex;
-  align-items: center;
-  gap: var(--e-1-5);
-  font-size: var(--t-secundario);
-  color: var(--texto-suave);
-}
-
-.dato-nombre .icono {
-  font-size: var(--icono-dato);
-}
-
-.dato-cifra {
-  display: flex;
-  align-items: baseline;
-  gap: var(--e-1-5);
-  font-family: var(--fuente-titulo);
-  font-size: var(--t-cifra);
-  font-weight: var(--peso-titulo);
-  line-height: var(--interlineado-cifra);
-  white-space: nowrap;
-}
-
-.dato-cifra small {
-  font-family: var(--fuente-texto);
-  font-size: var(--t-secundario);
-  font-weight: var(--peso-texto);
-  color: var(--texto-suave);
-}
-
-.dato-cero .dato-cifra {
-  color: var(--texto-suave);
-}
-
-.dato-detalle {
-  font-size: var(--t-mini);
-  color: var(--texto-suave);
-}
-
 .silueta-cifra {
   width: 40%;
   height: var(--silueta-cifra);
+}
+
+/* Variedad: etiqueta del bloque y fichas de verdura dentro */
+.bloque-eti {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1-5);
+  margin-bottom: var(--e-2);
+  font-size: var(--t-secundario);
+  font-weight: var(--peso-fuerte);
+  color: var(--principal);
+}
+
+.bloque-eti .icono {
+  font-size: var(--icono-dato);
 }
 
 .fichas-variedad {
@@ -1613,19 +1571,135 @@ button.avatares {
   list-style: none;
 }
 
-.ficha-verdura {
+.fichas-bloque {
+  margin-top: var(--e-3);
+}
+
+.fichas-bloque li {
   padding: var(--e-1) var(--e-2-5);
   border-radius: var(--r-pildora);
-  background: var(--ver-f);
-  color: var(--ver);
+  background: var(--bloque-ficha);
   font-size: var(--t-secundario);
 }
 
-.ficha-fruta {
-  padding: var(--e-1-5) var(--e-3);
+/* Una fila por grupo con los 7 días */
+.dato-fila {
+  display: grid;
+  grid-template-columns: var(--circulo-dato) 1fr auto;
+  align-items: center;
+  gap: var(--e-1) var(--e-3);
+  padding: var(--e-3) var(--e-4);
+}
+
+.dato-fila + .dato-fila {
+  border-top: var(--linea-fina) solid var(--linea);
+}
+
+.dato-circulo {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: var(--circulo-dato);
+  height: var(--circulo-dato);
+  border-radius: 50%;
+}
+
+.dato-circulo .icono {
+  font-size: var(--icono-dato);
+}
+
+.dato-nombre-fila {
+  font-weight: var(--peso-medio);
+}
+
+.dato-veces {
+  grid-row: span 2;
+  display: grid;
+  justify-items: end;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-veces);
+  font-weight: var(--peso-titulo);
+  line-height: var(--interlineado-cifra-grande);
+  font-variant-numeric: tabular-nums;
+}
+
+.dato-veces small {
+  margin-top: var(--e-0-5);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-mini);
+  font-weight: var(--peso-texto);
+  color: var(--texto-suave);
+}
+
+.dato-cero .dato-veces {
+  color: var(--texto-suave);
+}
+
+.dias7 {
+  display: flex;
+  gap: var(--e-1-5);
+}
+
+.dia7 {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-0-75);
+  width: var(--dia-ancho);
+  font-size: var(--t-dia);
+  color: var(--texto-suave);
+}
+
+.dia7 i {
+  width: var(--punto-dia);
+  height: var(--punto-dia);
+  border-radius: 50%;
+  background: var(--superficie-alta);
+}
+
+.dia7 .dia7-on {
+  animation: punto var(--d-punto) var(--curva) backwards;
+  animation-delay: calc(var(--n) * var(--escalon-punto));
+}
+
+@keyframes punto {
+  from {
+    transform: scale(0);
+  }
+}
+
+.g-leg .dato-circulo { background: var(--leg-f); color: var(--leg); }
+.g-pes .dato-circulo { background: var(--pes-f); color: var(--pes); }
+.g-hue .dato-circulo { background: var(--hue-f); color: var(--hue); }
+.g-car .dato-circulo { background: var(--car-f); color: var(--car); }
+.g-ver .dato-circulo { background: var(--ver-f); color: var(--ver); }
+.g-int .dato-circulo { background: var(--int-f); color: var(--int); }
+.g-leg .dia7-on { background: var(--leg); }
+.g-pes .dia7-on { background: var(--pes); }
+.g-hue .dia7-on { background: var(--hue); }
+.g-car .dia7-on { background: var(--car); }
+.g-ver .dia7-on { background: var(--ver); }
+.g-int .dia7-on { background: var(--int); }
+
+.silueta-circulo-dato {
+  width: var(--circulo-dato);
+  height: var(--circulo-dato);
+  border-radius: 50%;
+}
+
+/* De temporada: Fruta | Verdura y las fichas en una tarjeta */
+.tarjeta-temporada {
+  padding: var(--e-3) var(--e-3-5);
+}
+
+.segm-temporada {
+  margin: 0 0 var(--e-3);
+}
+
+.ficha-temporada {
+  padding: var(--e-1) var(--e-2-5);
   border-radius: var(--r-pildora);
-  background: var(--superficie);
-  box-shadow: var(--sombra);
+  background: var(--superficie-alta);
+  font-size: var(--t-secundario);
   white-space: nowrap;
 }
 
