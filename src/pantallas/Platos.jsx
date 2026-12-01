@@ -1,9 +1,29 @@
 import { useState } from 'react'
 import Cabecera from '../componentes/Cabecera.jsx'
+import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
+import { vibrar } from '../componentes/vibrar.js'
 import {
-  ETIQUETAS, GRUPOS, escucharIngredientes, escucharPlatos, normalizar, porNombre, useDatos,
+  ETIQUETAS, GRUPOS, PLATOS_PROPUESTOS, anadirPlatos, escucharIngredientes, escucharPlatos, normalizar,
+  porNombre, useDatos,
 } from '../datos/index.js'
+
+// Platos propuestos que se dejaron sin añadir en este móvil.
+const CLAVE_DESCARTADOS = 'alimentacion.propuestos-descartados'
+function leerDescartados() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(CLAVE_DESCARTADOS) ?? '[]'))
+  } catch {
+    return new Set()
+  }
+}
+function guardarDescartados(nombres) {
+  try {
+    localStorage.setItem(CLAVE_DESCARTADOS, JSON.stringify([...nombres]))
+  } catch {
+    // Sin almacenamiento: volverán a salir, no pasa nada.
+  }
+}
 
 export default function Platos({ alAbrirHogar, alEditarPlato }) {
   const platos = useDatos(escucharPlatos)
@@ -13,6 +33,11 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   const [grupo, setGrupo] = useState(null)
   // Lista que se ve: 'comida' o 'cena' (los de «las dos» salen en ambas).
   const [momento, setMomento] = useState('comida')
+  const [descartados, setDescartados] = useState(leerDescartados)
+  const [revisando, setRevisando] = useState(false)
+  const yaEstan = new Set((platos ?? []).map((p) => normalizar(p.nombre)))
+  const propuestos = PLATOS_PROPUESTOS.filter((p) =>
+    !yaEstan.has(normalizar(p.nombre)) && !descartados.has(p.nombre))
 
   let cuerpo
   if (platos === undefined) {
@@ -64,6 +89,16 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
 
     cuerpo = (
       <>
+        {propuestos.length > 0 && ingredientes && (
+          <button type="button" className="propuestos-aviso pulsable" onClick={() => setRevisando(true)}>
+            <span className="propuestos-ico" aria-hidden="true"><Icono nombre="menu_book" /></span>
+            <span className="fila-txt">
+              <span className="fila-nombre">{propuestos.length} platos propuestos</span>
+              <span className="fila-sec">Revisa sus ingredientes y añádelos</span>
+            </span>
+            <Icono nombre="chevron_right" />
+          </button>
+        )}
         <label className="buscar">
           <Icono nombre="search" />
           <input
@@ -127,7 +162,120 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
           </button>
         )}
       </div>
+      {revisando && (
+        <HojaPropuestos
+          propuestos={propuestos}
+          alAnadir={(lista, sinAnadir) => {
+            anadirPlatos(lista, ingredientes ?? [])
+            if (sinAnadir.length) {
+              const nuevos = new Set([...descartados, ...sinAnadir])
+              guardarDescartados(nuevos)
+              setDescartados(nuevos)
+            }
+            setRevisando(false)
+          }}
+          alCerrar={() => setRevisando(false)}
+        />
+      )}
     </>
+  )
+}
+
+const NOMBRE_TIPO = { comida: 'Comida', cena: 'Cena', ambos: 'Comida y cena' }
+
+// Revisar los platos propuestos: cada uno se puede quitar y sus ingredientes
+// se marcan o desmarcan. «Añadir» guarda los elegidos con lo marcado; los
+// quitados no vuelven a salir en este móvil.
+function HojaPropuestos({ propuestos, alAnadir, alCerrar }) {
+  const [quitados, setQuitados] = useState(() => new Set())
+  const [marcados, setMarcados] = useState(() =>
+    Object.fromEntries(propuestos.map((p) => [p.nombre, new Set(p.si.map((i) => i.nombre))])))
+  const elegidos = propuestos.filter((p) => !quitados.has(p.nombre))
+
+  const alternarPlato = (nombre) => setQuitados((q) => {
+    const n = new Set(q)
+    if (n.has(nombre)) n.delete(nombre)
+    else n.add(nombre)
+    return n
+  })
+  const alternarIng = (plato, ing) => setMarcados((m) => {
+    const n = new Set(m[plato])
+    if (n.has(ing)) n.delete(ing)
+    else n.add(ing)
+    return { ...m, [plato]: n }
+  })
+
+  function anadir() {
+    vibrar()
+    const lista = elegidos.map((p) => ({
+      nombre: p.nombre,
+      tipo: p.tipo,
+      etiquetas: p.etiquetas,
+      ingredientes: [...p.si, ...p.quiza].filter((i) => marcados[p.nombre].has(i.nombre)),
+    }))
+    alAnadir(lista, [...quitados])
+  }
+
+  return (
+    <Hoja
+      titulo="Platos propuestos"
+      alCerrar={alCerrar}
+      pie={(
+        <div className="pie-dos">
+          <button type="button" className="boton boton-sec pulsable" onClick={alCerrar}>Ahora no</button>
+          <button type="button" className="boton pulsable" onClick={anadir} disabled={!elegidos.length}>
+            <Icono nombre="add" />
+            Añadir {elegidos.length}
+          </button>
+        </div>
+      )}
+    >
+      <p className="nota-texto hoja-texto">
+        Marca los ingredientes que lleva cada plato y desmarca los que no. Quita el plato si no lo
+        queréis.
+      </p>
+      {propuestos.map((p) => {
+        const dentro = !quitados.has(p.nombre)
+        return (
+          <section key={p.nombre} className={`propuesto ${dentro ? '' : 'propuesto-fuera'}`} aria-label={p.nombre}>
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={dentro}
+              className="propuesto-cab pulsable"
+              onClick={() => alternarPlato(p.nombre)}
+            >
+              <span className={`casilla ${dentro ? 'casilla-on' : ''}`}>
+                {dentro && <Icono nombre="check" />}
+              </span>
+              <span className="fila-txt">
+                <span className="fila-nombre">{p.nombre}</span>
+                <span className="fila-sec">{NOMBRE_TIPO[p.tipo]}</span>
+              </span>
+            </button>
+            {dentro && (
+              <div className="propuesto-ings">
+                {[...p.si, ...p.quiza].map((i) => {
+                  const on = marcados[p.nombre].has(i.nombre)
+                  return (
+                    <button
+                      key={i.nombre}
+                      type="button"
+                      aria-pressed={on}
+                      className={`ing-prop pulsable ${on ? 'ing-prop-on' : ''}`}
+                      onClick={() => alternarIng(p.nombre, i.nombre)}
+                    >
+                      {on && <Icono nombre="check" />}
+                      {i.nombre}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        )
+      })}
+    </Hoja>
   )
 }
 

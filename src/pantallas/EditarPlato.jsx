@@ -7,6 +7,7 @@ import {
   GRUPOS,
   SECCIONES,
   borrarPlato,
+  capitalizar,
   escucharIngredientes,
   guardarIngrediente,
   guardarPlato,
@@ -128,7 +129,8 @@ export default function EditarPlato({ plato, atras, alVolver }) {
               autoFocus={!plato}
               placeholder=" "
               value={nombre}
-              onChange={cambiar((e) => setNombre(e.target.value))}
+              autoCapitalize="sentences"
+              onChange={cambiar((e) => setNombre(capitalizar(e.target.value)))}
             />
             <label htmlFor="nombre-plato">Nombre</label>
           </div>
@@ -384,7 +386,8 @@ function HojaIngrediente({ ingrediente, nuevo, alGuardar, alCerrar }) {
             autoComplete="off"
             placeholder=" "
             value={nombre}
-            onChange={(e) => { setNombre(e.target.value); setAviso('') }}
+            autoCapitalize="sentences"
+            onChange={(e) => { setNombre(capitalizar(e.target.value)); setAviso('') }}
           />
           <label htmlFor="nombre-ing">Nombre</label>
         </div>

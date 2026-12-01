@@ -256,6 +256,17 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   se deja así. Con Firebase también avisa de `@grpc/grpc-js`, que Firestore
   solo usa en Node, no en el navegador.
 
+- Nombres con mayúscula inicial (1-dic-2026): `capitalizar()` en
+  `datos/texto.js`; `index.js` envuelve `guardarPlato`, `guardarIngrediente`
+  y `anadirExtra`, y los campos de nombre la ponen al escribir. Los
+  guardados antes no se tocan.
+- Platos propuestos (1-dic-2026): `datos/propuestos.js` (15 platos que
+  pidió Fabio, con ingredientes marcados y posibles). En Platos sale una
+  tarjeta mientras quede alguno sin añadir; la hoja deja quitar platos y
+  marcar ingredientes, y `anadirPlatos()` los guarda reutilizando los
+  ingredientes por nombre. Los quitados se recuerdan en ese móvil
+  (localStorage `alimentacion.propuestos-descartados`).
+
 ## Siguiente paso
 Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:
 vibración, «Hoy» que aparece al abrir, la fila que se aparta en Compra.

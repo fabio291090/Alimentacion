@@ -4,6 +4,7 @@ import { useDatos } from './useDatos.js'
 import { calcularLista } from './lista.js'
 import { calcularVariedad } from './variedad.js'
 import { GOOGLE_CLIENT_ID } from './google.js'
+import { capitalizar, normalizar } from './texto.js'
 
 const fuente = import.meta.env.VITE_FIREBASE_API_KEY
   ? await import('./firebase.js')
@@ -17,17 +18,42 @@ export const {
   escucharHogar,
   invitar,
   escucharPlatos,
-  guardarPlato,
   borrarPlato,
   escucharIngredientes,
-  guardarIngrediente,
   escucharPlan,
   guardarHueco,
   escucharCompra,
   marcar,
-  anadirExtra,
   nuevaCompra,
 } = fuente
+
+// Los nombres de platos, ingredientes y extras se guardan siempre con la
+// primera letra en mayúscula.
+export const guardarPlato = (plato) => fuente.guardarPlato({ ...plato, nombre: capitalizar(plato.nombre) })
+export const guardarIngrediente = (ing) =>
+  fuente.guardarIngrediente({ ...ing, nombre: capitalizar(ing.nombre) })
+export const anadirExtra = (extra) => fuente.anadirExtra({ ...extra, nombre: capitalizar(extra.nombre) })
+
+// Añade los platos propuestos revisados: `lista` = [{ nombre, tipo, etiquetas,
+// ingredientes: [{ nombre, seccion, siempreEnCasa }] }]. Reutiliza los
+// ingredientes que ya existen (`existentes`) por su nombre sin tildes.
+export async function anadirPlatos(lista, existentes) {
+  const porNombre = new Map(existentes.map((i) => [normalizar(i.nombre), i.id]))
+  for (const p of lista) {
+    const ingredientes = []
+    for (const ing of p.ingredientes) {
+      const clave = normalizar(ing.nombre)
+      let ingId = porNombre.get(clave)
+      if (!ingId) {
+        ingId = crypto.randomUUID()
+        porNombre.set(clave, ingId)
+        await guardarIngrediente({ id: ingId, ...ing })
+      }
+      ingredientes.push({ ingredienteId: ingId, nota: '' })
+    }
+    await guardarPlato({ id: crypto.randomUUID(), nombre: p.nombre, tipo: p.tipo, etiquetas: p.etiquetas, ingredientes })
+  }
+}
 
 export {
   DIAS, MOMENTOS, SECCIONES, ETIQUETAS, GRUPOS, PLATOS_POR_HUECO, diaDeHoy, idsDelHueco,
@@ -37,7 +63,8 @@ export { prepararGoogle, pintarBotonGoogle } from './google.js'
 
 // Selector de Google en la página solo con Firebase y con el id de cliente.
 export const conSelectorGoogle = !!(GOOGLE_CLIENT_ID && import.meta.env.VITE_FIREBASE_API_KEY)
-export { normalizar, porNombre } from './texto.js'
+export { capitalizar, normalizar, porNombre } from './texto.js'
+export { PLATOS_PROPUESTOS } from './propuestos.js'
 export { calcularLista, porSecciones } from './lista.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
 

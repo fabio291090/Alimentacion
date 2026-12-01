@@ -6,7 +6,7 @@ import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import useContar from '../componentes/useContar.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  SECCIONES, anadirExtra, escucharHogar, escucharIngredientes, marcar, normalizar, nuevaCompra,
+  SECCIONES, anadirExtra, capitalizar, escucharHogar, escucharIngredientes, marcar, normalizar, nuevaCompra,
   porSecciones, useDatos, useListaCompra,
 } from '../datos/index.js'
 
@@ -291,7 +291,8 @@ function HojaExtra({ alCerrar }) {
             autoComplete="off"
             placeholder=" "
             value={nombre}
-            onChange={(e) => { setNombre(e.target.value); setAviso('') }}
+            autoCapitalize="sentences"
+            onChange={(e) => { setNombre(capitalizar(e.target.value)); setAviso('') }}
           />
           <label htmlFor="nombre-extra">Qué hay que comprar</label>
         </div>

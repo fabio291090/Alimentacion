@@ -1437,6 +1437,7 @@ button.avatares {
   font-variation-settings: 'FILL' 0, 'wght' var(--icono-casilla-peso), 'GRAD' 0, 'opsz' 20;
 }
 
+.casilla-on,
 .cosa-marcada .casilla {
   border-color: var(--principal);
   background: var(--principal);
@@ -1785,4 +1786,102 @@ button.avatares {
 
 .fila-txt-una .fila-nombre {
   line-height: var(--interlineado-nombre);
+}
+
+/* Platos propuestos: tarjeta arriba y hoja para revisarlos */
+.propuestos-aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  width: 100%;
+  margin: var(--e-1) 0 var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border: 0;
+  border-radius: var(--r);
+  background: var(--principal-suave);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.propuestos-aviso > .icono {
+  color: var(--principal);
+}
+
+.propuestos-ico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--circulo-dato);
+  height: var(--circulo-dato);
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.propuestos-ico .icono {
+  font-size: var(--icono-dato);
+}
+
+.propuesto {
+  padding: var(--e-2) var(--e-4) var(--e-3);
+  border-top: var(--linea-fina) solid var(--linea);
+}
+
+.propuesto-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  width: 100%;
+  min-height: var(--toque-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.propuesto-fuera .fila-nombre {
+  color: var(--texto-suave);
+  text-decoration: line-through;
+}
+
+.propuesto-ings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1-5);
+  padding-left: calc(var(--casilla) + var(--e-3));
+}
+
+.ing-prop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-0-75);
+  min-height: var(--hueco-alto);
+  padding: var(--e-1) var(--e-2-5);
+  border: var(--linea-fina) solid var(--linea);
+  border-radius: var(--r-pildora);
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: var(--t-secundario);
+  cursor: pointer;
+}
+
+.ing-prop .icono {
+  font-size: var(--icono-casilla);
+}
+
+.ing-prop-on {
+  border-color: transparent;
+  background: var(--principal-suave);
+  color: var(--texto);
+}
+
+.ing-prop-on .icono {
+  color: var(--principal);
+  animation: marcar var(--d-saltar) var(--curva);
 }
