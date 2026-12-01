@@ -125,6 +125,12 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Config web en `.env` (Claude no puede leerlo ni escribirlo). Generarlo con
   `apps:sdkconfig WEB --json` y PowerShell, nunca copiando la clave del chat:
   el chat la muestra con «•» y Firebase la rechaza (`api-key-not-valid`).
+- Entrar rápido (1-dic-2026, como Contabilidapp): `datos/google.js` usa el
+  selector de cuentas de Google en la página y entra en Firebase con
+  `signInWithCredential`. Necesita `GOOGLE_CLIENT_ID` (el «Web client ID»
+  de Firebase, público) y que ese cliente tenga como orígenes autorizados
+  https://alimentacion-semanal.web.app y http://localhost:5173. Sin él,
+  queda la ventana de Firebase (`signInWithPopup`).
 - Google activado en Authentication. Si entrar falla, `Entrar.jsx` apunta el
   error en la consola.
 

@@ -5,6 +5,7 @@ import {
   GoogleAuthProvider,
   getAuth,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signOut,
 } from 'firebase/auth'
@@ -26,6 +27,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { DIAS, idsDelHueco } from './catalogo.js'
+import { olvidarCuentaGoogle } from './google.js'
 
 const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -127,7 +129,13 @@ export async function entrar() {
   await signInWithPopup(auth, new GoogleAuthProvider())
 }
 
+// Con el token del selector de Google (ver google.js): sin abrir ventana.
+export async function entrarConToken(idToken) {
+  await signInWithCredential(auth, GoogleAuthProvider.credential(idToken))
+}
+
 export async function salir() {
+  olvidarCuentaGoogle()
   await signOut(auth)
 }
 

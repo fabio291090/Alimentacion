@@ -113,6 +113,7 @@ export async function entrar() {
   datos.usuario = datos.usuarios[0]
   avisar('sesion')
 }
+export const entrarConToken = () => entrar()
 export async function salir() {
   datos.usuario = null
   avisar('sesion')

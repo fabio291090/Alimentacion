@@ -396,6 +396,12 @@ button.avatares {
   color: var(--texto-suave);
 }
 
+/* Hueco del botón que pinta Google (selector de cuentas en la página) */
+.hueco-google {
+  min-height: var(--toque-min);
+  margin-top: var(--e-3);
+}
+
 .boton-google {
   display: flex;
   align-items: center;
