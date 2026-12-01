@@ -1,8 +1,10 @@
 # Rediseño 1 — acabado premium
 
-_Inicio: 1-dic-2026. Estado: Semana, Compra y Platos cerradas en prototipo
-(`docs/prototipos/semana-acabado.html`, `compra-acabado.html` y
-`platos-acabado.html`, 1-dic-2026); falta Variedad. La app aún no se ha tocado._
+_Inicio: 1-dic-2026. Estado: las cuatro pantallas cerradas en prototipo
+(`docs/prototipos/semana-acabado.html`, `compra-acabado.html`,
+`platos-acabado.html` y `variedad-acabado.html`, 1-dic-2026). Hoja de ruta
+propuesta (sección 7), pendiente de que Fabio la confirme. La app aún no se
+ha tocado._
 
 ## 1. Punto de partida
 
@@ -86,6 +88,35 @@ Compra, Platos, Variedad.
   saltan al tocarlas; `navigator.vibrate(10)` al guardar.
 - **Cargando**: silueta del buscador, de los filtros y filas con círculos.
 
+### Variedad
+
+- **Cabecera**: antetítulo «Esta semana» encima de «Variedad». Desaparecen
+  «De la semana actual» y el título de sección «Esta semana».
+- **Verduras, protagonista**: bloque suave arriba con «Verduras» (icono
+  `eco`, 13 px, peso 600, `--principal`), la cifra grande que cuenta y
+  «distintas esta semana», y dentro las fichas con los nombres (fondo
+  `--superficie`; en oscuro, blanco al 7 %). Desaparece la sección
+  «Verduras de la semana».
+- **«Cuántas veces esta semana»**: una tarjeta con una fila por grupo de
+  etiqueta (Fabio, 1-dic-2026: quiere legumbre, verdura, proteína, cereales
+  y pescado): Legumbre, Pescado, Huevo, Carne, Verdura y Cereales. Cada
+  fila: círculo de 32 px con el icono del grupo sobre su fondo suave,
+  nombre (peso 500), veces a la derecha (Manrope 20 px, peso 700, cuenta)
+  con «vez/veces» debajo, y 7 puntos de 10 px (L M X J V S D, letra de
+  10 px debajo) rellenos del color del grupo los días que aparece; cada
+  punto entra con escala desde 0 (320 ms, escalonados 40 ms). Un cero se
+  queda con los puntos vacíos y la cifra en `--texto-suave`.
+  Se cuenta cada comida o cena que tiene alguna etiqueta del grupo (dos
+  platos del mismo grupo en una comida cuentan una vez). Sustituye a
+  legumbre, pescado azul e integral.
+- **De temporada**: una tarjeta con segmentado «Fruta | Verdura», el mes
+  con sus flechas en el título y las fichas dentro (fondo
+  `--superficie-alta`). **Verdura de temporada es nueva**: tabla por meses
+  del Levante, orientativa como la de fruta (diciembre: acelga, alcachofa,
+  apio, boniato, brócoli, calabaza, col, coliflor, escarola, espinaca,
+  lechuga, puerro, romanesco, zanahoria).
+- **Cargando**: silueta del bloque con fichas y filas con círculo.
+
 ## 4. Descartes
 
 - Bloque «Hoy» hondo (degradado oscuro con brillo): Fabio prefiere el suave.
@@ -97,11 +128,39 @@ Compra, Platos, Variedad.
 - Origen sin texto: no se sabe para qué plato es cada cosa.
 - Icono en los títulos de sección de Compra: adorno que no hace falta.
 - Días de la semana debajo de cada plato: más texto en cada fila.
+- Variedad en cuatro tarjetas 2×2: con seis grupos no caben y no enseñan
+  los días.
+- Filas de Variedad con barra: los puntos enseñan qué días, no solo
+  cuántos.
+- Seguir contando pescado azul e integral aparte: Fabio prefiere contar
+  los grupos de etiqueta.
 
 ## 5. Pendiente de prototipar
 
-- Variedad, con lo decidido en Semana, Compra y Platos.
+Nada.
 
 ## 6. Ideas para más adelante
 
 Ninguna todavía.
+
+## 7. Hoja de ruta (propuesta, sin confirmar)
+
+1. **Sistema y piezas comunes**: tokens nuevos en `tokens.css` (cifra
+   34 px, casilla, antetítulo, rebote, salto); `Cabecera` con antetítulo;
+   iconos de etiqueta en círculo (pieza común para Semana y Platos);
+   nombres en dos líneas; hoja con rebote; ayuda `vibrar()`; cifras que
+   cuentan (`useContar`), solo la primera vez y sin movimiento con
+   «reducir movimiento».
+2. **Semana** (`semana-acabado.html`, sección Semana): fecha en la
+   cabecera, «Hoy» suave con fichas y línea, siluetas con forma, «Hoy»
+   aparece al abrir, salto del 1 y el 2 y vibración en «Hecho».
+3. **Compra** (`compra-acabado.html`): bloque con cifra, casillas
+   redondas, «… y 2 más», fila que se desliza y vibración.
+4. **Platos** (`platos-acabado.html`): segmentado Comidas | Cenas, ✓ en
+   las etiquetas elegidas y vibración al guardar.
+5. **Variedad** (`variedad-acabado.html`): `variedad.js` cuenta por grupo
+   con sus días; bloque de verduras; filas con 7 puntos; tabla nueva de
+   verdura de temporada en `temporada.js` y tarjeta Fruta | Verdura.
+
+Cada fase: lint, build, prueba en el modo demo a 375 px en claro y en
+oscuro, y un commit. Publicar y subir solo con el sí de Fabio, al final.
