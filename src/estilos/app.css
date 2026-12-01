@@ -94,6 +94,16 @@ button {
   line-height: var(--interlineado);
 }
 
+.cabecera-ante {
+  display: block;
+  margin-bottom: var(--e-0-5);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-mini);
+  font-weight: var(--peso-fuerte);
+  color: var(--texto-suave);
+  letter-spacing: 0.02em;
+}
+
 .cabecera-sub {
   display: block;
   font-family: var(--fuente-texto);
@@ -807,7 +817,7 @@ button.avatares {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   border-radius: var(--r-hoja) var(--r-hoja) 0 0;
   background: var(--superficie);
-  animation: subir var(--d-hoja) var(--curva);
+  animation: subir var(--d-rebote) var(--curva);
 }
 
 .hoja:focus {
@@ -856,9 +866,16 @@ button.avatares {
   margin: 0 var(--e-4) var(--e-2);
 }
 
+/* Sube, se pasa un poco y vuelve */
 @keyframes subir {
-  from {
+  0% {
     transform: translateY(100%);
+  }
+  70% {
+    transform: translateY(var(--rebote));
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -1020,9 +1037,8 @@ button.avatares {
 .hueco-nombre {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: var(--e-0-75) 0;
+  line-height: var(--interlineado-nombre);
 }
 
 .hueco-vacio .hueco-nombre {
@@ -1033,7 +1049,34 @@ button.avatares {
 .hueco-iconos {
   flex-shrink: 0;
   display: flex;
-  gap: var(--e-0-5);
+  gap: var(--e-1);
+}
+
+/* En las listas, cada etiqueta en un círculo con el fondo suave de su grupo */
+.hueco-iconos .ico-et {
+  display: grid;
+  place-items: center;
+  width: var(--circulo-et);
+  height: var(--circulo-et);
+  border-radius: 50%;
+  font-size: var(--icono-circulo);
+}
+
+.hueco-iconos .g-leg { background: var(--leg-f); }
+.hueco-iconos .g-pes { background: var(--pes-f); }
+.hueco-iconos .g-ver { background: var(--ver-f); }
+.hueco-iconos .g-int { background: var(--int-f); }
+.hueco-iconos .g-hue { background: var(--hue-f); }
+.hueco-iconos .g-car { background: var(--car-f); }
+
+/* Nombres largos: hasta dos líneas en vez de cortarlos */
+.hueco-nombre,
+.fila-txt-una .fila-nombre {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lineas-nombre);
+  line-clamp: var(--lineas-nombre);
 }
 
 .ico-et {
@@ -1454,7 +1497,5 @@ button.avatares {
 .filtro-elegido.g-car { background: var(--car-f); color: var(--car); }
 
 .fila-txt-una .fila-nombre {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: var(--interlineado-nombre);
 }

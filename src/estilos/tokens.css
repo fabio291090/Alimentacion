@@ -47,6 +47,11 @@
   --opacidad-hoy: 0.75;
   --hoy-ficha: rgb(255 255 255 / 0.16);
   --hoy-brillo: rgb(255 255 255 / 0.12);
+  --bloque-pista: rgb(0 0 0 / 0.07);
+  --bloque-ficha: #ffffff;
+  --bloque-silueta: rgb(0 0 0 / 0.06);
+  --opacidad-linea-bloque: 0.14;
+  --opacidad-casilla: 0.7;
   --velo: rgb(0 0 0 / 0.38);
   --silueta: #e7e5df;
   --brillo: rgb(255 255 255 / 0.7);
@@ -99,6 +104,16 @@
   --t-cifra: 28px;
   --icono-dato: 18px;
   --interlineado-cifra: 1.1;
+  /* Rediseño 1 (docs/REDISENO1_ANALISIS.md) */
+  --t-cifra-grande: 34px;
+  --t-veces: 20px;
+  --t-dia: 10px;
+  --interlineado-nombre: 1.3;
+  --interlineado-cifra-grande: 1;
+  --lineas-nombre: 2;
+  --icono-circulo: 15px;
+  --icono-casilla: 16px;
+  --icono-casilla-peso: 700;
 
   /* Espacios */
   --e-0-5: 2px;
@@ -152,6 +167,15 @@
   --silueta-cifra: 28px;
   --mes-ancho: 92px;
   --icono-btn-peq: 32px;
+  --circulo-et: 24px;
+  --circulo-dato: 32px;
+  --circulo-hecho: 40px;
+  --punto-dia: 10px;
+  --dia-ancho: 22px;
+  --casilla: 24px;
+  --casilla-borde: 2px;
+  --barra-gruesa: 6px;
+  --linea-fina: 1px;
 
   /* Radios */
   --r-peq: 10px;
@@ -176,6 +200,17 @@
   --opacidad-entrar: 0.4;
   --escala-marcar-min: 0.6;
   --escala-marcar-max: 1.15;
+  --d-rebote: 420ms;
+  --rebote: -6px;
+  --d-saltar: 320ms;
+  --d-salir: 260ms;
+  --salir: 16px;
+  --d-aparecer: 420ms;
+  --aparecer-y: 8px;
+  --escala-aparecer: 0.985;
+  --d-punto: 320ms;
+  --escalon-punto: 40ms;
+  --vibrar-ms: 10;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -196,6 +231,9 @@
     --brillo: rgb(255 255 255 / 0.06);
     --hoy-ficha: rgb(58 18 8 / 0.1);
     --hoy-brillo: rgb(255 255 255 / 0.3);
+    --bloque-pista: rgb(255 255 255 / 0.08);
+    --bloque-ficha: rgb(255 255 255 / 0.07);
+    --bloque-silueta: rgb(255 255 255 / 0.05);
 
     --leg: #e8c06a;
     --leg-f: #3a2f17;
@@ -221,5 +259,15 @@
     --d-barra: 0ms;
     --escala-pulsar: 1;
     --desliz: 0px;
+    --d-rebote: 0ms;
+    --rebote: 0px;
+    --d-saltar: 0ms;
+    --d-salir: 0ms;
+    --salir: 0px;
+    --d-aparecer: 0ms;
+    --aparecer-y: 0px;
+    --escala-aparecer: 1;
+    --d-punto: 0ms;
+    --escalon-punto: 0ms;
   }
 }
