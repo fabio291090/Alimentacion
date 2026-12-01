@@ -614,10 +614,32 @@ button.avatares {
   color: var(--int);
 }
 
+.et.g-hue {
+  background: var(--hue-f);
+  color: var(--hue);
+}
+
+.et.g-car {
+  background: var(--car-f);
+  color: var(--car);
+}
+
 .etq-sel {
   display: flex;
   flex-wrap: wrap;
   gap: var(--e-1-5);
+}
+
+/* Editar plato: un bloque de fichas por grupo */
+.etq-grupo + .etq-grupo {
+  margin-top: var(--e-3);
+}
+
+.etq-grupo-t {
+  margin: 0 var(--e-1) var(--e-1-5);
+  font-size: var(--t-mini);
+  font-weight: var(--peso-fuerte);
+  color: var(--texto-suave);
 }
 
 .etq-sel .et {
@@ -887,6 +909,17 @@ button.avatares {
   color: inherit;
 }
 
+.hoy-iconos {
+  display: flex;
+  gap: var(--e-1);
+  margin-top: var(--e-1);
+}
+
+.hoy-iconos .icono {
+  font-size: var(--icono-et-semana);
+  opacity: var(--opacidad-hoy);
+}
+
 /* Semana: resto de días */
 .dias {
   padding: var(--e-1) 0;
@@ -910,12 +943,13 @@ button.avatares {
   color: var(--texto-suave);
 }
 
+/* Icono del momento a la izquierda y cada plato en su línea */
 .hueco {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--icono-hueco) 1fr;
   align-items: center;
-  gap: var(--e-2);
+  column-gap: var(--e-2);
   width: 100%;
-  min-height: var(--hueco-alto);
   padding: 0;
   border: 0;
   border-radius: var(--r-peq);
@@ -929,6 +963,24 @@ button.avatares {
 .hueco > .icono {
   font-size: var(--icono-hueco);
   color: var(--texto-suave);
+}
+
+.hueco-linea {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-width: 0;
+  min-height: var(--hueco-alto);
+}
+
+.hueco-linea + .hueco-linea {
+  min-height: var(--hueco-alto-2);
+  padding-bottom: var(--e-1);
+}
+
+.hueco > .icono {
+  grid-row: 1;
 }
 
 .hueco-nombre {
@@ -970,6 +1022,14 @@ button.avatares {
   color: var(--int);
 }
 
+.ico-et.g-hue {
+  color: var(--hue);
+}
+
+.ico-et.g-car {
+  color: var(--car);
+}
+
 .nota-linea {
   display: flex;
   align-items: center;
@@ -988,8 +1048,33 @@ button.avatares {
   background: var(--principal-suave);
 }
 
-.fila-ok {
-  color: var(--principal);
+.hoja-ayuda {
+  margin: var(--e-2) var(--e-1) 0;
+  font-size: var(--t-secundario);
+  color: var(--texto-suave);
+}
+
+.num-plato {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--num-plato);
+  height: var(--num-plato);
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+  font-size: var(--t-mini);
+  font-weight: var(--peso-titulo);
+}
+
+.pie-dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e-2);
+}
+
+.pie-dos .boton {
+  margin-top: 0;
 }
 
 /* Compra */
@@ -1282,12 +1367,6 @@ button.avatares {
   color: var(--principal);
 }
 
-.nota-variedad {
-  margin: var(--e-2-5) var(--e-1) 0;
-  font-size: var(--t-mini);
-  color: var(--texto-suave);
-}
-
 .vacio-blq-peq {
   padding: var(--e-6) var(--e-6) var(--e-2);
 }
@@ -1326,6 +1405,8 @@ button.avatares {
 .filtro.g-pes .icono { color: var(--pes); }
 .filtro.g-ver .icono { color: var(--ver); }
 .filtro.g-int .icono { color: var(--int); }
+.filtro.g-hue .icono { color: var(--hue); }
+.filtro.g-car .icono { color: var(--car); }
 
 .filtro-elegido {
   border-color: transparent;
@@ -1335,6 +1416,8 @@ button.avatares {
 .filtro-elegido.g-pes { background: var(--pes-f); color: var(--pes); }
 .filtro-elegido.g-ver { background: var(--ver-f); color: var(--ver); }
 .filtro-elegido.g-int { background: var(--int-f); color: var(--int); }
+.filtro-elegido.g-hue { background: var(--hue-f); color: var(--hue); }
+.filtro-elegido.g-car { background: var(--car-f); color: var(--car); }
 
 .fila-txt-una .fila-nombre {
   overflow: hidden;

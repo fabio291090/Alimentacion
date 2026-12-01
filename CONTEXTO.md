@@ -2,15 +2,16 @@
 
 _Actualizado: 1-dic-2026. Estado: fase 1 publicada en
 https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
-1-dic-2026. Falta que Fabio la pruebe en el
-móvil (modo avión) y la invitación con Ainhoa._
+1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate hechos
+el 1-dic-2026 (sin publicar). Falta la invitación con Ainhoa._
 
 ## Qué es
 PWA para planificar la comida y la cena de cada día de la semana y sacar de
 ahí la lista de la compra, compartida en tiempo real entre Fabio y Ainhoa
 (la marcamos los dos en el súper). Tiene que funcionar sin conexión.
 
-- Dieta: sin carne; sí pescado y huevos. Los platos de ejemplo lo respetan.
+- Dieta: sobre todo pescado, huevo y legumbre; desde el 1-dic-2026 hay
+  etiqueta Carne porque Fabio la pidió.
 - Hoy el plan está en notas o de memoria: no hay nada que migrar.
 - Fuera de alcance: calorías y macros.
 - Se usa sobre todo en el móvil Android (en casa y en el súper) y también en
@@ -26,9 +27,10 @@ ahí la lista de la compra, compartida en tiempo real entre Fabio y Ainhoa
   Firestore dan acceso a los miembros de un hogar, no a un solo `uid`.
 
 ## Pantallas
-1. **Semana**: comida y cena de cada día. Es una plantilla semanal sin
+1. **Semana**: comida y cena de cada día, con uno o dos platos cada una
+   (plato único, o entrante y principal). Es una plantilla semanal sin
    fechas: se repite hasta que se cambie. Tocar un hueco abre una hoja para
-   elegir plato (solo los de ese tipo).
+   marcar uno o dos platos (solo los de ese tipo) y pulsar «Hecho».
 2. **Platos**: recetario. Nombre, tipo (comida, cena o los dos), etiquetas e
    ingredientes. Cada ingrediente recuerda su sección de Mercadona y si está
    «siempre en casa» (sal, aceite: no se apunta en la compra).
@@ -39,11 +41,13 @@ ahí la lista de la compra, compartida en tiempo real entre Fabio y Ainhoa
    pescado azul, integral) y fruta de temporada del Levante.
 5. Entrar con Google y **Hogar** (miembros e invitar por correo).
 
-Etiquetas iniciales, en 4 grupos de color (icono y nombre siempre juntos):
-- Legumbre: legumbre.
-- Pescado y huevo: pescado azul, pescado blanco, huevo.
-- Verdura: crucífera, hoja verde.
-- Integral: integral.
+Etiquetas, en 6 grupos de color (1-dic-2026):
+- Legumbre: legumbre, tofu y soja.
+- Pescado: pescado azul, pescado blanco.
+- Huevo: huevo.
+- Carne: carne.
+- Verdura: verdura, crucífera, hoja verde.
+- Cereales: integral, arroz, pasta.
 
 ## Datos (Firestore), propuesta
 ```
@@ -52,7 +56,8 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
   platos/{id}                nombre, tipo: comida|cena|ambos, etiquetas: [],
                              ingredientes: [{ingredienteId, nota}]
   ingredientes/{id}          nombre, seccion, siempreEnCasa
-  plan/semana                lun..dom: {comida: platoId|null, cena: platoId|null}
+  plan/semana                lun..dom: {comida: [platoId], cena: [platoId]}
+                             (0 a 2 ids; los antiguos, un id o null)
   compra/{clave}             clave = ingredienteId o uuid si es extra;
                              marcado, marcadoPor (uid), extra, nombre, seccion
 ```
@@ -78,7 +83,7 @@ Tokens (claro / oscuro):
 
 | Token | Claro | Oscuro |
 |---|---|---|
-| `--principal` (tinta) | #1F2A44 | #C7D2FE |
+| `--principal` (tomate) | #B4492F | #FFB4A0 |
 | `--fondo` | #F6F5F1 | #121412 |
 | `--superficie` | #FFFFFF | #1C1E1C |
 | `--superficie-alta` | #EEEDE7 | #262926 |
@@ -87,9 +92,12 @@ Tokens (claro / oscuro):
 | `--aviso` | #B3261E | #F2B8B5 |
 
 Grupos de etiqueta (icono / fondo), comprobados con `comprobar-colores.mjs`:
-Legumbre #8A5A00 / #F5E8CC (oscuro #E8C06A / #3A2F17); Pescado y huevo
-#1F5F8F / #DBE9F5 (#8FC2EC / #1B2F40); Verdura #2F6B3A / #DCEFDC
-(#8FD49C / #1F3323); Integral #8A3F7A / #F3DFEE (#E6A8D8 / #3A2236).
+Legumbre #8A5A00 / #F5E8CC (oscuro #E8C06A / #3A2F17); Pescado
+#1F5F8F / #DBE9F5 (#8FC2EC / #1B2F40); Huevo #0F6B6B / #D5ECEA
+(#7FD1CC / #173331); Carne #A3333D / #F6DCDE (#F4A7AD / #3A2124); Verdura
+#2F6B3A / #DCEFDC (#8FD49C / #1F3323); Cereales #8A3F7A / #F3DFEE
+(#E6A8D8 / #3A2236). Tokens `--leg`, `--pes`, `--hue`, `--car`, `--ver`,
+`--int` (y `-f` para el fondo).
 
 Tipografía: Manrope 600–700 para títulos (22 px pantalla, 17 px bloque),
 Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
@@ -136,8 +144,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `escucharCompra`/`marcar`/`anadirExtra`/`nuevaCompra`. Las pantallas usan
   el hook `useDatos(escucharX)` (devuelve `undefined` mientras carga).
 - `src/datos/catalogo.js`: días, secciones, etiquetas (claves `legumbre`,
-  `pescadoAzul`, `pescadoBlanco`, `huevo`, `crucifera`, `hojaVerde`,
-  `integral`). La sección del ingrediente se guarda por su nombre.
+  `tofu`, `pescadoAzul`, `pescadoBlanco`, `huevo`, `carne`, `verdura`,
+  `crucifera`, `hojaVerde`, `integral`, `arroz`, `pasta`), `GRUPOS` (6) e
+  `idsDelHueco` (lee un hueco como lista, también los antiguos con un id
+  suelto). La sección del ingrediente se guarda por su nombre.
+- Dos platos por hueco (1-dic-2026): `guardarHueco(dia, momento, ids)`
+  guarda la lista entera; `lista.js` y `variedad.js` recorren todos los
+  platos. En Variedad, una comida con dos platos con la misma etiqueta
+  cuenta una vez. Borrar un plato lo quita de la lista del hueco.
 - `observarSesion` entrega `{uid, nombre, email, hogarId}` cuando ya hay
   hogar (lo busca, se une si está invitado o lo crea); `null` sin sesión.
   Entrar es con ventana emergente de Google (`signInWithPopup`).
@@ -195,9 +209,13 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - `iconos.woff2` (regenerado el 1-dic-2026) trae: add, arrow_back,
   autorenew, bakery_dining, bedtime, calendar_view_week, check, check_box,
   check_box_outline_blank, chevron_left, chevron_right, close, cloud_off,
-  delete, eco, egg, expand_more, grain, light_mode, logout, menu_book,
-  more_vert, nutrition, person_add, restart_alt, restaurant, search,
-  set_meal, shopping_cart, spa. Para añadir uno, pedir a Google Fonts
+  delete, deployed_code, dinner_dining, eco, egg, expand_more, grain,
+  kebab_dining, light_mode, logout, menu_book, more_vert, nutrition,
+  person_add, potted_plant, restart_alt, restaurant, rice_bowl, search,
+  set_meal, shopping_cart, spa.
+- Iconos de la PWA en tomate (1-dic-2026), hechos con Edge sin ventana
+  (`msedge --headless --screenshot`) a partir de `icono.svg`; el móvil
+  instalado puede tardar en cambiar el icono de la pantalla de inicio. Para añadir uno, pedir a Google Fonts
   Material Symbols Outlined con `icon_names=` y la lista completa.
 - El lint ignora `dist-demo`.
 - Platos (1-dic-2026): una línea por plato con los iconos de etiqueta a la
@@ -209,5 +227,6 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   solo usa en Node, no en el navegador.
 
 ## Siguiente paso
-Usarla unos días y revisar la tabla de fruta con lo que se ve en el
-mercado. Ideas para más adelante en `docs/DISENO_ANALISIS.md`.
+Publicar (con el sí de Fabio) y poner las etiquetas nuevas a los platos que
+ya tenéis (por ejemplo Verdura a la crema de calabacín). Ideas para más
+adelante en `docs/DISENO_ANALISIS.md`.

@@ -122,7 +122,6 @@ function FrutaTemporada() {
       <ul className="fichas-variedad">
         {FRUTA_TEMPORADA[mes].map((f) => <li key={f} className="ficha-fruta">{f}</li>)}
       </ul>
-      <p className="nota-variedad">Levante: Murcia, Valencia y Alicante. Orientativo.</p>
     </section>
   )
 }

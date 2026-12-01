@@ -1,6 +1,6 @@
 // La lista de la compra no se guarda: sale de la semana, los platos y los
 // ingredientes. En `compra` solo hay marcas (clave = ingredienteId) y extras.
-import { DIAS, MOMENTOS, SECCIONES } from './catalogo.js'
+import { DIAS, MOMENTOS, SECCIONES, idsDelHueco } from './catalogo.js'
 import { porNombre } from './texto.js'
 
 // Devuelve { cosas, enCasa }:
@@ -13,32 +13,33 @@ export function calcularLista(plan, platos, ingredientes, compra) {
   const cosas = new Map()
   const enCasa = new Set()
 
-  for (const { clave: dia } of DIAS) {
-    for (const m of MOMENTOS) {
-      const plato = platoPorId.get(plan[dia]?.[m])
-      if (!plato) continue
-      for (const { ingredienteId } of plato.ingredientes ?? []) {
-        const ing = ingPorId.get(ingredienteId)
-        if (!ing) continue
-        if (ing.siempreEnCasa) {
-          enCasa.add(ing.nombre)
-          continue
-        }
-        if (!cosas.has(ing.id)) {
-          const marca = marcas.get(ing.id)
-          cosas.set(ing.id, {
-            clave: ing.id,
-            nombre: ing.nombre,
-            seccion: ing.seccion,
-            platos: [],
-            extra: false,
-            marcado: !!marca?.marcado,
-            marcadoPor: marca?.marcadoPor ?? null,
-          })
-        }
-        const lista = cosas.get(ing.id).platos
-        if (!lista.includes(plato.nombre)) lista.push(plato.nombre)
+  // Todos los platos de la semana (un hueco puede tener dos).
+  const platosSemana = DIAS.flatMap(({ clave }) => MOMENTOS.flatMap((m) => idsDelHueco(plan[clave]?.[m])))
+    .map((id) => platoPorId.get(id))
+    .filter(Boolean)
+
+  for (const plato of platosSemana) {
+    for (const { ingredienteId } of plato.ingredientes ?? []) {
+      const ing = ingPorId.get(ingredienteId)
+      if (!ing) continue
+      if (ing.siempreEnCasa) {
+        enCasa.add(ing.nombre)
+        continue
       }
+      if (!cosas.has(ing.id)) {
+        const marca = marcas.get(ing.id)
+        cosas.set(ing.id, {
+          clave: ing.id,
+          nombre: ing.nombre,
+          seccion: ing.seccion,
+          platos: [],
+          extra: false,
+          marcado: !!marca?.marcado,
+          marcadoPor: marca?.marcadoPor ?? null,
+        })
+      }
+      const lista = cosas.get(ing.id).platos
+      if (!lista.includes(plato.nombre)) lista.push(plato.nombre)
     }
   }
 

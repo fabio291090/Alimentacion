@@ -25,7 +25,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { DIAS } from './catalogo.js'
+import { DIAS, idsDelHueco } from './catalogo.js'
 
 const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -158,11 +158,12 @@ export async function guardarPlato(plato) {
 export async function borrarPlato(platoId) {
   const batch = writeBatch(db)
   batch.delete(doc(db, ruta('platos', platoId)))
-  // Deja vacíos los huecos de la semana que lo usaban.
+  // Lo quita de los huecos de la semana que lo usaban.
   const cambios = {}
   for (const { clave } of DIAS) {
     for (const m of ['comida', 'cena']) {
-      if (planActual?.[clave]?.[m] === platoId) cambios[clave] = { ...cambios[clave], [m]: null }
+      const ids = idsDelHueco(planActual?.[clave]?.[m])
+      if (ids.includes(platoId)) cambios[clave] = { ...cambios[clave], [m]: ids.filter((i) => i !== platoId) }
     }
   }
   if (Object.keys(cambios).length) batch.set(doc(db, ruta('plan', 'semana')), cambios, { merge: true })
@@ -189,8 +190,10 @@ export function escucharPlan(aviso) {
     aviso(planActual)
   })
 }
-export async function guardarHueco(dia, momento, platoId) {
-  escribir(setDoc(doc(db, ruta('plan', 'semana')), { [dia]: { [momento]: platoId ?? null } }, { merge: true }))
+// `ids`: lista de 0 a 2 platos, en orden (entrante primero). Con `merge` la
+// lista se sustituye entera.
+export async function guardarHueco(dia, momento, ids) {
+  escribir(setDoc(doc(db, ruta('plan', 'semana')), { [dia]: { [momento]: [...ids] } }, { merge: true }))
 }
 
 // ===== Compra (solo marcas y extras; la lista se calcula) =====

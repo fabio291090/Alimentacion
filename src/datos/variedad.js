@@ -1,6 +1,6 @@
 // Resumen de variedad de la semana: sale de la semana, los platos (y sus
 // etiquetas) y los ingredientes, como la lista de la compra (lista.js).
-import { DIAS, MOMENTOS, SECCIONES } from './catalogo.js'
+import { DIAS, MOMENTOS, SECCIONES, idsDelHueco } from './catalogo.js'
 import { FRUTA_TEMPORADA, OTRAS_FRUTAS } from './temporada.js'
 import { normalizar } from './texto.js'
 
@@ -19,9 +19,10 @@ function esVerdura(ing) {
 // Etiquetas que se cuentan por veces.
 export const ETIQUETAS_VARIEDAD = ['legumbre', 'pescadoAzul', 'integral']
 
-// Devuelve { platos, verduras: [nombres], legumbre: [dias], pescadoAzul, integral }.
+// Devuelve { platos, verduras: [nombres], legumbre: { veces, dias }, pescadoAzul, integral }.
+// `platos` cuenta las comidas y cenas con algo puesto.
 // Los días son nombres cortos («Lun») en orden y sin repetir; `veces` cuenta
-// cada comida o cena con esa etiqueta.
+// cada comida o cena con esa etiqueta (aunque la lleven sus dos platos).
 export function calcularVariedad(plan, platos, ingredientes) {
   const platoPorId = new Map(platos.map((p) => [p.id, p]))
   const ingPorId = new Map(ingredientes.map((i) => [i.id, i]))
@@ -32,17 +33,20 @@ export function calcularVariedad(plan, platos, ingredientes) {
   for (const { clave, nombre } of DIAS) {
     const corto = nombre.slice(0, 3)
     for (const m of MOMENTOS) {
-      const plato = platoPorId.get(plan[clave]?.[m])
-      if (!plato) continue
+      const delHueco = idsDelHueco(plan[clave]?.[m]).map((id) => platoPorId.get(id)).filter(Boolean)
+      if (!delHueco.length) continue
       r.platos++
+      // Una comida con entrante y principal cuenta una vez por etiqueta.
       for (const e of ETIQUETAS_VARIEDAD) {
-        if (!plato.etiquetas?.includes(e)) continue
+        if (!delHueco.some((p) => p.etiquetas?.includes(e))) continue
         r[e].veces++
         if (!r[e].dias.includes(corto)) r[e].dias.push(corto)
       }
-      for (const { ingredienteId } of plato.ingredientes ?? []) {
-        const ing = ingPorId.get(ingredienteId)
-        if (ing && esVerdura(ing)) verduras.set(normalizar(ing.nombre), ing.nombre)
+      for (const plato of delHueco) {
+        for (const { ingredienteId } of plato.ingredientes ?? []) {
+          const ing = ingPorId.get(ingredienteId)
+          if (ing && esVerdura(ing)) verduras.set(normalizar(ing.nombre), ing.nombre)
+        }
       }
     }
   }

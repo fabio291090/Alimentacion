@@ -5,8 +5,8 @@ import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
 import SiluetaFilas from '../componentes/SiluetaFilas.jsx'
 import {
-  DIAS, ETIQUETAS, MOMENTOS, diaDeHoy, escucharPlan, escucharPlatos, guardarHueco, normalizar,
-  porNombre, useDatos,
+  DIAS, ETIQUETAS, MOMENTOS, PLATOS_POR_HUECO, diaDeHoy, escucharPlan, escucharPlatos, guardarHueco,
+  idsDelHueco, normalizar, porNombre, useDatos,
 } from '../datos/index.js'
 
 const ICONO_MOMENTO = { comida: 'light_mode', cena: 'bedtime' }
@@ -19,10 +19,11 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
   const [eligiendo, setEligiendo] = useState(null)
 
   const porId = new Map((platos ?? []).map((p) => [p.id, p]))
-  // Un hueco cuyo plato ya no existe cuenta como vacío.
-  const platoDe = (dia, momento) => porId.get(plan?.[dia]?.[momento]) ?? null
+  // Platos de un hueco (0 a 2), sin los que ya no existen.
+  const platosDe = (dia, momento) =>
+    idsDelHueco(plan?.[dia]?.[momento]).map((id) => porId.get(id)).filter(Boolean)
   const llenos = plan && platos
-    ? DIAS.reduce((n, { clave }) => n + MOMENTOS.filter((m) => platoDe(clave, m)).length, 0)
+    ? DIAS.reduce((n, { clave }) => n + MOMENTOS.filter((m) => platosDe(clave, m).length).length, 0)
     : 0
   const hoy = diaDeHoy()
 
@@ -54,16 +55,25 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
         <section className="hoy" aria-label="Hoy">
           <p className="hoy-dia">Hoy, {DIAS.find((d) => d.clave === hoy).nombre.toLocaleLowerCase('es')}</p>
           {MOMENTOS.map((m) => {
-            const p = platoDe(hoy, m)
+            const ps = platosDe(hoy, m)
+            const ets = etiquetasDe(ps)
             return (
-              <button key={m} type="button" className="hoy-hueco pulsable" onClick={() => elegir(hoy, m)}>
+              <button
+                key={m}
+                type="button"
+                className="hoy-hueco pulsable"
+                onClick={() => elegir(hoy, m)}
+                aria-label={describir(m, ps)}
+              >
                 <Icono nombre={ICONO_MOMENTO[m]} />
                 <span className="hoy-txt">
                   <span className="hoy-momento">{NOMBRE_MOMENTO[m]}</span>
-                  <span className="hoy-plato">{p ? p.nombre : 'Sin plato'}</span>
-                  {p?.etiquetas?.length > 0 && (
-                    <span className="chips">
-                      {p.etiquetas.map((k) => <Etiqueta key={k} clave={k} />)}
+                  {ps.length
+                    ? ps.map((p) => <span key={p.id} className="hoy-plato">{p.nombre}</span>)
+                    : <span className="hoy-plato">Sin plato</span>}
+                  {ets.length > 0 && (
+                    <span className="hoy-iconos">
+                      {ets.map((k) => <Icono key={k} nombre={ETIQUETAS[k].icono} />)}
                     </span>
                   )}
                 </span>
@@ -78,7 +88,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
             <div key={d.clave} className="fila-dia">
               <h3 className="fila-dia-nombre">{d.nombre}</h3>
               {MOMENTOS.map((m) => (
-                <Hueco key={m} momento={m} plato={platoDe(d.clave, m)} alPulsar={() => elegir(d.clave, m)} />
+                <Hueco key={m} momento={m} platos={platosDe(d.clave, m)} alPulsar={() => elegir(d.clave, m)} />
               ))}
             </div>
           ))}
@@ -99,9 +109,9 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
         <HojaElegir
           {...eligiendo}
           platos={platos}
-          actual={platoDe(eligiendo.dia, eligiendo.momento)?.id ?? null}
-          alElegir={(platoId) => {
-            guardarHueco(eligiendo.dia, eligiendo.momento, platoId)
+          actuales={platosDe(eligiendo.dia, eligiendo.momento).map((p) => p.id)}
+          alGuardar={(ids) => {
+            guardarHueco(eligiendo.dia, eligiendo.momento, ids)
             setEligiendo(null)
           }}
           alNuevo={() => alEditarPlato(null)}
@@ -112,60 +122,95 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
   )
 }
 
-// Una línea de un día: icono del momento, plato e iconos de sus etiquetas.
-function Hueco({ momento, plato, alPulsar }) {
-  if (!plato) {
+// Etiquetas de uno o dos platos, sin repetir y solo las que existen.
+function etiquetasDe(platos) {
+  return [...new Set(platos.flatMap((p) => p.etiquetas ?? []))].filter((k) => ETIQUETAS[k])
+}
+
+// Texto para lectores de pantalla: «Comida: Crema de calabacín (Verdura) y Merluza…».
+function describir(momento, platos) {
+  if (!platos.length) return `${NOMBRE_MOMENTO[momento]}: sin plato`
+  const uno = (p) => {
+    const ets = etiquetasDe([p]).map((k) => ETIQUETAS[k].nombre)
+    return ets.length ? `${p.nombre} (${ets.join(', ')})` : p.nombre
+  }
+  return `${NOMBRE_MOMENTO[momento]}: ${platos.map(uno).join(' y ')}`
+}
+
+// Un momento de un día: icono y, uno debajo de otro, sus platos con los
+// iconos de sus etiquetas.
+function Hueco({ momento, platos, alPulsar }) {
+  if (!platos.length) {
     return (
       <button type="button" className="hueco hueco-vacio pulsable" onClick={alPulsar}>
         <Icono nombre={ICONO_MOMENTO[momento]} />
-        <span className="hueco-nombre">Añadir {momento}</span>
+        <span className="hueco-linea">
+          <span className="hueco-nombre">Añadir {momento}</span>
+        </span>
       </button>
     )
   }
-  const etiquetas = (plato.etiquetas ?? []).filter((k) => ETIQUETAS[k])
   return (
-    <button
-      type="button"
-      className="hueco pulsable"
-      onClick={alPulsar}
-      aria-label={`${NOMBRE_MOMENTO[momento]}: ${plato.nombre}${etiquetas.length ? `. ${etiquetas.map((k) => ETIQUETAS[k].nombre).join(', ')}` : ''}`}
-    >
+    <button type="button" className="hueco pulsable" onClick={alPulsar} aria-label={describir(momento, platos)}>
       <Icono nombre={ICONO_MOMENTO[momento]} />
-      <span className="hueco-nombre">{plato.nombre}</span>
-      {etiquetas.length > 0 && (
-        <span className="hueco-iconos">
-          {etiquetas.map((k) => (
-            <Icono key={k} nombre={ETIQUETAS[k].icono} clase={`ico-et g-${ETIQUETAS[k].grupo}`} />
-          ))}
-        </span>
-      )}
+      {platos.map((p) => {
+        const ets = etiquetasDe([p])
+        return (
+          <span key={p.id} className="hueco-linea">
+            <span className="hueco-nombre">{p.nombre}</span>
+            {ets.length > 0 && (
+              <span className="hueco-iconos">
+                {ets.map((k) => (
+                  <Icono key={k} nombre={ETIQUETAS[k].icono} clase={`ico-et g-${ETIQUETAS[k].grupo}`} />
+                ))}
+              </span>
+            )}
+          </span>
+        )
+      })}
     </button>
   )
 }
 
 // Hoja «Comida del lunes»: solo platos de ese momento (y los de «las dos»).
-function HojaElegir({ dia, momento, platos, actual, alElegir, alNuevo, alCerrar }) {
+// Se marcan uno o dos (el primero es el entrante) y se guarda con «Hecho».
+function HojaElegir({ dia, momento, platos, actuales, alGuardar, alNuevo, alCerrar }) {
   const [texto, setTexto] = useState('')
+  const [elegidos, setElegidos] = useState(actuales)
   const q = normalizar(texto)
   const delMomento = platos.filter((p) => p.tipo === momento || p.tipo === 'ambos').sort(porNombre)
   const visibles = q ? delMomento.filter((p) => normalizar(p.nombre).includes(q)) : delMomento
   const nombreDia = DIAS.find((d) => d.clave === dia).nombre.toLocaleLowerCase('es')
   const plural = momento === 'comida' ? 'comidas' : 'cenas'
 
+  // Tocar uno marcado lo quita; con dos ya marcados, el nuevo sustituye al segundo.
+  const alternar = (id) => setElegidos((antes) => {
+    if (antes.includes(id)) return antes.filter((x) => x !== id)
+    return [...antes.slice(0, PLATOS_POR_HUECO - 1), id]
+  })
+
   return (
     <Hoja
       titulo={`${NOMBRE_MOMENTO[momento]} del ${nombreDia}`}
       alCerrar={alCerrar}
-      pie={actual ? (
-        <button type="button" className="boton boton-sec pulsable" onClick={() => alElegir(null)}>
-          <Icono nombre="delete" />
-          Dejar vacío
-        </button>
-      ) : (
-        <button type="button" className="boton boton-sec pulsable" onClick={alNuevo}>
-          <Icono nombre="add" />
-          Nuevo plato
-        </button>
+      pie={(
+        <div className="pie-dos">
+          {actuales.length ? (
+            <button type="button" className="boton boton-sec pulsable" onClick={() => alGuardar([])}>
+              <Icono nombre="delete" />
+              Vaciar
+            </button>
+          ) : (
+            <button type="button" className="boton boton-sec pulsable" onClick={alNuevo}>
+              <Icono nombre="add" />
+              Nuevo plato
+            </button>
+          )}
+          <button type="button" className="boton pulsable" onClick={() => alGuardar(elegidos)}>
+            <Icono nombre="check" />
+            Hecho
+          </button>
+        </div>
       )}
     >
       {delMomento.length > 0 && (
@@ -180,18 +225,19 @@ function HojaElegir({ dia, momento, platos, actual, alElegir, alNuevo, alCerrar 
               onChange={(e) => setTexto(e.target.value)}
             />
           </label>
+          <p className="hoja-ayuda">Toca uno o dos platos. El primero sale arriba.</p>
         </div>
       )}
       <div>
         {visibles.map((p) => {
-          const elegido = p.id === actual
+          const pos = elegidos.indexOf(p.id)
           return (
             <button
               key={p.id}
               type="button"
-              className={`fila fila-boton ${elegido ? 'fila-elegida' : ''}`}
-              aria-pressed={elegido}
-              onClick={() => alElegir(p.id)}
+              className={`fila fila-boton ${pos >= 0 ? 'fila-elegida' : ''}`}
+              aria-pressed={pos >= 0}
+              onClick={() => alternar(p.id)}
             >
               <span className="fila-txt">
                 <span className="fila-nombre">{p.nombre}</span>
@@ -201,7 +247,7 @@ function HojaElegir({ dia, momento, platos, actual, alElegir, alNuevo, alCerrar 
                   </span>
                 )}
               </span>
-              {elegido && <Icono nombre="check" clase="fila-ok" />}
+              {pos >= 0 && <span className="num-plato" aria-hidden="true">{pos + 1}</span>}
             </button>
           )
         })}

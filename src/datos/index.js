@@ -27,7 +27,9 @@ export const {
   nuevaCompra,
 } = fuente
 
-export { DIAS, MOMENTOS, SECCIONES, ETIQUETAS, GRUPOS, diaDeHoy } from './catalogo.js'
+export {
+  DIAS, MOMENTOS, SECCIONES, ETIQUETAS, GRUPOS, PLATOS_POR_HUECO, diaDeHoy, idsDelHueco,
+} from './catalogo.js'
 export { useDatos } from './useDatos.js'
 export { normalizar, porNombre } from './texto.js'
 export { calcularLista, porSecciones } from './lista.js'

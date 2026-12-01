@@ -3,7 +3,8 @@
 _Inicio: 30-nov-2026. Estado: fase 1 cerrada en `docs/prototipos/app.html`
 (30-nov-2026) y Variedad cerrada en `docs/prototipos/variedad.html`
 (1-dic-2026). Platos rehecha con menos texto en `docs/prototipos/platos.html`
-(1-dic-2026)._
+(1-dic-2026). Dos platos por comida, etiquetas nuevas y color tomate en
+`docs/prototipos/semana-dos-platos.html` (1-dic-2026)._
 
 ## 1. Punto de partida
 App nueva: no hay «Actual». En el prototipo, el móvil de la izquierda es la
@@ -15,11 +16,11 @@ claro/oscuro automático, sin emojis, en español, móvil primero.
 
 | Área | Decisión |
 |---|---|
-| Color principal | Tinta #1F2A44 (oscuro #C7D2FE) |
-| Etiquetas | 4 grupos con icono y color; nombre al lado, salvo en las listas (Semana y Platos), donde van solo los iconos y el nombre está en un sitio fijo de la pantalla (filtros de Platos) |
+| Color principal | Tomate #B4492F (oscuro #FFB4A0, letra encima #3A1208); suave #F8E1DA (oscuro #3A2A25). Cambiado el 1-dic-2026: la tinta era demasiado sobria para una app de comida |
+| Etiquetas | 6 grupos con icono y color; nombre al lado, salvo en las listas (Semana y Platos), donde van solo los iconos y el nombre está en un sitio fijo de la pantalla (filtros de Platos) |
 | Tipografía | Manrope 700 títulos (22 px), Inter 15 px texto, 13 px secundario |
 | Superficies | Fondo cálido #F6F5F1, tarjetas blancas con sombra suave solo en claro, radio 16 px |
-| Protagonista | Un bloque «Hoy» en tinta, radio 20 px, solo en Semana |
+| Protagonista | Un bloque «Hoy» en el color principal, radio 20 px, solo en Semana |
 | Navegación | Barra inferior: Semana, Platos, Compra y Variedad (icono `nutrition`) |
 | Movimiento | Moderado: pulsación .97 en 120 ms, hoja que sube en 280 ms, casilla que salta al marcar, barra que crece en 700 ms, vibración 10 ms al marcar |
 | Carga | Siluetas con brillo cada 1,3 s; nada de «Cargando…» |
@@ -30,9 +31,11 @@ sobre la superficie y sobre su fondo; distancia OKLab ×100):
 | Grupo | Claro icono / fondo | Oscuro icono / fondo | Contraste claro / oscuro |
 |---|---|---|---|
 | Legumbre | #8A5A00 / #F5E8CC | #E8C06A / #3A2F17 | 5,93 / 9,73 |
-| Pescado y huevo | #1F5F8F / #DBE9F5 | #8FC2EC / #1B2F40 | 6,79 / 8,86 |
+| Pescado | #1F5F8F / #DBE9F5 | #8FC2EC / #1B2F40 | 6,79 / 8,86 |
 | Verdura | #2F6B3A / #DCEFDC | #8FD49C / #1F3323 | 6,39 / 9,64 |
-| Integral | #8A3F7A / #F3DFEE | #E6A8D8 / #3A2236 | 6,83 / 8,75 |
+| Integral (Cereales) | #8A3F7A / #F3DFEE | #E6A8D8 / #3A2236 | 6,83 / 8,75 |
+| Huevo | #0F6B6B / #D5ECEA | #7FD1CC / #173331 | 6,30 / 9,50 |
+| Carne | #A3333D / #F6DCDE | #F4A7AD / #3A2124 | 6,78 / 8,77 |
 
 - Visión normal: los 4 entre sí ≥ 11,9 (bien).
 - Daltonismo: parejas flojas Pescado–Verdura (tritanopia 2,7–3,3),
@@ -40,19 +43,38 @@ sobre la superficie y sobre su fondo; distancia OKLab ×100):
   Con 4 colores no se llega a 8 en todas: el color es solo una pista; la
   identidad va en el icono y el nombre.
 - Principal: terracota se confunde con Legumbre (2,0 con deuteranopia) y
-  oliva con Verdura (6,3 en visión normal). Tinta no choca con ninguno.
+  oliva con Verdura (6,3 en visión normal).
+- Con 6 grupos (1-dic-2026, Pescado y Huevo separados y Carne nueva), las
+  parejas más flojas en visión normal son Huevo–Verdura 7,4 y
+  Pescado–Huevo 7,9; con daltonismo, Huevo–Integral 1,9 (deuteranopia) y
+  Pescado–Huevo 1,8 (tritanopia). El color es solo una pista.
+- Tomate frente a los grupos: Carne 6,7 y Legumbre 9,7 en visión normal;
+  frente al rojo de aviso, 4,8 (borrar siempre lleva icono y texto).
 
-Iconos de etiqueta (Material Symbols): legumbre `grain`, pescado azul y
-blanco `set_meal`, huevo `egg`, crucífera `eco`, hoja verde `spa`,
-integral `bakery_dining`.
+Iconos de etiqueta (Material Symbols), por grupo:
+- Legumbre: legumbre `grain`, tofu y soja `deployed_code`.
+- Pescado: pescado azul y blanco `set_meal`.
+- Huevo: huevo `egg`.
+- Carne: carne `kebab_dining`.
+- Verdura: verdura `potted_plant`, crucífera `eco`, hoja verde `spa`.
+- Cereales: integral `bakery_dining`, arroz `rice_bowl`, pasta
+  `dinner_dining`.
 
 ## 3. Pantallas (cerradas el 30-nov-2026)
 - **Semana**: bloque «Hoy» arriba con comida y cena; debajo el resto de días
-  con el nombre del día encima y los dos platos; iconos de etiqueta a la
-  derecha. Hueco vacío: «Añadir cena» en color principal. Nota «Se repite
-  cada semana hasta que la cambies».
+  con el nombre del día encima; iconos de etiqueta a la derecha. Hueco
+  vacío: «Añadir cena» en color principal. Nota «Se repite cada semana hasta
+  que la cambies». **Dos platos** (1-dic-2026): una comida o cena puede
+  tener uno (plato único) o dos (entrante y principal, en el orden elegido,
+  sin poner «entrante» ni «principal»). En la lista, el segundo va **debajo
+  del primero**, en su propia línea y sin repetir el icono del momento. En
+  «Hoy», los nombres uno debajo de otro y una fila con los iconos de las
+  etiquetas de los dos (sin fichas con nombre).
 - **Elegir plato**: hoja inferior con buscador; solo platos de ese tipo (y
-  los de «las dos»); el elegido marcado; «Dejar vacío» o «Nuevo plato».
+  los de «las dos»); «Toca uno o dos platos. El primero sale arriba.»; los
+  marcados salen con fondo suave y un círculo con 1 o 2; con dos marcados,
+  otro sustituye al segundo. Pie: «Vaciar» (o «Nuevo plato» si estaba
+  vacío) y «**Hecho**», que guarda.
 - **Platos**: buscador; debajo, **filtros** por grupo (icono y nombre;
   tocar uno deja solo sus platos y otra vez lo quita; hacen de leyenda);
   bloques «Comidas» y «Cenas»; cada plato en **una línea** con los **iconos
@@ -60,7 +82,7 @@ integral `bakery_dining`.
   del 1-dic-2026: antes llevaba fichas con icono y nombre); botón flotante
   «Nuevo plato».
 - **Editar plato**: nombre, cuándo se come (Comida / Cena / Las dos),
-  etiquetas como fichas, ingredientes con su sección y «Siempre en casa»,
+  etiquetas como fichas en un bloque por grupo con su nombre encima, ingredientes con su sección y «Siempre en casa»,
   «Guardar plato».
 - **Compra**: progreso «4 de 30 en el carro» con barra de 4 px, «Añadir algo
   más…», secciones de Mercadona con su número, de qué platos viene cada cosa,
@@ -78,8 +100,8 @@ integral `bakery_dining`.
   sin las frutas de la tabla de temporada ni patata y boniato. Si falta algo:
   número en gris y «Ninguna esta semana», **sin rojo**. Debajo, «Verduras de
   la semana» en fichas verdes. Después, **Fruta de temporada** del Levante
-  en fichas, con el mes y **flechas** para ver otros meses; nota «Levante:
-  Murcia, Valencia y Alicante. Orientativo.» Semana vacía: aviso con icono
+  en fichas, con el mes y **flechas** para ver otros meses (sin nota debajo,
+  quitada el 1-dic-2026). Semana vacía: aviso con icono
   y la fruta sigue saliendo. Cargando: cuatro tarjetas en silueta.
 
 ## 4. Descartes
@@ -97,7 +119,14 @@ integral `bakery_dining`.
   el bloque oscuro es solo de Semana. «Sí/No» dice poco y las metas serían
   inventadas. Avisos en rojo: alarman sin motivo. Fruta con «empieza» o en
   lista: ocupa más sin aportar mucho.
-- Un color por etiqueta (7): no se distinguen; se agrupan en 4.
+- Un color por etiqueta (7): no se distinguen; se agrupan en 4 (6 desde el
+  1-dic-2026, a petición de Fabio).
+- Tinta como principal: demasiado sobria para una app de comida. Calabaza:
+  se parece a Legumbre. Petróleo: queda entre Pescado y Verdura. Bloque
+  «Hoy» suave: pierde el protagonista.
+- Dos platos en una línea con «+»: se corta enseguida. Elegir uno y
+  «Añadir otro»: hay que abrir la hoja dos veces.
+- Etiqueta Marisco: no hizo falta.
 
 ## 5. Pendiente de prototipar
 - Nada.

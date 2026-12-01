@@ -28,9 +28,9 @@
   color-scheme: light dark;
 
   /* Color (claro) */
-  --principal: #1f2a44;
+  --principal: #b4492f;
   --sobre-principal: #ffffff;
-  --principal-suave: #e3e7f1;
+  --principal-suave: #f8e1da;
   --fondo: #f6f5f1;
   --superficie: #ffffff;
   --superficie-alta: #eeede7;
@@ -60,6 +60,10 @@
   --ver-f: #dcefdc;
   --int: #8a3f7a;
   --int-f: #f3dfee;
+  --hue: #0f6b6b;
+  --hue-f: #d5ecea;
+  --car: #a3333d;
+  --car-f: #f6dcde;
 
   /* Colores fijos del logo de Google (no cambian con el tema) */
   --google-rojo: #ea4335;
@@ -137,6 +141,8 @@
   --asa-alto: 4px;
   --hoja-alto-max: 85dvh;
   --hueco-alto: 32px;
+  --hueco-alto-2: 24px;
+  --num-plato: 22px;
   --globo: 18px;
   --avatar-quien: 22px;
   --progreso-alto: 4px;
@@ -172,9 +178,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --principal: #c7d2fe;
-    --sobre-principal: #141a2c;
-    --principal-suave: #262c3d;
+    --principal: #ffb4a0;
+    --sobre-principal: #3a1208;
+    --principal-suave: #3a2a25;
     --fondo: #121412;
     --superficie: #1c1e1c;
     --superficie-alta: #262926;
@@ -186,7 +192,7 @@
     --sombra: none;
     --silueta: #262926;
     --brillo: rgb(255 255 255 / 0.06);
-    --hoy-ficha: rgb(20 26 44 / 0.1);
+    --hoy-ficha: rgb(58 18 8 / 0.1);
     --hoy-brillo: rgb(255 255 255 / 0.3);
 
     --leg: #e8c06a;
@@ -197,6 +203,10 @@
     --ver-f: #1f3323;
     --int: #e6a8d8;
     --int-f: #3a2236;
+    --hue: #7fd1cc;
+    --hue-f: #173331;
+    --car: #f4a7ad;
+    --car-f: #3a2124;
   }
 }
 

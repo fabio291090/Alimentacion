@@ -3,6 +3,7 @@ import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
 import {
   ETIQUETAS,
+  GRUPOS,
   SECCIONES,
   borrarPlato,
   escucharIngredientes,
@@ -139,23 +140,28 @@ export default function EditarPlato({ plato, alVolver }) {
         </div>
 
         <h2 className="seccion-t">Etiquetas</h2>
-        <div className="etq-sel">
-          {Object.entries(ETIQUETAS).map(([clave, e]) => {
-            const puesta = etiquetas.includes(clave)
-            return (
-              <button
-                key={clave}
-                type="button"
-                aria-pressed={puesta}
-                className={`et g-${e.grupo} pulsable ${puesta ? '' : 'et-quitada'}`}
-                onClick={() => alternarEtiqueta(clave)}
-              >
-                <Icono nombre={puesta ? 'check' : e.icono} />
-                {e.nombre}
-              </button>
-            )
-          })}
-        </div>
+        {GRUPOS.map((g) => (
+          <div key={g.clave} className="etq-grupo" role="group" aria-labelledby={`etq-${g.clave}`}>
+            <h3 className="etq-grupo-t" id={`etq-${g.clave}`}>{g.nombre}</h3>
+            <div className="etq-sel">
+              {Object.entries(ETIQUETAS).filter(([, e]) => e.grupo === g.clave).map(([clave, e]) => {
+                const puesta = etiquetas.includes(clave)
+                return (
+                  <button
+                    key={clave}
+                    type="button"
+                    aria-pressed={puesta}
+                    className={`et g-${e.grupo} pulsable ${puesta ? '' : 'et-quitada'}`}
+                    onClick={() => alternarEtiqueta(clave)}
+                  >
+                    <Icono nombre={puesta ? 'check' : e.icono} />
+                    {e.nombre}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
 
         <h2 className="seccion-t">Ingredientes · {lista.length}</h2>
         <div className="tarjeta">

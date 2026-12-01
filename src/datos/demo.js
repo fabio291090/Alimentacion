@@ -1,6 +1,6 @@
 // Modo demo: todo en memoria, con los platos de ejemplo del prototipo.
 // Se pierde al recargar. Misma forma que tendrá Firestore (ver CONTEXTO.md).
-import { DIAS, SECCIONES } from './catalogo.js'
+import { DIAS, SECCIONES, idsDelHueco } from './catalogo.js'
 
 const id = () => crypto.randomUUID()
 
@@ -23,21 +23,23 @@ const PLATOS = [
   ['p1', 'Lentejas con verduras', 'comida', ['legumbre'], ['lentejas', 'zanahoria', 'cebolla', 'pimiento', 'aceite', 'comino']],
   ['p2', 'Garbanzos con espinacas', 'comida', ['legumbre', 'hojaVerde'], ['garbanzos', 'espinacas', 'cebolla', 'aceite', 'comino']],
   ['p3', 'Salmón al horno con brócoli', 'comida', ['pescadoAzul', 'crucifera'], ['salmon', 'brocoli', 'patata', 'limon', 'aceite', 'sal']],
-  ['p4', 'Arroz integral con verduras y huevo', 'comida', ['integral', 'huevo'], ['arrozInt', 'calabacin', 'pimiento', 'zanahoria', 'huevos', 'aceite']],
-  ['p5', 'Macarrones integrales con atún', 'comida', ['integral', 'pescadoAzul'], ['pastaInt', 'atun', 'tomateTriturado', 'cebolla', 'aceite']],
+  ['p4', 'Arroz integral con verduras y huevo', 'comida', ['integral', 'arroz', 'huevo'], ['arrozInt', 'calabacin', 'pimiento', 'zanahoria', 'huevos', 'aceite']],
+  ['p5', 'Macarrones integrales con atún', 'comida', ['pasta', 'integral', 'pescadoAzul'], ['pastaInt', 'atun', 'tomateTriturado', 'cebolla', 'aceite']],
   ['p6', 'Merluza en salsa verde con guisantes', 'comida', ['pescadoBlanco'], ['merluza', 'guisantes', 'patata', 'caldo', 'aceite']],
   ['p7', 'Alubias blancas con calabaza', 'comida', ['legumbre'], ['alubias', 'calabaza', 'cebolla', 'zanahoria', 'aceite']],
   ['p8', 'Caballa a la plancha con coliflor asada', 'comida', ['pescadoAzul', 'crucifera'], ['caballa', 'coliflor', 'limon', 'aceite', 'sal']],
   ['c1', 'Tortilla de calabacín y ensalada', 'cena', ['huevo', 'hojaVerde'], ['huevos', 'calabacin', 'cebolla', 'lechuga', 'tomate', 'aceite']],
-  ['c2', 'Crema de calabaza con huevo duro', 'cena', ['huevo'], ['calabaza', 'cebolla', 'caldo', 'huevos']],
+  ['c2', 'Crema de calabaza con huevo duro', 'cena', ['huevo', 'verdura'], ['calabaza', 'cebolla', 'caldo', 'huevos']],
   ['c3', 'Hummus con crudités y pan integral', 'cena', ['legumbre', 'integral'], ['garbanzos', 'zanahoria', 'pimiento', 'limon', 'panInt']],
   ['c4', 'Sardinas con pimientos asados', 'cena', ['pescadoAzul'], ['sardinas', 'pimiento', 'panInt']],
   ['c5', 'Revuelto de setas con tosta integral', 'cena', ['huevo', 'integral'], ['huevos', 'setas', 'panInt']],
   ['c6', 'Ensalada de quinoa y garbanzos', 'ambos', ['legumbre', 'hojaVerde'], ['quinoa', 'garbanzos', 'lechuga', 'tomate', 'aceite']],
+  ['e1', 'Crema de calabacín', 'ambos', ['verdura'], ['calabacin', 'cebolla', 'patata', 'caldo', 'aceite']],
 ]
+// Comida y cena; una lista es entrante y principal.
 const PLAN = {
-  lun: ['p1', 'c1'], mar: ['p3', 'c2'], mie: ['p4', 'c4'], jue: ['p2', 'c5'],
-  vie: ['p8', 'c3'], sab: ['p5', null], dom: ['p7', 'c6'],
+  lun: ['p1', 'c1'], mar: ['p3', 'c2'], mie: ['p4', 'c4'], jue: [['e1', 'p6'], 'c5'],
+  vie: ['p8', 'c3'], sab: ['p5', null], dom: ['p7', ['e1', 'c6']],
 }
 
 function crearDatos() {
@@ -60,7 +62,8 @@ function crearDatos() {
   ]))
   const plan = Object.fromEntries(DIAS.map(({ clave }) => {
     const [c, n] = PLAN[clave]
-    return [clave, { comida: c ? platoId[c] : null, cena: n ? platoId[n] : null }]
+    const ids = (v) => [v].flat().filter(Boolean).map((k) => platoId[k])
+    return [clave, { comida: ids(c), cena: ids(n) }]
   }))
   const [f, a] = usuarios
   const extra = (nombre, s, marcadoPor = null) => {
@@ -132,7 +135,7 @@ export async function guardarPlato(plato) {
 export async function borrarPlato(platoId) {
   datos.platos.delete(platoId)
   for (const dia of Object.values(datos.plan)) {
-    for (const m of Object.keys(dia)) if (dia[m] === platoId) dia[m] = null
+    for (const m of Object.keys(dia)) dia[m] = idsDelHueco(dia[m]).filter((id) => id !== platoId)
   }
   avisar('platos')
   avisar('plan')
@@ -148,8 +151,9 @@ export async function guardarIngrediente(ingrediente) {
 
 // ===== Plan semanal =====
 export const escucharPlan = (aviso) => escuchar('plan', aviso)
-export async function guardarHueco(dia, momento, platoId) {
-  datos.plan[dia][momento] = platoId ?? null
+// `ids`: lista de 0 a 2 platos, en orden (entrante primero).
+export async function guardarHueco(dia, momento, ids) {
+  datos.plan[dia][momento] = [...ids]
   avisar('plan')
 }
 

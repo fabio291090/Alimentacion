@@ -30,24 +30,42 @@ export const SECCIONES = [
   'Otros',
 ]
 
-// grupo: leg (legumbre), pes (pescado y huevo), ver (verdura), int (integral).
+// grupo: leg (legumbre), pes (pescado), hue (huevo), car (carne), ver (verdura),
+// int (cereales). El orden es el de las fichas de «Editar plato».
 export const ETIQUETAS = {
   legumbre: { nombre: 'Legumbre', grupo: 'leg', icono: 'grain' },
+  tofu: { nombre: 'Tofu y soja', grupo: 'leg', icono: 'deployed_code' },
   pescadoAzul: { nombre: 'Pescado azul', grupo: 'pes', icono: 'set_meal' },
   pescadoBlanco: { nombre: 'Pescado blanco', grupo: 'pes', icono: 'set_meal' },
-  huevo: { nombre: 'Huevo', grupo: 'pes', icono: 'egg' },
+  huevo: { nombre: 'Huevo', grupo: 'hue', icono: 'egg' },
+  carne: { nombre: 'Carne', grupo: 'car', icono: 'kebab_dining' },
+  verdura: { nombre: 'Verdura', grupo: 'ver', icono: 'potted_plant' },
   crucifera: { nombre: 'Crucífera', grupo: 'ver', icono: 'eco' },
   hojaVerde: { nombre: 'Hoja verde', grupo: 'ver', icono: 'spa' },
   integral: { nombre: 'Integral', grupo: 'int', icono: 'bakery_dining' },
+  arroz: { nombre: 'Arroz', grupo: 'int', icono: 'rice_bowl' },
+  pasta: { nombre: 'Pasta', grupo: 'int', icono: 'dinner_dining' },
 }
 
-// Los 4 grupos de color, en orden (filtros de Platos).
+// Los 6 grupos de color, en orden (filtros de Platos y bloques de Editar plato).
 export const GRUPOS = [
   { clave: 'leg', nombre: 'Legumbre', icono: 'grain' },
-  { clave: 'pes', nombre: 'Pescado y huevo', icono: 'set_meal' },
+  { clave: 'pes', nombre: 'Pescado', icono: 'set_meal' },
+  { clave: 'hue', nombre: 'Huevo', icono: 'egg' },
+  { clave: 'car', nombre: 'Carne', icono: 'kebab_dining' },
   { clave: 'ver', nombre: 'Verdura', icono: 'eco' },
-  { clave: 'int', nombre: 'Integral', icono: 'bakery_dining' },
+  { clave: 'int', nombre: 'Cereales', icono: 'bakery_dining' },
 ]
+
+// Platos que caben en una comida o cena (único, o entrante y principal).
+export const PLATOS_POR_HUECO = 2
+
+// Un hueco guarda una lista de ids de plato. Los guardados antes eran un id
+// suelto o null: se leen igual.
+export function idsDelHueco(valor) {
+  if (Array.isArray(valor)) return valor.filter(Boolean)
+  return valor ? [valor] : []
+}
 
 // Clave del día de hoy (lun..dom).
 export function diaDeHoy(fecha = new Date()) {
