@@ -4,7 +4,7 @@
 // Sin GOOGLE_CLIENT_ID se usa la ventana de siempre.
 
 // «Web client ID» de Firebase (Authentication > Google > Web SDK). Es público.
-export const GOOGLE_CLIENT_ID = ''
+export const GOOGLE_CLIENT_ID = '248839226135-vk9t8lnh5apt7ftjo2tejqjcjgprl5bu.apps.googleusercontent.com'
 
 let listo = null
 

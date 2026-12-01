@@ -53,7 +53,13 @@ export default function Entrar() {
         Vuestras comidas y cenas de la semana y la lista de la compra, compartidas.
       </p>
       {selector ? (
-        <div ref={hueco} className="hueco-google" />
+        <>
+          <div ref={hueco} className="hueco-google" />
+          {/* Por si Google no deja usar su botón en esta dirección. */}
+          <button type="button" className="enlace pulsable" onClick={alEntrar}>
+            Entrar con la ventana de Google
+          </button>
+        </>
       ) : (
         <button type="button" className="boton-google pulsable" onClick={alEntrar}>
           <span className="logo-google" aria-hidden="true" />
