@@ -13,6 +13,7 @@ import {
   arrayRemove,
   arrayUnion,
   collection,
+  deleteDoc,
   doc,
   getDocs,
   initializeFirestore,
@@ -21,12 +22,14 @@ import {
   persistentLocalCache,
   persistentMultipleTabManager,
   query,
+  runTransaction,
   setDoc,
   updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { DIAS, idsDelHueco, quitarDelHueco } from './catalogo.js'
+import { DIAS, fechaLocal, idsDelHueco, quitarDelHueco, sumarDias } from './catalogo.js'
+import { consumidos } from './congelador.js'
 import { olvidarCuentaGoogle } from './google.js'
 
 const app = initializeApp({
@@ -117,6 +120,7 @@ export function observarSesion(aviso) {
       if (!guardado) guardarHogar(u.uid, hogarId)
       usuario = { uid: u.uid, nombre: u.displayName ?? '', email: (u.email ?? '').toLowerCase(), hogarId }
       aviso({ ...usuario })
+      repasarCongelador()
     } catch (error) {
       console.error('No se pudo abrir el hogar', error)
       usuario = null
@@ -243,3 +247,47 @@ export async function nuevaCompra() {
   })
   escribir(batch.commit())
 }
+
+// ===== Congelador (docs/CONGELADOR_DATOS.md) =====
+export const escucharCongelador = (aviso) => escucharColeccion('congelador', aviso)
+export async function anadirAlCongelador({ platoId = null, nombre, fecha, origen = null }) {
+  const clave = id()
+  escribir(setDoc(doc(db, ruta('congelador', clave)), { platoId, nombre, fecha, origen }))
+  return clave
+}
+export async function quitarDelCongelador(clave) {
+  escribir(deleteDoc(doc(db, ruta('congelador', clave))))
+}
+
+// Borra lo que ya se comió (días pasados con platos «del congelador»). Va en
+// una transacción para que dos móviles a la vez no borren dos veces. Sin
+// conexión no hace nada: se repasa al volver.
+async function repasarCongelador() {
+  if (!navigator.onLine || !usuario) return
+  const ayer = sumarDias(fechaLocal(), -1)
+  try {
+    const lista = await getDocs(collection(db, ruta('congelador')))
+    const congelados = lista.docs.map((d) => ({ ...d.data(), id: d.id }))
+    await runTransaction(db, async (t) => {
+      const refEstado = doc(db, ruta('congelador-repaso', 'estado'))
+      const estado = await t.get(refEstado)
+      if (!estado.exists()) {
+        t.set(refEstado, { hasta: ayer })
+        return
+      }
+      const hasta = estado.data().hasta
+      if (!hasta || hasta >= ayer) return
+      const plan = (await t.get(doc(db, ruta('plan', 'semana')))).data() ?? {}
+      const refs = consumidos(plan, congelados, hasta, ayer).map((c) => doc(db, ruta('congelador', c)))
+      const siguen = await Promise.all(refs.map((r) => t.get(r)))
+      siguen.forEach((d, i) => d.exists() && t.delete(refs[i]))
+      t.set(refEstado, { hasta: ayer })
+    })
+  } catch (error) {
+    console.error('No se pudo repasar el congelador', error)
+  }
+}
+// Por si la app se queda abierta de un día para otro.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') repasarCongelador()
+})

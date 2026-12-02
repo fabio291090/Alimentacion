@@ -27,6 +27,7 @@ export default function EditarPlato({ plato, atras, alVolver }) {
   const guardados = useDatos(escucharIngredientes)
   const [nombre, setNombre] = useState(plato?.nombre ?? '')
   const [tipo, setTipo] = useState(plato?.tipo ?? 'comida')
+  const [dosDias, setDosDias] = useState(!!plato?.dosDias)
   const [etiquetas, setEtiquetas] = useState(plato?.etiquetas ?? [])
   const [lista, setLista] = useState(plato?.ingredientes ?? [])
   // Ingredientes nuevos o retocados: se guardan al pulsar «Guardar plato».
@@ -86,6 +87,7 @@ export default function EditarPlato({ plato, atras, alVolver }) {
       ...(plato && { id: plato.id }),
       nombre: limpio,
       tipo,
+      dosDias,
       etiquetas,
       ingredientes: lista,
     })
@@ -151,6 +153,23 @@ export default function EditarPlato({ plato, atras, alVolver }) {
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={dosDias}
+          className="interruptor pulsable seccion-arriba-peq"
+          onClick={cambiar(() => setDosDias((v) => !v))}
+        >
+          <span className="fila-txt">
+            <span className="fila-nombre">Se hace para dos días</span>
+            <span className="fila-sec">
+              Al ponerlo en la semana viene marcado «Doble: la mitad al congelador»; se puede cambiar
+              en cada comida.
+            </span>
+          </span>
+          <span className="interruptor-pista" aria-hidden="true" />
+        </button>
 
         <h2 className="seccion-t">Etiquetas</h2>
         {GRUPOS.map((g) => (

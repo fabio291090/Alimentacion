@@ -7,8 +7,9 @@ import Icono from '../componentes/Icono.jsx'
 import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  DIAS, ETIQUETAS, MOMENTOS, PLATOS_POR_HUECO, cadaUno, diaDeHoy, escucharHogar, escucharPlan,
-  escucharPlatos, guardarHueco, idsDelHueco, normalizar, porNombre, useDatos,
+  DIAS, ETIQUETAS, MOMENTOS, PLATOS_POR_HUECO, anadirAlCongelador, cadaUno, conModo, diaDeFecha, diaDeHoy,
+  doblesDe, elementosDelHueco, escucharHogar, fechaCorta, escucharPlan, escucharPlatos, fechaLocal, guardarHueco, idDe,
+  modoDe, normalizar, porNombre, quitarDelCongelador, sumarDias, useCongelador, useDatos,
 } from '../datos/index.js'
 
 const NOMBRE_MOMENTO = { comida: 'Comida', cena: 'Cena' }
@@ -23,10 +24,11 @@ function fechaDeHoy() {
   return t.charAt(0).toLocaleUpperCase('es') + t.slice(1)
 }
 
-export default function Semana({ alAbrirHogar, alEditarPlato }) {
+export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador }) {
   const plan = useDatos(escucharPlan)
   const platos = useDatos(escucharPlatos)
   const hogar = useDatos(escucharHogar)
+  const congelador = useCongelador()
   // { dia, momento } mientras se elige plato para un hueco.
   const [eligiendo, setEligiendo] = useState(null)
   const [compartiendo, setCompartiendo] = useState(false)
@@ -36,17 +38,27 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
   }, [])
 
   const porId = new Map((platos ?? []).map((p) => [p.id, p]))
-  const deIds = (ids) => ids.map((id) => porId.get(id)).filter(Boolean)
-  // Todos los platos de un hueco, sin los que ya no existen.
-  const platosDe = (dia, momento) => deIds(idsDelHueco(plan?.[dia]?.[momento]))
-  // Cena de cada uno: [{ uid, platos }] de quien ha puesto plato ([] si
+  // Elementos → [{ plato, modo, falta }] sin los platos que ya no existen.
+  // `falta`: es del congelador y no queda.
+  const deElementos = (lista, dia, momento) => lista
+    .map((e) => ({ plato: porId.get(idDe(e)), modo: modoDe(e) }))
+    .filter((x) => x.plato)
+    .map((x) => ({
+      ...x,
+      falta: x.modo === 'congelador' && congelador?.asignado.get(`${dia}.${momento}.${x.plato.id}`) === null,
+    }))
+  // Todos los platos de un hueco.
+  const elementosDe = (dia, momento) => deElementos(elementosDelHueco(plan?.[dia]?.[momento]), dia, momento)
+  const platosDe = (dia, momento) => elementosDe(dia, momento).map((x) => x.plato)
+  // Cena de cada uno: [{ uid, elementos }] de quien ha puesto plato ([] si
   // ninguno: «Cada uno la suya»); null si es de los dos.
   const porPersonaDe = (dia, momento) => {
     const cada = cadaUno(plan?.[dia]?.[momento])
     if (!cada) return null
     const miembros = hogar?.miembros ?? []
     const orden = [...miembros, ...Object.keys(cada).filter((uid) => !miembros.includes(uid))]
-    return orden.map((uid) => ({ uid, platos: deIds(cada[uid] ?? []) })).filter((p) => p.platos.length)
+    return orden.map((uid) => ({ uid, elementos: deElementos(cada[uid] ?? [], dia, momento) }))
+      .filter((p) => p.elementos.length)
   }
   const nombreDe = (uid) => hogar?.nombres?.[uid] ?? 'Sin nombre'
   // Texto de un hueco para compartir e imprimir.
@@ -54,9 +66,35 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
     const personas = porPersonaDe(dia, momento)
     if (!personas) return nombres(platosDe(dia, momento))
     if (!personas.length) return 'Cada uno la suya'
-    return personas.map((p) => `${nombreDe(p.uid)}: ${nombres(p.platos)}`).join(' · ')
+    return personas.map((p) => `${nombreDe(p.uid)}: ${nombres(p.elementos.map((x) => x.plato))}`).join(' · ')
   }
   const hoy = diaDeHoy()
+  const fechaHoy = fechaLocal()
+  const fechaAyer = sumarDias(fechaHoy, -1)
+  // Platos dobles de hoy y, si no se marcó, de ayer: botón «Cocinado».
+  const dobles = plan && congelador
+    ? [...doblesDe(plan, congelador.congelados, fechaHoy),
+      ...doblesDe(plan, congelador.congelados, fechaAyer).filter((d) => !d.hecho)]
+      .filter((d) => porId.has(d.platoId))
+    : []
+  const cocinado = (d) => {
+    if (d.hecho) {
+      quitarDelCongelador(d.hecho.id)
+      return
+    }
+    vibrar()
+    anadirAlCongelador({
+      platoId: d.platoId,
+      nombre: porId.get(d.platoId).nombre,
+      fecha: fechaHoy,
+      origen: { fecha: d.fecha, dia: d.dia, momento: d.momento },
+    })
+  }
+  // Lo de mañana que sale del congelador (para sacarlo esta noche).
+  const manana = diaDeFecha(sumarDias(fechaHoy, 1))
+  const sacar = plan && congelador
+    ? MOMENTOS.flatMap((m) => elementosDe(manana, m)).filter((x) => x.modo === 'congelador' && !x.falta)
+    : []
 
   let cuerpo
   if (plan === undefined || platos === undefined) {
@@ -119,14 +157,16 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
                   <span className="hoy-txt">
                     <span className="hoy-momento">{NOMBRE_MOMENTO[m]}</span>
                     {personas && !personas.length && <span className="hoy-plato hoy-libre">Cada uno la suya</span>}
-                    {personas && personas.map(({ uid, platos: suyos }) => (
+                    {personas && personas.map(({ uid, elementos }) => (
                       <span key={uid} className="hoy-plato hoy-persona">
                         <Persona hogar={hogar} uid={uid} />
-                        {nombres(suyos)}
+                        {elementos.map((x) => <NombreConForma key={x.plato.id} {...x} />)}
                       </span>
                     ))}
                     {!personas && (ps.length
-                      ? ps.map((p) => <span key={p.id} className="hoy-plato">{p.nombre}</span>)
+                      ? elementosDe(hoy, m).map((x) => (
+                        <span key={x.plato.id} className="hoy-plato"><NombreConForma {...x} /></span>
+                      ))
                       : <span className="hoy-plato">Sin plato</span>)}
                     {ets.length > 0 && (
                       <span className="chips">
@@ -135,9 +175,24 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
                     )}
                   </span>
                 </button>
+                {dobles.filter((d) => d.fecha === fechaHoy && d.momento === m).map((d) => (
+                  <BotonCocinado key={d.platoId} doble={d} alPulsar={() => cocinado(d)} />
+                ))}
               </Fragment>
             )
           })}
+          {dobles.filter((d) => d.fecha === fechaAyer).map((d) => (
+            <div key={`${d.momento}-${d.platoId}`} className="hoy-ayer">
+              <p>Ayer: <b>{porId.get(d.platoId).nombre}</b></p>
+              <BotonCocinado doble={d} alPulsar={() => cocinado(d)} />
+            </div>
+          ))}
+          {sacar.length > 0 && (
+            <p className="hoy-sacar">
+              <Icono nombre="ac_unit" />
+              Mañana: {nombres(sacar.map((x) => x.plato))}, del congelador. Sacadlo esta noche.
+            </p>
+          )}
         </section>
 
         <h2 className="seccion-t">Resto de la semana</h2>
@@ -149,7 +204,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
                 <Hueco
                   key={m}
                   momento={m}
-                  platos={platosDe(d.clave, m)}
+                  elementos={elementosDe(d.clave, m)}
                   personas={porPersonaDe(d.clave, m)}
                   hogar={hogar}
                   texto={textoDe(d.clave, m)}
@@ -174,14 +229,29 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
         antetitulo={fechaDeHoy()}
         titulo="Semana"
         accion={plan && platos?.length > 0 && (
-          <button
-            type="button"
-            className="icono-btn pulsable"
-            onClick={() => setCompartiendo(true)}
-            aria-label="Compartir o imprimir la semana"
-          >
-            <Icono nombre="share" />
-          </button>
+          <>
+            <button
+              type="button"
+              className="icono-btn pulsable boton-congelador"
+              onClick={alAbrirCongelador}
+              aria-label={`Congelador: ${congelador?.congelados.length ?? 0}`}
+            >
+              <Icono nombre="ac_unit" />
+              {congelador?.congelados.length > 0 && (
+                <span className={`globo globo-frio ${congelador.faltan.length ? 'globo-falta' : ''}`}>
+                  {congelador.congelados.length}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              className="icono-btn pulsable"
+              onClick={() => setCompartiendo(true)}
+              aria-label="Compartir o imprimir la semana"
+            >
+              <Icono nombre="share" />
+            </button>
+          </>
         )}
       />
       <main className="cuerpo">{cuerpo}</main>
@@ -195,6 +265,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato }) {
           platos={platos}
           valor={plan?.[eligiendo.dia]?.[eligiendo.momento]}
           hogar={hogar}
+          congelador={congelador}
           alGuardar={(valor) => {
             guardarHueco(eligiendo.dia, eligiendo.momento, valor)
             setEligiendo(null)
@@ -216,6 +287,39 @@ function Persona({ hogar, uid }) {
     <span className={`avatar avatar-quien ${colorDeMiembro(hogar, uid)}`} aria-hidden="true">
       {inicialDe(hogar, uid)}
     </span>
+  )
+}
+
+// Nombre de un plato con su forma: copo si es del congelador (y «No queda»
+// si no hay), «×2» si se cocina el doble.
+function NombreConForma({ plato, modo, falta }) {
+  return (
+    <span className={`con-forma ${falta ? 'con-forma-falta' : ''}`}>
+      {modo === 'congelador' && <Icono nombre="ac_unit" clase="icono-frio" />}
+      <span className="con-forma-nombre">{plato.nombre}</span>
+      {modo === 'doble' && <span className="ficha-doble" title="Doble: la mitad al congelador">×2</span>}
+      {falta && (
+        <span className="no-queda">
+          <Icono nombre="error" />
+          No queda
+        </span>
+      )}
+    </span>
+  )
+}
+
+// «Cocinado: la mitad al congelador»; pulsado, «La mitad está en el congelador» (otra vez, deshace).
+function BotonCocinado({ doble, alPulsar }) {
+  return (
+    <button
+      type="button"
+      className={`boton-cocinado pulsable ${doble.hecho ? 'boton-cocinado-hecho' : ''}`}
+      aria-pressed={!!doble.hecho}
+      onClick={alPulsar}
+    >
+      <Icono nombre={doble.hecho ? 'check' : 'ac_unit'} />
+      {doble.hecho ? 'La mitad está en el congelador' : 'Cocinado: la mitad al congelador'}
+    </button>
   )
 }
 
@@ -318,10 +422,26 @@ function IconosPlato({ plato }) {
 }
 
 // Un momento de un día: «Comida» o «Cena» a la izquierda y, uno debajo de
-// otro, sus platos con los iconos de sus etiquetas. En una cena de cada uno,
-// cada plato lleva la inicial de quien lo come.
-function Hueco({ momento, platos, personas, hogar, texto, alPulsar }) {
+// otro, sus platos (con su forma) y los iconos de sus etiquetas. En una cena
+// de cada uno, cada plato lleva la inicial de quien lo come.
+function Hueco({ momento, elementos, personas, hogar, texto, alPulsar }) {
   const etiqueta = <span className="hueco-momento">{NOMBRE_MOMENTO[momento]}</span>
+  const linea = (x, uid) => (
+    <span key={`${uid ?? ''}-${x.plato.id}`} className={`hueco-linea ${x.falta ? 'hueco-falta' : ''}`}>
+      {uid && <Persona hogar={hogar} uid={uid} />}
+      {x.modo === 'congelador' && <Icono nombre="ac_unit" clase="icono-frio" />}
+      <span className="hueco-nombre">{x.plato.nombre}</span>
+      {x.modo === 'doble' && <span className="ficha-doble" title="Doble: la mitad al congelador">×2</span>}
+      {x.falta
+        ? (
+          <span className="no-queda">
+            <Icono nombre="error" />
+            No queda
+          </span>
+        )
+        : <IconosPlato plato={x.plato} />}
+    </span>
+  )
   if (personas) {
     return (
       <button type="button" className="hueco pulsable" onClick={alPulsar} aria-label={`${NOMBRE_MOMENTO[momento]}: ${texto}`}>
@@ -331,17 +451,11 @@ function Hueco({ momento, platos, personas, hogar, texto, alPulsar }) {
             <span className="hueco-nombre hueco-libre">Cada uno la suya</span>
           </span>
         )}
-        {personas.flatMap(({ uid, platos: suyos }) => suyos.map((p) => (
-          <span key={`${uid}-${p.id}`} className="hueco-linea">
-            <Persona hogar={hogar} uid={uid} />
-            <span className="hueco-nombre">{p.nombre}</span>
-            <IconosPlato plato={p} />
-          </span>
-        )))}
+        {personas.flatMap(({ uid, elementos: suyos }) => suyos.map((x) => linea(x, uid)))}
       </button>
     )
   }
-  if (!platos.length) {
+  if (!elementos.length) {
     return (
       <button type="button" className="hueco hueco-vacio pulsable" onClick={alPulsar}>
         {etiqueta}
@@ -354,25 +468,22 @@ function Hueco({ momento, platos, personas, hogar, texto, alPulsar }) {
   return (
     <button type="button" className="hueco pulsable" onClick={alPulsar} aria-label={`${NOMBRE_MOMENTO[momento]}: ${texto}`}>
       {etiqueta}
-      {platos.map((p) => (
-        <span key={p.id} className="hueco-linea">
-          <span className="hueco-nombre">{p.nombre}</span>
-          <IconosPlato plato={p} />
-        </span>
-      ))}
+      {elementos.map((x) => linea(x))}
     </button>
   )
 }
 
-// Hoja «Comida del lunes»: solo platos de ese momento (y los de «las dos»).
-// Juntos: se marcan uno o dos (el primero es el entrante). En la cena se
-// puede elegir «Cada uno la suya»: un plato por persona, o ninguno.
-function HojaElegir({ dia, momento, platos, valor, hogar, alGuardar, alNuevo, alCerrar }) {
+// Hoja «Comida del lunes»: arriba lo que hay en el congelador (no va a la
+// compra) y debajo el recetario para cocinar (solo platos de ese momento y
+// los de «las dos»). Juntos: se marcan uno o dos (el primero es el
+// entrante); cada plato para cocinar se hace «Solo este día» o «Doble». En
+// la cena se puede elegir «Cada uno la suya»: un plato por persona, o ninguno.
+function HojaElegir({ dia, momento, platos, valor, hogar, congelador, alGuardar, alNuevo, alCerrar }) {
   const cadaAntes = cadaUno(valor)
   const miembros = hogar?.miembros ?? []
   const [texto, setTexto] = useState('')
   const [modo, setModo] = useState(cadaAntes ? 'cada' : 'juntos')
-  const [elegidos, setElegidos] = useState(() => (cadaAntes ? [] : idsDelHueco(valor)))
+  const [elegidos, setElegidos] = useState(() => (cadaAntes ? [] : elementosDelHueco(valor)))
   const [cada, setCada] = useState(() => ({ ...(cadaAntes ?? {}) }))
   const [quien, setQuien] = useState(miembros[0] ?? null)
   const quienActivo = quien ?? miembros[0] ?? null
@@ -381,22 +492,54 @@ function HojaElegir({ dia, momento, platos, valor, hogar, alGuardar, alNuevo, al
   const visibles = q ? delMomento.filter((p) => normalizar(p.nombre).includes(q)) : delMomento
   const nombreDia = DIAS.find((d) => d.clave === dia).nombre.toLocaleLowerCase('es')
   const plural = momento === 'comida' ? 'comidas' : 'cenas'
-  const hayAlgo = idsDelHueco(valor).length > 0 || !!cadaAntes
+  const hayAlgo = elementosDelHueco(valor).length > 0 || !!cadaAntes
   const nombreDe = (uid) => hogar?.nombres?.[uid] ?? 'Sin nombre'
   const porId = new Map(platos.map((p) => [p.id, p]))
 
-  // Juntos: tocar uno marcado lo quita; con dos ya marcados, el nuevo sustituye al segundo.
-  // Cada uno: el plato es de la persona elegida arriba (tocarlo otra vez lo quita).
-  const alternar = (id) => {
+  // Lo que hay en el congelador, por plato: cuántos y desde cuándo. No
+  // cuentan los ya repartidos a otras comidas.
+  const libres = new Map()
+  for (const c of congelador?.congelados ?? []) {
+    const para = congelador.para.get(c.id)
+    if (!c.platoId || !porId.has(c.platoId) || (para && !(para.dia === dia && para.momento === momento))) continue
+    const antes = libres.get(c.platoId)
+    if (!antes) libres.set(c.platoId, { platoId: c.platoId, n: 1, fecha: c.fecha })
+    else libres.set(c.platoId, { ...antes, n: antes.n + 1, fecha: c.fecha < antes.fecha ? c.fecha : antes.fecha })
+  }
+  const enCongelador = [...libres.values()]
+    .filter((x) => !q || normalizar(porId.get(x.platoId).nombre).includes(q))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+
+  // Elementos de la persona activa o de los dos.
+  const actuales = modo === 'cada' ? (cada[quienActivo] ?? []) : elegidos
+  const elementoDe = (platoId) => actuales.find((e) => idDe(e) === platoId)
+  const posicion = (platoId) => actuales.findIndex((e) => idDe(e) === platoId)
+
+  // Tocar uno marcado (de la misma forma) lo quita; si no, lo pone con esa
+  // forma. Con dos ya marcados, el nuevo sustituye al segundo. Cada uno: un
+  // plato por persona.
+  const alternar = (platoId, forma) => {
+    const nuevo = conModo(platoId, forma)
+    const cambiar = (antes) => {
+      const i = antes.findIndex((e) => idDe(e) === platoId)
+      const mismoTipo = i >= 0 && (modoDe(antes[i]) === 'congelador') === (forma === 'congelador')
+      if (mismoTipo) return antes.filter((_, k) => k !== i)
+      if (i >= 0) return antes.map((e, k) => (k === i ? nuevo : e))
+      if (modo === 'cada') return [nuevo]
+      return [...antes.slice(0, PLATOS_POR_HUECO - 1), nuevo]
+    }
     if (modo === 'cada') {
       if (!quienActivo) return
-      setCada((c) => ({ ...c, [quienActivo]: c[quienActivo]?.[0] === id ? [] : [id] }))
-      return
+      setCada((c) => ({ ...c, [quienActivo]: cambiar(c[quienActivo] ?? []) }))
+    } else {
+      setElegidos(cambiar)
     }
-    setElegidos((antes) => {
-      if (antes.includes(id)) return antes.filter((x) => x !== id)
-      return [...antes.slice(0, PLATOS_POR_HUECO - 1), id]
-    })
+  }
+  // «Solo este día» o «Doble» de un plato para cocinar ya marcado.
+  const cambiarForma = (platoId, forma) => {
+    const cambiar = (antes) => antes.map((e) => (idDe(e) === platoId ? conModo(platoId, forma) : e))
+    if (modo === 'cada') setCada((c) => ({ ...c, [quienActivo]: cambiar(c[quienActivo] ?? []) }))
+    else setElegidos(cambiar)
   }
 
   function hecho() {
@@ -405,7 +548,14 @@ function HojaElegir({ dia, momento, platos, valor, hogar, alGuardar, alNuevo, al
       alGuardar(elegidos)
       return
     }
-    alGuardar({ cada: Object.fromEntries(Object.entries(cada).filter(([, ids]) => ids?.length)) })
+    alGuardar({ cada: Object.fromEntries(Object.entries(cada).filter(([, lista]) => lista?.length)) })
+  }
+
+  const marca = (platoId, delCongelador) => {
+    const e = elementoDe(platoId)
+    if (!e || (modoDe(e) === 'congelador') !== delCongelador) return null
+    if (modo === 'cada') return <Icono nombre="check" clase="marca-elegida" />
+    return <span className="num-plato" aria-hidden="true">{posicion(platoId) + 1}</span>
   }
 
   return (
@@ -451,7 +601,7 @@ function HojaElegir({ dia, momento, platos, valor, hogar, alGuardar, alNuevo, al
         {modo === 'cada' && miembros.length > 0 && (
           <div className="quien-sel" role="group" aria-label="De quién es el plato">
             {miembros.map((uid) => {
-              const suyo = porId.get(cada[uid]?.[0])
+              const suyo = porId.get(idDe(cada[uid]?.[0]))
               return (
                 <button
                   key={uid}
@@ -491,29 +641,80 @@ function HojaElegir({ dia, momento, platos, valor, hogar, alGuardar, alNuevo, al
         </p>
       </div>
       <div>
-        {visibles.map((p) => {
-          const pos = elegidos.indexOf(p.id)
-          const deQuien = miembros.filter((uid) => cada[uid]?.includes(p.id))
-          const marcado = modo === 'juntos' ? pos >= 0 : deQuien.includes(quienActivo)
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className={`fila fila-boton ${marcado ? 'fila-elegida' : ''}`}
-              aria-pressed={marcado}
-              onClick={() => alternar(p.id)}
-            >
-              <span className="fila-txt">
-                <span className="fila-nombre">{p.nombre}</span>
-                {p.etiquetas?.length > 0 && (
-                  <span className="chips">
-                    {p.etiquetas.map((k) => <Etiqueta key={k} clave={k} />)}
+        {enCongelador.length > 0 && (
+          <>
+            <h3 className="hoja-seccion">
+              <Icono nombre="ac_unit" clase="icono-frio" />
+              En el congelador
+            </h3>
+            {enCongelador.map((x) => {
+              const p = porId.get(x.platoId)
+              const elegido = !!marca(x.platoId, true)
+              return (
+                <button
+                  key={x.platoId}
+                  type="button"
+                  className={`fila fila-boton ${elegido ? 'fila-elegida' : ''}`}
+                  aria-pressed={elegido}
+                  onClick={() => alternar(x.platoId, 'congelador')}
+                >
+                  <span className="fila-txt">
+                    <span className="fila-nombre">{p.nombre}</span>
+                    <span className="fila-sec">
+                      {x.n > 1 ? `${x.n} · ` : ''}Del {fechaCorta(x.fecha)} · <b className="texto-frio">No va a la compra</b>
+                    </span>
                   </span>
-                )}
-              </span>
-              {modo === 'juntos' && pos >= 0 && <span className="num-plato" aria-hidden="true">{pos + 1}</span>}
-              {modo === 'cada' && deQuien.map((uid) => <Persona key={uid} hogar={hogar} uid={uid} />)}
-            </button>
+                  {marca(x.platoId, true)}
+                </button>
+              )
+            })}
+            <h3 className="hoja-seccion">Para cocinar</h3>
+          </>
+        )}
+        {visibles.map((p) => {
+          const e = elementoDe(p.id)
+          const elegido = !!marca(p.id, false)
+          return (
+            <Fragment key={p.id}>
+              <button
+                type="button"
+                className={`fila fila-boton ${elegido ? 'fila-elegida' : ''}`}
+                aria-pressed={elegido}
+                onClick={() => alternar(p.id, p.dosDias ? 'doble' : 'solo')}
+              >
+                <span className="fila-txt">
+                  <span className="fila-nombre">{p.nombre}</span>
+                  {p.etiquetas?.length > 0 && (
+                    <span className="chips">
+                      {p.etiquetas.map((k) => <Etiqueta key={k} clave={k} />)}
+                    </span>
+                  )}
+                </span>
+                {marca(p.id, false)}
+              </button>
+              {elegido && (
+                <div className="forma-cocinar">
+                  <div className="segm segm-dos" role="group" aria-label={`Cómo se cocina ${p.nombre}`}>
+                    {[['solo', 'Solo este día'], ['doble', 'Doble: mitad al congelador']].map(([f, nombre]) => (
+                      <button
+                        key={f}
+                        type="button"
+                        className={modoDe(e) === f ? 'segm-elegido' : ''}
+                        aria-pressed={modoDe(e) === f}
+                        onClick={() => cambiarForma(p.id, f)}
+                      >
+                        {nombre}
+                      </button>
+                    ))}
+                  </div>
+                  <p>
+                    {modoDe(e) === 'doble'
+                      ? 'Se cocina para dos días; en «Hoy» sale «Cocinado: la mitad al congelador».'
+                      : 'Se cocina solo para este día.'}
+                  </p>
+                </div>
+              )}
+            </Fragment>
           )
         })}
         {delMomento.length === 0 && (

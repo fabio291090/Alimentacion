@@ -60,13 +60,30 @@ export const GRUPOS = [
 // Platos que caben en una comida o cena (único, o entrante y principal).
 export const PLATOS_POR_HUECO = 2
 
-// Un hueco guarda una lista de ids de plato. Los guardados antes eran un id
-// suelto o null: se leen igual. Una cena de cada uno es
-// { cada: { [uid]: [id] } } (puede estar vacía: «Cada uno la suya»).
-export function idsDelHueco(valor) {
-  if (Array.isArray(valor)) return valor.filter(Boolean)
-  if (valor?.cada) return Object.values(valor.cada).flat().filter(Boolean)
+// Un hueco guarda una lista de platos. Cada elemento es "id" (para cocinar
+// solo ese día), { id, modo: 'doble' } (se cocina el doble y la mitad va al
+// congelador) o { id, modo: 'congelador' } (se come del congelador). Los
+// guardados antes eran un id suelto o null: se leen igual. Una cena de cada
+// uno es { cada: { [uid]: [elementos] } } (vacía: «Cada uno la suya»).
+export const MODOS = ['solo', 'doble', 'congelador']
+export const idDe = (e) => (typeof e === 'string' ? e : e?.id)
+export const modoDe = (e) => (e && typeof e === 'object' && MODOS.includes(e.modo) ? e.modo : 'solo')
+export const conModo = (platoId, modo) => (modo === 'doble' || modo === 'congelador' ? { id: platoId, modo } : platoId)
+
+// Todos los elementos de un hueco, también los de cada persona.
+export function elementosDelHueco(valor) {
+  if (Array.isArray(valor)) return valor.filter((e) => idDe(e))
+  if (valor?.cada) return Object.values(valor.cada).flat().filter((e) => idDe(e))
   return typeof valor === 'string' && valor ? [valor] : []
+}
+
+export function idsDelHueco(valor) {
+  return elementosDelHueco(valor).map(idDe)
+}
+
+// Los que hay que cocinar (para la compra): todos menos los del congelador.
+export function idsParaCocinar(valor) {
+  return elementosDelHueco(valor).filter((e) => modoDe(e) !== 'congelador').map(idDe)
 }
 
 // Platos de cada persona si es una cena de cada uno; si no, null.
@@ -77,8 +94,27 @@ export function cadaUno(valor) {
 // El hueco sin ese plato (al borrar un plato del recetario).
 export function quitarDelHueco(valor, platoId) {
   const cada = cadaUno(valor)
-  if (!cada) return idsDelHueco(valor).filter((id) => id !== platoId)
-  return { cada: Object.fromEntries(Object.entries(cada).map(([uid, ids]) => [uid, ids.filter((id) => id !== platoId)])) }
+  const sin = (lista) => lista.filter((e) => idDe(e) !== platoId)
+  if (!cada) return sin(elementosDelHueco(valor))
+  return { cada: Object.fromEntries(Object.entries(cada).map(([uid, lista]) => [uid, sin(lista)])) }
+}
+
+// Fecha local «AAAA-MM-DD» (sin desfases de zona horaria).
+export function fechaLocal(fecha = new Date()) {
+  const d = new Date(fecha)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// Suma días a una fecha «AAAA-MM-DD».
+export function sumarDias(fecha, dias) {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return fechaLocal(new Date(a, m - 1, d + dias))
+}
+
+// Clave del día (lun..dom) de una fecha «AAAA-MM-DD».
+export function diaDeFecha(fecha) {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return diaDeHoy(new Date(a, m - 1, d))
 }
 
 // Clave del día de hoy (lun..dom).

@@ -3,6 +3,7 @@
 import { useDatos } from './useDatos.js'
 import { calcularLista } from './lista.js'
 import { calcularVariedad } from './variedad.js'
+import { repartir } from './congelador.js'
 import { GOOGLE_CLIENT_ID } from './google.js'
 import { capitalizar, normalizar } from './texto.js'
 
@@ -25,6 +26,9 @@ export const {
   escucharCompra,
   marcar,
   nuevaCompra,
+  escucharCongelador,
+  anadirAlCongelador,
+  quitarDelCongelador,
 } = fuente
 
 // Los nombres de platos, ingredientes y extras se guardan siempre con la
@@ -57,13 +61,14 @@ export async function anadirPlatos(lista, existentes) {
 
 export {
   DIAS, MOMENTOS, SECCIONES, ETIQUETAS, GRUPOS, PLATOS_POR_HUECO, cadaUno, diaDeHoy, idsDelHueco,
+  idDe, modoDe, conModo, elementosDelHueco, fechaLocal, sumarDias, diaDeFecha,
 } from './catalogo.js'
 export { useDatos } from './useDatos.js'
 export { prepararGoogle, pintarBotonGoogle } from './google.js'
 
 // Selector de Google en la página solo con Firebase y con el id de cliente.
 export const conSelectorGoogle = !!(GOOGLE_CLIENT_ID && import.meta.env.VITE_FIREBASE_API_KEY)
-export { capitalizar, normalizar, porNombre } from './texto.js'
+export { capitalizar, fechaCorta, normalizar, porNombre } from './texto.js'
 export { PLATOS_PROPUESTOS } from './propuestos.js'
 export { calcularLista, porSecciones } from './lista.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
@@ -78,6 +83,16 @@ export function useListaCompra() {
   if (!plan || !platos || !ingredientes || !compra) return undefined
   return calcularLista(plan, platos, ingredientes, compra)
 }
+
+// Congelador con el reparto de la semana (desde hoy). undefined mientras
+// falta algún dato. { congelados, asignado, para, faltan }
+export function useCongelador() {
+  const plan = useDatos(fuente.escucharPlan)
+  const congelados = useDatos(fuente.escucharCongelador)
+  if (!plan || !congelados) return undefined
+  return { congelados, ...repartir(plan, congelados) }
+}
+export { doblesDe } from './congelador.js'
 
 // Resumen de variedad de la semana. undefined mientras falta algún dato.
 export function useVariedad() {

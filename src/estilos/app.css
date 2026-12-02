@@ -2026,3 +2026,240 @@ a.boton {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Lote y congelador */
+.boton-congelador {
+  position: relative;
+}
+
+.globo-frio {
+  top: 0;
+  right: 0;
+  background: var(--frio);
+  color: var(--superficie);
+}
+
+.globo-falta {
+  background: var(--aviso);
+  color: var(--sobre-aviso);
+}
+
+.icono-frio {
+  flex-shrink: 0;
+  font-size: var(--icono-et-semana);
+  color: var(--frio);
+}
+
+.texto-frio {
+  font-weight: var(--peso-fuerte);
+  color: var(--frio);
+}
+
+.ficha-doble {
+  flex-shrink: 0;
+  padding: 0 var(--e-1-5);
+  border-radius: var(--r-pildora);
+  background: var(--frio-f);
+  color: var(--frio);
+  font-size: var(--t-globo);
+  font-weight: var(--peso-titulo);
+  line-height: var(--interlineado);
+  white-space: nowrap;
+}
+
+.no-queda {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--e-0-75);
+  color: var(--aviso);
+  font-size: var(--t-mini);
+  font-weight: var(--peso-fuerte);
+  white-space: nowrap;
+}
+
+.no-queda .icono {
+  font-size: var(--icono-et);
+}
+
+.hueco-falta .hueco-nombre,
+.con-forma-falta .con-forma-nombre {
+  color: var(--texto-suave);
+}
+
+.con-forma {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-1-5);
+}
+
+.hoy .icono-frio {
+  font-size: var(--icono);
+}
+
+.boton-cocinado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1-5);
+  margin: var(--e-2) 0 0 0;
+  padding: var(--e-2) var(--e-3-5) var(--e-2) var(--e-2-5);
+  border: 0;
+  border-radius: var(--r-pildora);
+  background: var(--bloque-ficha);
+  box-shadow: var(--sombra);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--t-secundario);
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+}
+
+.boton-cocinado .icono {
+  font-size: var(--icono-dato);
+  color: var(--frio);
+}
+
+.boton-cocinado-hecho {
+  background: var(--frio-f);
+  box-shadow: none;
+  color: var(--frio);
+}
+
+.boton-cocinado-hecho .icono {
+  animation: marcar var(--d-saltar) var(--curva);
+}
+
+.hoy-ayer {
+  margin-top: var(--e-3);
+  padding: var(--e-2-5) var(--e-3);
+  border-radius: var(--r-campo);
+  background: var(--bloque-ficha);
+  font-size: var(--t-secundario);
+}
+
+.hoy-ayer p {
+  margin: 0;
+}
+
+.hoy-ayer b {
+  font-weight: var(--peso-fuerte);
+}
+
+.hoy-sacar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-1-5);
+  margin: var(--e-3) 0 0;
+  font-size: var(--t-secundario);
+  color: var(--frio);
+  font-weight: var(--peso-medio);
+}
+
+.hoy-sacar .icono {
+  font-size: var(--icono-dato);
+}
+
+.hoja-seccion {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1-5);
+  margin: var(--e-3) var(--e-4) var(--e-1);
+  font-size: var(--t-secundario);
+  font-weight: var(--peso-fuerte);
+  color: var(--texto-suave);
+}
+
+.marca-elegida {
+  color: var(--principal);
+}
+
+.forma-cocinar {
+  padding: 0 var(--e-4) var(--e-3);
+  background: var(--principal-suave);
+}
+
+.forma-cocinar p {
+  margin: var(--e-1-5) 0 0;
+  font-size: var(--t-mini);
+  color: var(--texto-suave);
+}
+
+.forma-cocinar .segm button {
+  font-size: var(--t-secundario);
+}
+
+.aviso-congelador {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2-5);
+  margin: var(--e-1) 0 var(--e-2);
+  padding: var(--e-3) var(--e-3-5);
+  border-radius: var(--r-campo);
+  background: var(--aviso-suave);
+  font-size: var(--t-secundario);
+}
+
+.aviso-congelador .icono {
+  flex-shrink: 0;
+  color: var(--aviso);
+}
+
+.congelado {
+  padding-right: var(--e-1);
+}
+
+.campo-fecha {
+  margin-top: var(--e-2);
+}
+
+/* Interruptor (sí o no) */
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  width: 100%;
+  min-height: var(--toque-min);
+  padding: var(--e-3) var(--e-4);
+  border: 0;
+  border-radius: var(--r);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.interruptor-pista {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--pista-ancho);
+  height: var(--pista-alto);
+  border: var(--casilla-borde) solid var(--texto-suave);
+  border-radius: var(--r-pildora);
+  background: var(--superficie-alta);
+  transition: background var(--d-fundido), border-color var(--d-fundido);
+}
+
+.interruptor-pista::after {
+  content: '';
+  position: absolute;
+  top: var(--pista-hueco);
+  left: var(--pista-hueco);
+  width: var(--pista-bola);
+  height: var(--pista-bola);
+  border-radius: 50%;
+  background: var(--texto-suave);
+  transition: transform var(--d-fundido) var(--curva);
+}
+
+.interruptor[aria-checked='true'] .interruptor-pista {
+  border-color: var(--principal);
+  background: var(--principal);
+}
+
+.interruptor[aria-checked='true'] .interruptor-pista::after {
+  background: var(--sobre-principal);
+  transform: translateX(var(--pista-recorrido));
+}

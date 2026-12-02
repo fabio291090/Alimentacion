@@ -38,6 +38,7 @@
   --texto-suave: #5d625e;
   --aviso: #b3261e;
   --sobre-aviso: #ffffff;
+  --aviso-suave: #fbe4e2;
   --linea: rgb(27 29 27 / 0.09);
   --sombra: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
   --sombra-fab: 0 3px 8px rgb(0 0 0 / 0.18);
@@ -66,6 +67,9 @@
   --hue-f: #d5ecea;
   --car: #a3333d;
   --car-f: #f6dcde;
+  /* Congelador: el azul de Pescado (ya comprobado), siempre con copo o «×2» */
+  --frio: #1f5f8f;
+  --frio-f: #dbe9f5;
 
   /* Papel al imprimir (no cambia con el tema) */
   --papel: #ffffff;
@@ -169,6 +173,11 @@
   --mes-ancho: 92px;
   --icono-btn-peq: 32px;
   --circulo-et: 24px;
+  --pista-ancho: 44px;
+  --pista-alto: 26px;
+  --pista-bola: 16px;
+  --pista-hueco: 3px;
+  --pista-recorrido: 18px;
   --momento-ancho: 46px;
   --circulo-dato: 32px;
   --circulo-hecho: 40px;
@@ -226,6 +235,7 @@
     --texto-suave: #a4aaa5;
     --aviso: #f2b8b5;
     --sobre-aviso: #601410;
+    --aviso-suave: #3a2322;
     --linea: rgb(255 255 255 / 0.08);
     --sombra: none;
     --silueta: #262926;
@@ -246,6 +256,8 @@
     --hue-f: #173331;
     --car: #f4a7ad;
     --car-f: #3a2124;
+    --frio: #8fc2ec;
+    --frio-f: #1b2f40;
   }
 }
 

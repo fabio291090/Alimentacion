@@ -1,6 +1,6 @@
 // La lista de la compra no se guarda: sale de la semana, los platos y los
 // ingredientes. En `compra` solo hay marcas (clave = ingredienteId) y extras.
-import { DIAS, MOMENTOS, SECCIONES, idsDelHueco } from './catalogo.js'
+import { DIAS, MOMENTOS, SECCIONES, idsParaCocinar } from './catalogo.js'
 import { porNombre } from './texto.js'
 
 // Devuelve { cosas, enCasa }:
@@ -14,7 +14,7 @@ export function calcularLista(plan, platos, ingredientes, compra) {
   const enCasa = new Set()
 
   // Todos los platos de la semana (un hueco puede tener dos).
-  const platosSemana = DIAS.flatMap(({ clave }) => MOMENTOS.flatMap((m) => idsDelHueco(plan[clave]?.[m])))
+  const platosSemana = DIAS.flatMap(({ clave }) => MOMENTOS.flatMap((m) => idsParaCocinar(plan[clave]?.[m])))
     .map((id) => platoPorId.get(id))
     .filter(Boolean)
 

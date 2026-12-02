@@ -62,7 +62,13 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
   plan/semana                lun..dom: {comida: [platoId], cena: [platoId]}
                              (0 a 2 ids; los antiguos, un id o null).
                              Cena de cada uno: {cada: {uid: [id]}}
-                             (vacío = «Cada uno la suya»)
+                             (vacío = «Cada uno la suya»). Cada elemento:
+                             "id" (solo ese día), {id, modo:'doble'} o
+                             {id, modo:'congelador'}
+  congelador/{id}            {platoId|null, nombre, fecha 'AAAA-MM-DD',
+                             origen {fecha, dia, momento}|null}: una comida
+                             para los dos
+  congelador-repaso/estado   {hasta: 'AAAA-MM-DD'} último día repasado
   compra/{clave}             clave = ingredienteId o uuid si es extra;
                              marcado, marcadoPor (uid), extra, nombre, seccion
 ```
@@ -237,10 +243,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   en `datos/temporada.js` (`FRUTA_TEMPORADA`, `VERDURA_TEMPORADA`,
   `MESES`, `OTRAS_FRUTAS`), fijas y orientativas. Pantalla `pantallas/Variedad.jsx`,
   cuarta pestaña (icono `nutrition`).
-- `iconos.woff2` (regenerado el 1-dic-2026) trae: account_circle, add, arrow_back,
+- `iconos.woff2` (regenerado el 2-dic-2026) trae: ac_unit, account_circle, add, arrow_back,
   autorenew, bakery_dining, bedtime, calendar_view_week, check, check_box,
   check_box_outline_blank, chevron_left, chevron_right, close, cloud_off,
-  delete, deployed_code, dinner_dining, eco, egg, expand_more, grain,
+  delete, deployed_code, dinner_dining, eco, egg, error, expand_more, grain,
   kebab_dining, light_mode, logout, menu_book, more_vert, nutrition,
   person_add, potted_plant, print, restart_alt, restaurant, rice_bowl,
   search, set_meal, share, shopping_cart, spa.
@@ -285,6 +291,20 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `idsDelHueco()` (los junta todos para compra y Variedad) y
   `quitarDelHueco()` en `catalogo.js`; `guardarHueco` sustituye el hueco
   entero (`mergeFields`). Prototipo `docs/prototipos/comida-cena.html`.
+
+- Lote y congelador (2-dic-2026, `docs/CONGELADOR_DATOS.md` y
+  `docs/prototipos/congelador.html`): plato con `dosDias` (interruptor en
+  Editar plato); en la hoja de elegir, «En el congelador» arriba y, al
+  marcar un plato para cocinar, «Solo este día | Doble». En la semana,
+  copo (`ac_unit`) para lo del congelador, «×2» para lo doble y «No queda»
+  en aviso. En Hoy, «Cocinado: la mitad al congelador» (también «Ayer: …»)
+  y «Mañana: …, del congelador. Sacadlo esta noche». Copo con número en la
+  cabecera de Semana → pantalla `Congelador.jsx` (capa en `App.jsx`).
+  Lógica sin interfaz en `datos/congelador.js` (`repartir`, `consumidos`,
+  `doblesDe`); `useCongelador()` en `index.js`. La compra usa
+  `idsParaCocinar`. Firebase borra lo comido al abrir con conexión
+  (`repasarCongelador`, en transacción). Tokens `--frio`, `--frio-f`,
+  `--aviso-suave`, `--pista-*`.
 
 ## Siguiente paso
 Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:

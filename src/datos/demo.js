@@ -1,6 +1,6 @@
 // Modo demo: todo en memoria, con los platos de ejemplo del prototipo.
 // Se pierde al recargar. Misma forma que tendrá Firestore (ver CONTEXTO.md).
-import { DIAS, SECCIONES, quitarDelHueco } from './catalogo.js'
+import { DIAS, SECCIONES, fechaLocal, quitarDelHueco, sumarDias } from './catalogo.js'
 
 const id = () => crypto.randomUUID()
 
@@ -37,11 +37,15 @@ const PLATOS = [
   ['e1', 'Crema de calabacín', 'ambos', ['verdura'], ['calabacin', 'cebolla', 'patata', 'caldo', 'aceite']],
 ]
 // Comida y cena; una lista es entrante y principal. { F, A } es una cena de
-// cada uno (vacía: «Cada uno la suya»).
+// cada uno (vacía: «Cada uno la suya»). «p1*2» = doble; «p2*c» = del congelador.
 const PLAN = {
-  lun: ['p1', 'c1'], mar: ['p3', 'c2'], mie: ['p4', { F: 'c4', A: 'c3' }], jue: [['e1', 'p6'], 'c5'],
-  vie: ['p8', 'c3'], sab: ['p5', {}], dom: ['p7', ['e1', 'c6']],
+  lun: ['p1*2', 'c1'], mar: ['p3', 'c2'], mie: ['p4', { F: 'c4', A: 'c3' }], jue: [['e1', 'p6'], 'c5'],
+  vie: ['p7*2', 'c3'], sab: ['p2*c', {}], dom: ['p1*c', ['e1', 'c6']],
 }
+// Platos que se hacen para dos días.
+const DOS_DIAS = ['p1', 'p2', 'p7']
+// En el congelador: [plato, hace cuántos días entró]. No hay p1: el domingo «No queda».
+const CONGELADO = [['p2', 9], ['p6', 20]]
 
 function crearDatos() {
   const usuarios = [
@@ -57,14 +61,18 @@ function crearDatos() {
   const platos = new Map(PLATOS.map(([k, nombre, tipo, etiquetas, ings]) => [
     platoId[k],
     {
-      id: platoId[k], nombre, tipo, etiquetas,
+      id: platoId[k], nombre, tipo, etiquetas, dosDias: DOS_DIAS.includes(k),
       ingredientes: ings.map((i) => ({ ingredienteId: ingId[i], nota: '' })),
     },
   ]))
   const [f, a] = usuarios
   const plan = Object.fromEntries(DIAS.map(({ clave }) => {
     const [c, n] = PLAN[clave]
-    const ids = (v) => [v].flat().filter(Boolean).map((k) => platoId[k])
+    const elemento = (k) => {
+      const [p, m] = k.split('*')
+      return m ? { id: platoId[p], modo: m === '2' ? 'doble' : 'congelador' } : platoId[p]
+    }
+    const ids = (v) => [v].flat().filter(Boolean).map(elemento)
     const cena = n && typeof n === 'object' && !Array.isArray(n)
       ? { cada: Object.fromEntries([[f.uid, ids(n.F)], [a.uid, ids(n.A)]].filter(([, v]) => v.length)) }
       : ids(n)
@@ -86,13 +94,22 @@ function crearDatos() {
     invitados: [],
     nombres: Object.fromEntries(usuarios.map((u) => [u.uid, u.nombre])),
   }
-  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, compra }
+  const hoy = fechaLocal()
+  const congelador = new Map(CONGELADO.map(([k, dias]) => {
+    const clave = id()
+    const p = PLATOS.find(([c]) => c === k)
+    return [clave, { id: clave, platoId: platoId[k], nombre: p[1], fecha: sumarDias(hoy, -dias), origen: null }]
+  }))
+  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, compra, congelador }
 }
 
 const datos = crearDatos()
 
 // ===== Avisos a quien escucha (como onSnapshot de Firestore) =====
-const oyentes = { sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(), compra: new Set() }
+const oyentes = {
+  sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(),
+  compra: new Set(), congelador: new Set(),
+}
 const foto = {
   sesion: () => (datos.usuario ? { ...datos.usuario, hogarId: datos.hogar.id } : null),
   hogar: () => structuredClone(datos.hogar),
@@ -100,6 +117,7 @@ const foto = {
   ingredientes: () => structuredClone([...datos.ingredientes.values()]),
   plan: () => structuredClone(datos.plan),
   compra: () => structuredClone([...datos.compra.values()]),
+  congelador: () => structuredClone([...datos.congelador.values()]),
 }
 function escuchar(tipo, aviso) {
   oyentes[tipo].add(aviso)
@@ -181,4 +199,17 @@ export async function nuevaCompra() {
     else if (!c.extra) datos.compra.delete(clave)
   }
   avisar('compra')
+}
+
+// ===== Congelador =====
+export const escucharCongelador = (aviso) => escuchar('congelador', aviso)
+export async function anadirAlCongelador({ platoId = null, nombre, fecha, origen = null }) {
+  const clave = id()
+  datos.congelador.set(clave, { id: clave, platoId, nombre, fecha, origen })
+  avisar('congelador')
+  return clave
+}
+export async function quitarDelCongelador(clave) {
+  datos.congelador.delete(clave)
+  avisar('congelador')
 }

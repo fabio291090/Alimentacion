@@ -15,3 +15,9 @@ export function capitalizar(texto) {
   if (!texto) return texto ?? ''
   return texto.charAt(0).toLocaleUpperCase('es') + texto.slice(1)
 }
+
+// «18 nov» a partir de «AAAA-MM-DD».
+export function fechaCorta(fecha) {
+  const [a, m, d] = fecha.split('-').map(Number)
+  return new Date(a, m - 1, d).toLocaleDateString('es', { day: 'numeric', month: 'short' }).replace('.', '')
+}
