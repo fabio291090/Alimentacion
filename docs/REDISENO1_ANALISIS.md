@@ -136,6 +136,47 @@ Compra, Platos, Variedad.
   hora), raya de color (hay que aprenderla), nombre delante del plato
   (ocupa más que la inicial).
 
+### Lote y congelador (2-dic-2026, `congelador.html`)
+
+Cómo coméis: cocináis dos o tres días a la semana; algunos platos se hacen
+para dos días (una comida esa semana y la otra al congelador), otros no. No
+repetís plato en la misma semana. A veces se cocina el día antes.
+
+- **Tres formas por plato en cada comida o cena**: «Solo este día»,
+  «Doble: mitad al congelador» o «Del congelador». Con dos platos en una
+  comida, cada uno tiene la suya.
+- **Plato**: interruptor «Se hace para dos días» en Editar plato. Solo
+  sirve para que al ponerlo en la semana venga marcado «Doble»; se cambia
+  en cada comida.
+- **Hoja de elegir**: arriba «En el congelador» (copo azul, «Del 18 nov ·
+  No va a la compra»), debajo «Para cocinar». Al marcar un plato para
+  cocinar sale debajo un segmentado «Solo este día | Doble: mitad al
+  congelador» con una línea de ayuda.
+- **Semana**: lo del congelador lleva un copo azul (`ac_unit`) delante
+  del nombre, solo icono; las etiquetas siguen a la derecha. Lo doble lleva
+  una ficha «×2» azul. Si lo del congelador no queda: «No queda» en color
+  de aviso con icono, y el nombre en `--texto-suave`.
+- **Hoy**: en un plato doble, botón «Cocinado: la mitad al congelador»
+  (copo); al pulsarlo pasa a «La mitad está en el congelador» y se puede
+  deshacer tocándolo otra vez. Si al día siguiente no se marcó, sale
+  «Ayer: Alubias con calabaza» con el mismo botón. En un plato del
+  congelador: «Del congelador: sacadlo la noche antes».
+- **Acceso**: copo con el número en la cabecera de Semana, junto a
+  compartir.
+- **Pantalla Congelador**: aviso arriba si la semana pide algo que no
+  queda; lista con nombre, «Del 18 nov · Para la comida del viernes» o
+  «Libre», X para quitar; «Añadir a mano».
+- **Reparto**: lo congelado va a los huecos «del congelador» en el orden
+  de la semana desde hoy (lo más antiguo primero); al pasar el día, la
+  ración usada se borra sola. Nada entra solo: solo con «Cocinado» o
+  «Añadir a mano».
+- **Color frío**: azul del grupo Pescado (`--pes` / `--pes-f`), ya
+  comprobado; el copo y el «×2» siempre van con forma, no solo color.
+- Descartes: ficha «Congelador» en la semana (ocupa el sitio de las
+  etiquetas); acceso desde Platos (el congelador se mira al planificar la
+  semana); «para dos días» fijo en el plato (no todas las veces se hace
+  el doble).
+
 ## 4. Descartes
 
 - Bloque «Hoy» hondo (degradado oscuro con brillo): Fabio prefiere el suave.
