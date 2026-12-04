@@ -69,8 +69,9 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
   plan/ajustes               {dosSemanas, semana1Desde: lunes 'AAAA-MM-DD' de
                              una Semana 1, fija: 'semana'|'semana2' con una sola}
   congelador/{id}            {platoId|null, nombre, fecha 'AAAA-MM-DD',
-                             origen {fecha, dia, momento}|null}: una comida
-                             para los dos
+                             origen {fecha, dia, momento}|null}: una ración
+                             para una persona (antes del 4-dic-2026, una comida
+                             para los dos)
   congelador-repaso/estado   {hasta: 'AAAA-MM-DD'} último día repasado
   compra/{clave}             clave = ingredienteId o uuid si es extra;
                              marcado, marcadoPor (uid), extra, nombre, seccion
@@ -345,11 +346,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `INGREDIENTES_SUGERIDOS` (que ya trae limpieza y agua), si no «Otros».
   Pensado para copiar la lista de la app de Alexa (Amazon cerró en 2024 el
   acceso a sus listas).
-- Raciones del congelador (4-dic-2026): cada documento sigue siendo una
-  ración (una comida para los dos). `Congelador.jsx` junta las del mismo
-  plato y día en una fila con «− n +» (`Raciones`); «−» quita primero una
-  libre y sin `origen` (así «Cocinado» de Hoy sigue marcado). «Añadir a
-  mano» pide cuántas raciones. Sin cambios en datos ni reglas.
+- Raciones del congelador (4-dic-2026): cada documento es una ración para
+  una persona. Una comida juntos gasta `RACIONES_COMIDA` (2) y en «Cada uno
+  la suya», una por persona (`delCongeladorEn` en `congelador.js`; `faltan`
+  trae `raciones` y `quedan`). «Cocinado» abre `HojaCocinado` (2 por
+  defecto) y pulsarlo hecho quita todas (`hechos`). `Congelador.jsx` junta
+  las del mismo plato y día con «− n +» (`componentes/Raciones.jsx`); «−»
+  quita primero una libre y sin `origen`. «Añadir a mano» empieza en 2. Los
+  documentos de antes contaban como comida: hay que ajustarlos a mano.
 
 ## Siguiente paso
 Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el

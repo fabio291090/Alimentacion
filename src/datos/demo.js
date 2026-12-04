@@ -44,8 +44,9 @@ const PLAN = {
 }
 // Platos que se hacen para dos días.
 const DOS_DIAS = ['p1', 'p2', 'p7']
-// En el congelador: [plato, hace cuántos días entró]. No hay p1: el domingo «No queda».
-const CONGELADO = [['p2', 9], ['p6', 20]]
+// En el congelador: [plato, hace cuántos días entró], una ración por fila.
+// No hay p1: el domingo «No queda».
+const CONGELADO = [['p2', 9], ['p2', 9], ['p6', 20], ['p6', 20], ['p6', 20]]
 
 function crearDatos() {
   const usuarios = [

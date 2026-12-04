@@ -117,7 +117,7 @@ export function useCongelador() {
   if (!plan || !congelados) return undefined
   return { congelados, ...repartir(plan, congelados) }
 }
-export { doblesDe } from './congelador.js'
+export { doblesDe, RACIONES_COMIDA } from './congelador.js'
 
 // Resumen de variedad de la semana. undefined mientras falta algún dato.
 export function useVariedad() {

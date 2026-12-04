@@ -27,7 +27,8 @@ cena de cada uno. La plantilla sigue siendo una sola semana.
 ## 3. Congelador (colección nueva)
 
 `hogares/{hogarId}/congelador/{id}` (id con `crypto.randomUUID()`). Un
-documento es una comida para los dos guardada:
+documento es una ración para una persona (desde el 4-dic-2026; antes era
+una comida para los dos). Una comida juntos gasta 2:
 
 | Campo | Qué es |
 |---|---|

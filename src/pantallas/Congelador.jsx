@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
+import Raciones from '../componentes/Raciones.jsx'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  DIAS, anadirAlCongelador, capitalizar, escucharPlatos, fechaCorta, fechaLocal, normalizar, porNombre,
+  DIAS, RACIONES_COMIDA, anadirAlCongelador, capitalizar, escucharPlatos, fechaCorta, fechaLocal, normalizar, porNombre,
   quitarDelCongelador, useCongelador, useDatos,
 } from '../datos/index.js'
 
 const nombreDia = (clave) => DIAS.find((d) => d.clave === clave).nombre.toLocaleLowerCase('es')
 
-// Cada documento es una ración (una comida para los dos). En pantalla se
+// Cada documento es una ración para una persona. En pantalla se
 // juntan las del mismo plato y día: [{ clave, docs }] por fecha.
 function agrupar(congelados) {
   const grupos = new Map()
@@ -25,22 +26,6 @@ function agrupar(congelados) {
 // sigue marcado), luego una libre, y si no, cualquiera.
 function cualQuitar(docs, para) {
   return docs.find((c) => !para.has(c.id) && !c.origen) ?? docs.find((c) => !para.has(c.id)) ?? docs.at(-1)
-}
-
-// Selector de cantidad «− 3 +».
-function Raciones({ n, nombre, alQuitar, alSumar, min = 0 }) {
-  return (
-    <span className="raciones" role="group" aria-label={`Raciones de ${nombre}`}>
-      <button type="button" className="icono-btn pulsable raciones-menos" onClick={alQuitar} disabled={n <= min}
-        aria-label={`Una ración menos de ${nombre}`}>
-        −
-      </button>
-      <b className="raciones-n" aria-live="polite">{n}</b>
-      <button type="button" className="icono-btn pulsable" onClick={alSumar} aria-label={`Una ración más de ${nombre}`}>
-        <Icono nombre="add" />
-      </button>
-    </span>
-  )
 }
 
 // Lo que hay en el congelador, para qué comida va cada cosa y qué falta.
@@ -75,8 +60,10 @@ export default function Congelador({ alVolver }) {
           <p key={`${f.dia}.${f.momento}.${f.platoId}`} className="aviso-congelador" role="alert">
             <Icono nombre="error" />
             <span>
-              La {f.momento} del {nombreDia(f.dia)} pide <b>{porId.get(f.platoId)?.nombre ?? 'un plato'}</b> y
-              no queda. Cambiad el plato o cocinadlo.
+              La {f.momento} del {nombreDia(f.dia)} pide <b>{porId.get(f.platoId)?.nombre ?? 'un plato'}</b>{' '}
+              ({f.raciones} {f.raciones === 1 ? 'ración' : 'raciones'}) y {f.quedan
+                ? `solo queda ${f.quedan}`
+                : 'no queda'}. Cambiad el plato o cocinadlo.
             </span>
           </p>
         ))}
@@ -92,8 +79,9 @@ export default function Congelador({ alVolver }) {
             <div className="tarjeta">
               {grupos.map(({ clave, docs }) => {
                 const c = docs[0]
-                const paras = docs.map((d) => congelador.para.get(d.id)).filter(Boolean)
-                const libres = docs.length - paras.length
+                const asignadas = docs.map((d) => congelador.para.get(d.id)).filter(Boolean)
+                const libres = docs.length - asignadas.length
+                const paras = [...new Map(asignadas.map((p) => [`${p.dia}.${p.momento}`, p])).values()]
                 return (
                   <div key={clave} className="fila congelado">
                     <span className="fila-txt">
@@ -119,8 +107,8 @@ export default function Congelador({ alVolver }) {
               })}
             </div>
             <p className="nota-texto">
-              Cada ración es una comida para los dos. Lo que se come según la semana se quita solo;
-              si sobra o se congela más, ajustadlo con − y +.
+              Cada ración es para una persona: una comida de los dos gasta {RACIONES_COMIDA}. Lo que se
+              come según la semana se quita solo; si sobra o se congela más, ajustadlo con − y +.
             </p>
           </>
         )}
@@ -151,7 +139,7 @@ function HojaAnadir({ platos, alCerrar }) {
   const [texto, setTexto] = useState('')
   const [platoId, setPlatoId] = useState(null)
   const [fecha, setFecha] = useState(fechaLocal())
-  const [raciones, setRaciones] = useState(1)
+  const [raciones, setRaciones] = useState(RACIONES_COMIDA)
   const [aviso, setAviso] = useState('')
   const q = normalizar(texto)
   const visibles = [...platos].sort(porNombre).filter((p) => !q || normalizar(p.nombre).includes(q))

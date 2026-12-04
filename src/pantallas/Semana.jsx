@@ -4,10 +4,11 @@ import Cabecera from '../componentes/Cabecera.jsx'
 import Etiqueta from '../componentes/Etiqueta.jsx'
 import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
+import Raciones from '../componentes/Raciones.jsx'
 import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  DIAS, ETIQUETAS, MOMENTOS, PLATOS_POR_HUECO, anadirAlCongelador, cadaUno, conModo, diaDeFecha, diaDeHoy,
+  DIAS, ETIQUETAS, MOMENTOS, PLATOS_POR_HUECO, RACIONES_COMIDA, anadirAlCongelador, cadaUno, conModo, diaDeFecha, diaDeHoy,
   doblesDe, elementosDelHueco, escucharHogar, fechaCorta, escucharPlanes, escucharPlatos, fechaLocal, guardarAjustes,
   guardarHueco, guardarSemana, idDe, lunesDe, semanaDe, modoDe, normalizar, porNombre, quitarDelCongelador, sumarDias, useCongelador, useDatos,
 } from '../datos/index.js'
@@ -39,6 +40,8 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
   // { dia, momento } mientras se elige plato para un hueco.
   const [eligiendo, setEligiendo] = useState(null)
   const [compartiendo, setCompartiendo] = useState(false)
+  // Plato doble al que se le está diciendo cuántas raciones van al congelador.
+  const [cocinando, setCocinando] = useState(null)
   const [hoyEntra] = useState(() => !hoyYaSalio)
   useEffect(() => {
     hoyYaSalio = true
@@ -84,18 +87,25 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
       ...doblesDe(planes[semanaDe(fechaAyer, planes.ajustes)], congelador.congelados, fechaAyer).filter((d) => !d.hecho)]
       .filter((d) => porId.has(d.platoId))
     : []
+  // Pulsar «Cocinado» pregunta cuántas raciones; pulsarlo hecho las quita.
   const cocinado = (d) => {
     if (d.hecho) {
-      quitarDelCongelador(d.hecho.id)
+      d.hechos.forEach((c) => quitarDelCongelador(c.id))
       return
     }
+    setCocinando(d)
+  }
+  const congelar = (d, raciones) => {
     vibrar()
-    anadirAlCongelador({
-      platoId: d.platoId,
-      nombre: porId.get(d.platoId).nombre,
-      fecha: fechaHoy,
-      origen: { fecha: d.fecha, dia: d.dia, momento: d.momento },
-    })
+    for (let i = 0; i < raciones; i++) {
+      anadirAlCongelador({
+        platoId: d.platoId,
+        nombre: porId.get(d.platoId).nombre,
+        fecha: fechaHoy,
+        origen: { fecha: d.fecha, dia: d.dia, momento: d.momento },
+      })
+    }
+    setCocinando(null)
   }
   // Lo de mañana que sale del congelador (para sacarlo esta noche).
   const manana = diaDeFecha(sumarDias(fechaHoy, 1))
@@ -313,6 +323,10 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
         <HojaCompartir texto={textoSemana(textoDe)} alCerrar={() => setCompartiendo(false)} />
       )}
       {plan && platos && createPortal(<MenuImprimir textoDe={textoDe} />, document.body)}
+      {cocinando && (
+        <HojaCocinado plato={porId.get(cocinando.platoId)} alGuardar={(n) => congelar(cocinando, n)}
+          alCerrar={() => setCocinando(null)} />
+      )}
       {eligiendo && (
         <HojaElegir
           {...eligiendo}
@@ -373,8 +387,34 @@ function BotonCocinado({ doble, alPulsar }) {
       onClick={alPulsar}
     >
       <Icono nombre={doble.hecho ? 'check' : 'ac_unit'} />
-      {doble.hecho ? 'La mitad está en el congelador' : 'Cocinado: la mitad al congelador'}
+      {doble.hecho
+        ? `${doble.hechos.length} ${doble.hechos.length === 1 ? 'ración' : 'raciones'} en el congelador`
+        : 'Cocinado: la mitad al congelador'}
     </button>
+  )
+}
+
+// «Cocinado»: cuántas raciones (una por persona) van al congelador.
+function HojaCocinado({ plato, alGuardar, alCerrar }) {
+  const [n, setN] = useState(RACIONES_COMIDA)
+  return (
+    <Hoja
+      titulo="¿Cuántas raciones al congelador?"
+      alCerrar={alCerrar}
+      pie={(
+        <button type="button" className="boton pulsable" onClick={() => alGuardar(n)}>
+          <Icono nombre="ac_unit" />
+          Guardar {n} {n === 1 ? 'ración' : 'raciones'}
+        </button>
+      )}
+    >
+      <div className="fila-raciones hoja-texto">
+        <span className="fila-nombre">{plato?.nombre}</span>
+        <Raciones n={n} nombre={plato?.nombre ?? 'el plato'} min={1}
+          alQuitar={() => setN((x) => x - 1)} alSumar={() => setN((x) => x + 1)} />
+      </div>
+      <p className="nota-texto hoja-texto">Una ración por persona: para los dos, {RACIONES_COMIDA}.</p>
+    </Hoja>
   )
 }
 
@@ -731,7 +771,7 @@ function HojaElegir({ dia, momento, platos, valor, plan, hogar, congelador, alGu
                   <span className="fila-txt">
                     <span className="fila-nombre">{p.nombre}</span>
                     <span className="fila-sec">
-                      {x.n > 1 ? `${x.n} · ` : ''}Del {fechaCorta(x.fecha)} · <b className="texto-frio">No va a la compra</b>
+                      {x.n} {x.n === 1 ? 'ración' : 'raciones'} · Del {fechaCorta(x.fecha)} · <b className="texto-frio">No va a la compra</b>
                     </span>
                   </span>
                   {marca(x.platoId, true)}
