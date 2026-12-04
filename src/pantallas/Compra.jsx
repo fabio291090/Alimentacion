@@ -6,7 +6,8 @@ import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import useContar from '../componentes/useContar.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  INGREDIENTES_SUGERIDOS, SECCIONES, anadirExtra, capitalizar, escucharHogar, escucharPlanes, escucharIngredientes, marcar, normalizar, nuevaCompra,
+  SECCIONES, anadirExtra, aprenderSeccion, capitalizar, escucharHogar, escucharPlanes, escucharSecciones, leerLista,
+  leerTextoDeImagen, lineasDeCaptura, tomarImagenCompartida, escucharIngredientes, marcar, normalizar, nuevaCompra,
   porSecciones, useDatos, useListaCompra,
 } from '../datos/index.js'
 
@@ -17,8 +18,12 @@ export default function Compra({ alAbrirHogar, alIrA }) {
   const [cual, setCual] = useState('actual')
   const lista = useListaCompra(dos ? cual : 'actual')
   const hogar = useDatos(escucharHogar)
-  // 'anadir' | 'nueva' | null
+  // 'anadir' | 'nueva' | { tipo: 'leyendo', imagen } | { tipo: 'importar', lineas } | null
   const [hoja, setHoja] = useState(null)
+  // Una captura compartida desde otra app (Alexa) abre la importación.
+  useEffect(() => {
+    tomarImagenCompartida().then((imagen) => imagen && setHoja({ tipo: 'leyendo', imagen }))
+  }, [])
   // Clave de lo último marcado, para que la casilla salte una vez.
   const [recien, setRecien] = useState(null)
   // Clave de lo que se acaba de marcar mientras se aparta hacia el carro.
@@ -165,7 +170,26 @@ export default function Compra({ alAbrirHogar, alIrA }) {
       </main>
 
       {hoja === 'anadir' && (
-        <HojaExtra enLista={new Set(cosas.map((c) => normalizar(c.nombre)))} alCerrar={() => setHoja(null)} />
+        <HojaExtra
+          alImportar={(lineas) => setHoja({ tipo: 'importar', lineas })}
+          alFoto={(imagen) => setHoja({ tipo: 'leyendo', imagen })}
+          alCerrar={() => setHoja(null)}
+        />
+      )}
+      {hoja?.tipo === 'leyendo' && (
+        <HojaLeyendo
+          imagen={hoja.imagen}
+          alLeer={(texto) => setHoja({ tipo: 'importar', lineas: lineasDeCaptura(texto), deFoto: true })}
+          alCerrar={() => setHoja(null)}
+        />
+      )}
+      {hoja?.tipo === 'importar' && (
+        <HojaImportar
+          lineas={hoja.lineas}
+          deFoto={!!hoja.deFoto}
+          enLista={new Set(cosas.map((c) => normalizar(c.nombre)))}
+          alCerrar={() => setHoja(null)}
+        />
       )}
       {hoja === 'nueva' && (
         <Hoja
@@ -264,36 +288,13 @@ function Cosa({ cosa, hogar, salta, sale, alPulsar }) {
 
 // «Añadir algo más…»: nombre y sección. Si coincide con un ingrediente
 // conocido, se usa su sección mientras no se elija otra a mano.
-// Una línea de una lista pegada, sin viñetas, casillas ni números delante
-// («• Leche», «- [ ] pan», «2. Tomates» → «Leche», «pan», «Tomates»).
-function limpiarLinea(linea) {
-  return linea.replace(/^[\s•·*\-–—☐☑✓✔]*(\[[ xX]?\])?\s*(\d+[.)]\s+)?/u, '').trim()
-}
-
-// Lista pegada (de la app de Alexa, notas…): una cosa por línea, sin
-// repetir ni volver a poner lo que ya está en la lista. La sección sale del
-// ingrediente que se llama igual, de los sugeridos o «Otros».
-function leerPegado(texto, ingredientes, enLista) {
-  const vistos = new Set(enLista)
-  const cosas = []
-  for (const linea of texto.split(/\r?\n/)) {
-    const nombre = limpiarLinea(linea)
-    const clave = normalizar(nombre)
-    if (!clave || vistos.has(clave)) continue
-    vistos.add(clave)
-    const conocido = ingredientes.find((i) => normalizar(i.nombre) === clave)
-      ?? INGREDIENTES_SUGERIDOS.find((i) => normalizar(i.nombre) === clave)
-    cosas.push({ nombre: conocido?.nombre ?? capitalizar(nombre), seccion: conocido?.seccion ?? 'Otros' })
-  }
-  return cosas
-}
-
-function HojaExtra({ enLista, alCerrar }) {
+// «Añadir a la compra»: una cosa con su sección, pegar una lista o leer una
+// captura (la lista de Alexa). Las dos últimas pasan por HojaImportar.
+function HojaExtra({ alImportar, alFoto, alCerrar }) {
   const ingredientes = useDatos(escucharIngredientes)
-  // 'una' (una cosa con su sección) o 'lista' (pegar varias líneas).
+  // 'una' | 'lista' | 'foto'
   const [modo, setModo] = useState('una')
   const [pegado, setPegado] = useState('')
-  const deLista = modo === 'lista' ? leerPegado(pegado, ingredientes ?? [], enLista) : []
   const [nombre, setNombre] = useState('')
   const [seccionElegida, setSeccionElegida] = useState('')
   const [aviso, setAviso] = useState('')
@@ -304,13 +305,12 @@ function HojaExtra({ enLista, alCerrar }) {
   function listo(e) {
     e.preventDefault()
     if (modo === 'lista') {
-      if (!deLista.length) {
-        setAviso(pegado.trim() ? 'Todo eso ya está en la lista.' : 'Pega la lista: una cosa por línea.')
+      const lineas = pegado.split(/\r?\n/).filter((l) => l.trim())
+      if (!lineas.length) {
+        setAviso('Pega la lista: una cosa por línea.')
         return
       }
-      vibrar()
-      deLista.forEach(anadirExtra)
-      alCerrar()
+      alImportar(lineas)
       return
     }
     const limpio = nombre.trim()
@@ -329,26 +329,39 @@ function HojaExtra({ enLista, alCerrar }) {
     <Hoja
       titulo="Añadir a la compra"
       alCerrar={alCerrar}
-      pie={(
+      pie={modo !== 'foto' && (
         <>
           {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
           <button type="submit" form="form-extra" className="boton pulsable">
-            <Icono nombre="add" />
-            {modo === 'lista' ? `Añadir ${deLista.length}` : 'Añadir'}
+            <Icono nombre={modo === 'lista' ? 'check' : 'add'} />
+            {modo === 'lista' ? 'Revisar' : 'Añadir'}
           </button>
         </>
       )}
     >
       <form id="form-extra" className="hoja-form" onSubmit={listo} noValidate>
-        <div className="segm segm-dos segm-semana" role="group" aria-label="Qué añadir">
-          {[['una', 'Una cosa'], ['lista', 'Pegar lista']].map(([v, texto]) => (
+        <div className="segm segm-semana" role="group" aria-label="Qué añadir">
+          {[['una', 'Una cosa'], ['lista', 'Pegar lista'], ['foto', 'Captura']].map(([v, texto]) => (
             <button key={v} type="button" className={modo === v ? 'segm-elegido' : ''}
               aria-pressed={modo === v} onClick={() => { setModo(v); setAviso('') }}>
               {texto}
             </button>
           ))}
         </div>
-        {modo === 'lista' ? (
+        {modo === 'foto' && (
+          <>
+            <p className="nota-texto">
+              Haz una captura de la lista de Alexa y elígela aquí. También puedes compartir la captura
+              directamente con esta app desde la galería. Se lee en el móvil: la imagen no sale de él.
+            </p>
+            <label className="boton pulsable boton-archivo">
+              <Icono nombre="add" />
+              Elegir captura
+              <input type="file" accept="image/*" hidden onChange={(e) => e.target.files[0] && alFoto(e.target.files[0])} />
+            </label>
+          </>
+        )}
+        {modo === 'lista' && (
           <>
             <div className="campo">
               <textarea
@@ -362,12 +375,12 @@ function HojaExtra({ enLista, alCerrar }) {
               <label htmlFor="pegado-extra">Una cosa por línea</label>
             </div>
             <p className="nota-texto">
-              {deLista.length
-                ? `Se añaden: ${deLista.map((c) => c.nombre).join(', ')}.`
-                : 'Copia la lista de la compra de la app de Alexa (o de una nota) y pégala aquí. Lo que ya está en la lista no se repite.'}
+              Copia la lista de la compra de la app de Alexa (o de una nota) y pégala aquí. Luego la
+              revisas antes de añadirla.
             </p>
           </>
-        ) : (
+        )}
+        {modo === 'una' && (
           <>
         <div className="campo">
           <input
@@ -391,6 +404,134 @@ function HojaExtra({ enLista, alCerrar }) {
           </>
         )}
       </form>
+    </Hoja>
+  )
+}
+
+// Lee la captura con el lector de texto del móvil (tarda unos segundos; la
+// primera vez descarga el lector).
+function HojaLeyendo({ imagen, alLeer, alCerrar }) {
+  const [avance, setAvance] = useState(0)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let vivo = true
+    leerTextoDeImagen(imagen, (p) => vivo && setAvance(p))
+      .then((texto) => vivo && alLeer(texto))
+      .catch((e) => {
+        console.error('No se pudo leer la captura', e)
+        if (vivo) setError(navigator.onLine
+          ? 'No se pudo leer la captura. Prueba otra vez o pega la lista.'
+          : 'La primera vez hace falta conexión para descargar el lector.')
+      })
+    return () => { vivo = false }
+    // Solo al abrir: `alLeer` cambia en cada pintado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imagen])
+  return (
+    <Hoja titulo="Leyendo la captura" alCerrar={alCerrar}>
+      {error
+        ? <p className="aviso hoja-texto" role="alert">{error}</p>
+        : (
+          <div className="hoja-texto">
+            <div className="progreso-barra"><i style={{ width: `${Math.round(avance * 100)}%` }} /></div>
+            <p className="nota-texto">Buscando los productos… {Math.round(avance * 100)} %</p>
+          </div>
+        )}
+    </Hoja>
+  )
+}
+
+// Revisar lo leído o pegado antes de añadirlo: se puede quitar cada cosa y
+// elegir o cambiar su sección. Lo que no tiene sección se pregunta, y la
+// que se elige se recuerda en el hogar para la próxima vez.
+function HojaImportar({ lineas, deFoto, enLista, alCerrar }) {
+  const ingredientes = useDatos(escucharIngredientes)
+  const aprendidas = useDatos(escucharSecciones)
+  // Lo aprendido se guarda al pulsar «Añadir», cuando la hoja ya se cierra.
+  const cosas = ingredientes && aprendidas ? leerLista(lineas, ingredientes, aprendidas, enLista) : null
+  const [quitadas, setQuitadas] = useState(() => new Set())
+  const [secciones, setSecciones] = useState({})
+  const [aviso, setAviso] = useState('')
+  const elegidas = (cosas ?? []).filter((c) => !quitadas.has(c.nombre))
+  const seccionDe = (c) => secciones[c.nombre] ?? c.seccion ?? ''
+
+  function alternar(nombre) {
+    setAviso('')
+    setQuitadas((q) => {
+      const n = new Set(q)
+      if (n.has(nombre)) n.delete(nombre)
+      else n.add(nombre)
+      return n
+    })
+  }
+
+  function anadir() {
+    const sin = elegidas.find((c) => !seccionDe(c))
+    if (sin) {
+      setAviso(`Elige la sección de «${sin.nombre}» o quítalo.`)
+      return
+    }
+    vibrar()
+    for (const c of elegidas) {
+      const seccion = seccionDe(c)
+      if (seccion !== c.seccion) aprenderSeccion(c.nombre, seccion)
+      anadirExtra({ nombre: c.nombre, seccion })
+    }
+    alCerrar()
+  }
+
+  return (
+    <Hoja
+      titulo="Revisar antes de añadir"
+      alCerrar={alCerrar}
+      pie={cosas?.length > 0 && (
+        <>
+          {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
+          <button type="button" className="boton pulsable" onClick={anadir} disabled={!elegidas.length}>
+            <Icono nombre="add" />
+            Añadir {elegidas.length}
+          </button>
+        </>
+      )}
+    >
+      {!cosas && <p className="nota-texto hoja-texto">Cargando…</p>}
+      {cosas?.length === 0 && (
+        <p className="nota-texto hoja-texto">
+          {deFoto && !lineas.length
+            ? 'No se ha encontrado ningún producto en la captura.'
+            : 'Todo eso ya está en la lista de la compra.'}
+        </p>
+      )}
+      {cosas?.length > 0 && (
+        <p className="nota-texto hoja-texto">
+          {deFoto ? 'Revisa que se ha leído bien. ' : ''}Lo que ya estaba en la lista no sale. Quita lo que
+          no quieras y elige la sección de lo nuevo: se recordará.
+        </p>
+      )}
+      {cosas?.map((c) => {
+        const dentro = !quitadas.has(c.nombre)
+        const seccion = seccionDe(c)
+        return (
+          <div key={c.nombre} className={`importar-fila ${dentro ? '' : 'importar-fuera'}`}>
+            <button type="button" role="checkbox" aria-checked={dentro} className="importar-cab pulsable"
+              onClick={() => alternar(c.nombre)}>
+              <span className={`casilla ${dentro ? 'casilla-on' : ''}`}>{dentro && <Icono nombre="check" />}</span>
+              <span className="fila-nombre">{c.nombre}</span>
+            </button>
+            {dentro && (
+              <select
+                className={`importar-seccion ${seccion ? '' : 'importar-falta'}`}
+                aria-label={`Sección de ${c.nombre}`}
+                value={seccion}
+                onChange={(e) => { setSecciones((s) => ({ ...s, [c.nombre]: e.target.value })); setAviso('') }}
+              >
+                <option value="" disabled>¿Sección?</option>
+                {SECCIONES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            )}
+          </div>
+        )
+      })}
     </Hoja>
   )
 }

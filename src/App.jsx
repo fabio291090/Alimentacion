@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import BarraInferior from './componentes/BarraInferior.jsx'
 import { PESTANAS } from './componentes/pestanas.js'
 import { alAtras, cuandoQuieto } from './componentes/historial.js'
-import { observarSesion, useDatos } from './datos/index.js'
+import { observarSesion, useDatos, vieneDeCompartir } from './datos/index.js'
 import Semana from './pantallas/Semana.jsx'
 import Platos from './pantallas/Platos.jsx'
 import Compra from './pantallas/Compra.jsx'
@@ -15,6 +15,8 @@ import EditarPlato from './pantallas/EditarPlato.jsx'
 const PANTALLAS = { semana: Semana, platos: Platos, compra: Compra, variedad: Variedad }
 const ORDEN = PESTANAS.map((p) => p.id)
 const BASE = { app: true, pantalla: 'semana', capa: null, nivel: 0 }
+// Abierta desde «Compartir» (una captura de la lista de Alexa): va a Compra.
+const desdeCompartir = vieneDeCompartir()
 
 export default function App() {
   const usuario = useDatos(observarSesion)
@@ -121,6 +123,14 @@ export default function App() {
     setDireccion('')
     setPantalla(id)
   }
+  // Compra recoge la captura compartida al abrirse.
+  const yaCompartido = useRef(false)
+  useEffect(() => {
+    if (!usuario || !desdeCompartir || yaCompartido.current) return
+    yaCompartido.current = true
+    setDireccion('')
+    setPantalla('compra')
+  }, [usuario])
 
   // Mientras se comprueba la sesión y se abre el hogar.
   if (usuario === undefined) {

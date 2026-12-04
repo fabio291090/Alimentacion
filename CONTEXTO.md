@@ -73,6 +73,7 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
                              para una persona (antes del 4-dic-2026, una comida
                              para los dos)
   congelador-repaso/estado   {hasta: 'AAAA-MM-DD'} último día repasado
+  ajustes/secciones          {nombre sin tildes: sección} aprendidas al importar
   compra/{clave}             clave = ingredienteId o uuid si es extra;
                              marcado, marcadoPor (uid), extra, nombre, seccion
 ```
@@ -354,6 +355,17 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   las del mismo plato y día con «− n +» (`componentes/Raciones.jsx`); «−»
   quita primero una libre y sin `origen`. «Añadir a mano» empieza en 2. Los
   documentos de antes contaban como comida: hay que ajustarlos a mano.
+- Captura de Alexa (4-dic-2026): «Compartir» una captura con la app
+  (`share_target` en `vite.config.js` → `public/compartir-sw.js`, cargado
+  con `workbox.importScripts`, la guarda en la caché «compartido» y abre
+  `/?compartido=1`; `App.jsx` va a Compra y `tomarImagenCompartida()` la
+  recoge) o «Captura» en «Añadir algo más…». `datos/leerImagen.js` lee el
+  texto con Tesseract.js (npm, trozo aparte; motor e idioma de jsDelivr la
+  primera vez, guardados por `runtimeCaching`) y `lineasDeCaptura` deja
+  solo los productos. Pegar lista y captura pasan por `HojaImportar`
+  (`leerLista`, `seccionConocida` en `datos/compraTexto.js`, sin fijarse en
+  el plural): casilla por cosa y sección; la que se elige se guarda con
+  `aprenderSeccion`. Compartir solo funciona con la app instalada (Android).
 
 ## Siguiente paso
 Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el

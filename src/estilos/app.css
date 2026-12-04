@@ -2315,3 +2315,56 @@ a.boton {
   gap: var(--e-2);
   margin: var(--e-1) 0 0;
 }
+
+/* Importar una lista pegada o una captura (Compra) */
+.boton-archivo {
+  margin-top: var(--e-3);
+  cursor: pointer;
+}
+
+.importar-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1) var(--e-3);
+  padding: var(--e-1-5) var(--e-4);
+  border-top: var(--linea-fina) solid var(--linea);
+}
+
+.importar-cab {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: var(--toque-min);
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.importar-fuera .fila-nombre {
+  color: var(--texto-suave);
+  text-decoration: line-through;
+}
+
+.importar-seccion {
+  flex: 0 1 auto;
+  width: 45%;
+  min-height: var(--toque-min);
+  padding: 0 var(--e-2);
+  border: 1px solid var(--linea);
+  border-radius: var(--r-campo);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: var(--t-secundario);
+}
+
+.importar-falta {
+  border-color: var(--aviso);
+  color: var(--aviso);
+}

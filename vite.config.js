@@ -24,9 +24,29 @@ export default defineConfig({
           { src: 'icono-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // «Compartir» una captura con la app (la lista de Alexa): la recibe
+        // public/compartir-sw.js.
+        share_target: {
+          action: '/compartir',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'imagen', accept: ['image/*'] }] },
+        },
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        importScripts: ['compartir-sw.js'],
+        // El lector de capturas (Tesseract) se baja de jsDelivr la primera
+        // vez y se guarda para usarlo sin conexión.
+        runtimeCaching: [{
+          urlPattern: /^https:\/\/cdn\.jsdelivr\.net\//,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'lector-capturas',
+            expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 180 },
+            cacheableResponse: { statuses: [0, 200] },
+          },
+        }],
       },
     }),
   ],

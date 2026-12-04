@@ -30,6 +30,7 @@ import {
 } from 'firebase/firestore'
 import { DIAS, fechaLocal, idsDelHueco, quitarDelHueco, semanaDe, sumarDias } from './catalogo.js'
 import { consumidos } from './congelador.js'
+import { normalizar } from './texto.js'
 import { olvidarCuentaGoogle } from './google.js'
 
 const app = initializeApp({
@@ -258,6 +259,14 @@ export async function nuevaCompra() {
     if (!c.extra || c.marcado) batch.delete(d.ref)
   })
   escribir(batch.commit())
+}
+
+// Secciones que se aprendieron al importar una lista: { nombre sin tildes: sección }.
+export function escucharSecciones(aviso) {
+  return onSnapshot(doc(db, ruta('ajustes', 'secciones')), (d) => aviso(d.exists() ? d.data() : {}))
+}
+export async function aprenderSeccion(nombre, seccion) {
+  escribir(setDoc(doc(db, ruta('ajustes', 'secciones')), { [normalizar(nombre)]: seccion }, { merge: true }))
 }
 
 // ===== Congelador (docs/CONGELADOR_DATOS.md) =====

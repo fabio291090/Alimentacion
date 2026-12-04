@@ -1,5 +1,6 @@
 // Modo demo: todo en memoria, con los platos de ejemplo del prototipo.
 // Se pierde al recargar. Misma forma que tendrá Firestore (ver CONTEXTO.md).
+import { normalizar } from './texto.js'
 import { DIAS, SECCIONES, fechaLocal, quitarDelHueco, sumarDias } from './catalogo.js'
 
 const id = () => crypto.randomUUID()
@@ -102,7 +103,7 @@ function crearDatos() {
     return [clave, { id: clave, platoId: platoId[k], nombre: p[1], fecha: sumarDias(hoy, -dias), origen: null }]
   }))
   const semana2 = Object.fromEntries(DIAS.map(({ clave }) => [clave, { comida: null, cena: null }]))
-  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, compra, congelador }
+  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, secciones: {}, compra, congelador }
 }
 
 const datos = crearDatos()
@@ -110,7 +111,7 @@ const datos = crearDatos()
 // ===== Avisos a quien escucha (como onSnapshot de Firestore) =====
 const oyentes = {
   sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(),
-  semana2: new Set(), ajustes: new Set(),
+  semana2: new Set(), ajustes: new Set(), secciones: new Set(),
   compra: new Set(), congelador: new Set(),
 }
 const foto = {
@@ -121,6 +122,7 @@ const foto = {
   plan: () => structuredClone(datos.plan),
   semana2: () => structuredClone(datos.semana2),
   ajustes: () => ({ ...datos.ajustes }),
+  secciones: () => ({ ...datos.secciones }),
   compra: () => structuredClone([...datos.compra.values()]),
   congelador: () => structuredClone([...datos.congelador.values()]),
 }
@@ -194,6 +196,11 @@ export async function guardarSemana(semana, plan) {
   avisar(tipoDe(semana))
 }
 export const escucharAjustes = (aviso) => escuchar('ajustes', aviso)
+export const escucharSecciones = (aviso) => escuchar('secciones', aviso)
+export async function aprenderSeccion(nombre, seccion) {
+  datos.secciones = { ...datos.secciones, [normalizar(nombre)]: seccion }
+  avisar('secciones')
+}
 export async function guardarAjustes(cambios) {
   datos.ajustes = { ...datos.ajustes, ...cambios }
   avisar('ajustes')

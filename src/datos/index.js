@@ -29,6 +29,8 @@ export const {
   marcar,
   nuevaCompra,
   escucharCongelador,
+  escucharSecciones,
+  aprenderSeccion,
   anadirAlCongelador,
   quitarDelCongelador,
 } = fuente
@@ -74,6 +76,9 @@ export { capitalizar, fechaCorta, normalizar, porNombre } from './texto.js'
 export { PLATOS_PROPUESTOS } from './propuestos.js'
 export { INGREDIENTES_SUGERIDOS, etiquetasDe } from './sugerencias.js'
 export { RECETARIO } from './recetario.js'
+export { leerLista, limpiarLinea, seccionConocida } from './compraTexto.js'
+export { leerTextoDeImagen, lineasDeCaptura } from './leerImagen.js'
+export { tomarImagenCompartida, vieneDeCompartir } from './compartir.js'
 export { calcularLista, porSecciones } from './lista.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
 
