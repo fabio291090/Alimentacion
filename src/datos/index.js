@@ -71,6 +71,7 @@ export const conSelectorGoogle = !!(GOOGLE_CLIENT_ID && import.meta.env.VITE_FIR
 export { capitalizar, fechaCorta, normalizar, porNombre } from './texto.js'
 export { PLATOS_PROPUESTOS } from './propuestos.js'
 export { INGREDIENTES_SUGERIDOS, etiquetasDe } from './sugerencias.js'
+export { RECETARIO } from './recetario.js'
 export { calcularLista, porSecciones } from './lista.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
 

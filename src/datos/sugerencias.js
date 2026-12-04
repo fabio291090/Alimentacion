@@ -18,7 +18,7 @@ const YOGURES = 'Postres y yogures'
 
 const MAS = {
   [FRUTA]: [
-    'Albahaca', 'Perejil', 'Cilantro', 'Jengibre', 'Remolacha', 'Apio', 'Nabo',
+    'Albahaca', 'Eneldo', 'Perejil', 'Cilantro', 'Jengibre', 'Remolacha', 'Apio', 'Nabo',
     'Repollo', 'Coles de Bruselas', 'Lombarda', 'Canónigos', 'Escarola', 'Judías verdes',
     'Habas', 'Cebolla morada', 'Cebolleta', 'Tomate cherry', 'Manzana', 'Pera', 'Uva',
     'Fresas', 'Melón', 'Sandía', 'Granada', 'Mango', 'Piña', 'Lima',

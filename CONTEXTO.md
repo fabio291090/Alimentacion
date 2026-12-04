@@ -313,12 +313,16 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `etiquetasDe(nombre)` marca sola la etiqueta al añadir (lentejas →
   Legumbre, salmón → Pescado azul). Lo «siempre en casa» no se enseña en
   Editar plato, en la hoja de añadir ni en los propuestos.
+- Ideas de platos (4-dic-2026): `datos/recetario.js` (`RECETARIO`, 58
+  platos saludables, la mayoría sin carne; `carne: true` en los que llevan).
+  En Platos, tarjeta «Ideas de platos» → `HojaPropuestos` con `ideas`
+  (empiezan sin marcar, filtro «Sin carne | Todos»). En Editar plato nuevo,
+  al escribir el nombre salen hasta 3 platos conocidos (recetario y
+  propuestos): `HojaIdea` deja marcar ingredientes y pone nombre, tipo y
+  etiquetas.
 
 ## Siguiente paso
-Funciones acordadas el 4-dic-2026, por orden: (2) tabla de platos típicos
-saludables, con y sin carne (Fabio no come carne pero sí huevo, pescado,
-tofu, seitán, soja texturizada, pasta de lentejas), que sugiera ingredientes
-para marcar y sirva de catálogo de recetas nuevas; (3) contador de etiquetas
+Funciones acordadas el 4-dic-2026 que faltan: (3) contador de etiquetas
 de la semana y aviso de plato repetido; (4) «Copiar la semana de hace 1-3
 semanas». Antes:
 Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:

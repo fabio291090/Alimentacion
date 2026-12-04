@@ -4,7 +4,7 @@ import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  ETIQUETAS, GRUPOS, PLATOS_PROPUESTOS, anadirPlatos, escucharIngredientes, escucharPlatos, normalizar,
+  ETIQUETAS, GRUPOS, PLATOS_PROPUESTOS, RECETARIO, anadirPlatos, escucharIngredientes, escucharPlatos, normalizar,
   porNombre, useDatos,
 } from '../datos/index.js'
 
@@ -35,9 +35,11 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   const [momento, setMomento] = useState('comida')
   const [descartados, setDescartados] = useState(leerDescartados)
   const [revisando, setRevisando] = useState(false)
+  const [viendoIdeas, setViendoIdeas] = useState(false)
   const yaEstan = new Set((platos ?? []).map((p) => normalizar(p.nombre)))
   const propuestos = PLATOS_PROPUESTOS.filter((p) =>
     !yaEstan.has(normalizar(p.nombre)) && !descartados.has(p.nombre))
+  const ideas = RECETARIO.filter((p) => !yaEstan.has(normalizar(p.nombre)))
 
   let cuerpo
   if (platos === undefined) {
@@ -95,6 +97,16 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
             <span className="fila-txt">
               <span className="fila-nombre">{propuestos.length} platos propuestos</span>
               <span className="fila-sec">Revisa sus ingredientes y añádelos</span>
+            </span>
+            <Icono nombre="chevron_right" />
+          </button>
+        )}
+        {ideas.length > 0 && ingredientes && (
+          <button type="button" className="propuestos-aviso pulsable" onClick={() => setViendoIdeas(true)}>
+            <span className="propuestos-ico" aria-hidden="true"><Icono nombre="eco" /></span>
+            <span className="fila-txt">
+              <span className="fila-nombre">Ideas de platos · {ideas.length}</span>
+              <span className="fila-sec">Caseros y saludables, con y sin carne</span>
             </span>
             <Icono nombre="chevron_right" />
           </button>
@@ -177,6 +189,17 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
           alCerrar={() => setRevisando(false)}
         />
       )}
+      {viendoIdeas && (
+        <HojaPropuestos
+          ideas
+          propuestos={ideas}
+          alAnadir={(lista) => {
+            anadirPlatos(lista, ingredientes ?? [])
+            setViendoIdeas(false)
+          }}
+          alCerrar={() => setViendoIdeas(false)}
+        />
+      )}
     </>
   )
 }
@@ -186,8 +209,12 @@ const NOMBRE_TIPO = { comida: 'Comida', cena: 'Cena', ambos: 'Comida y cena' }
 // Revisar los platos propuestos: cada uno se puede quitar y sus ingredientes
 // se marcan o desmarcan. «Añadir» guarda los elegidos con lo marcado; los
 // quitados no vuelven a salir en este móvil.
-function HojaPropuestos({ propuestos, alAnadir, alCerrar }) {
-  const [quitados, setQuitados] = useState(() => new Set())
+// Con `ideas` (recetario.js) empiezan todos sin marcar, se filtran «Sin carne
+// | Todos» y lo que no se marca no se recuerda.
+function HojaPropuestos({ ideas = false, propuestos, alAnadir, alCerrar }) {
+  const [quitados, setQuitados] = useState(() => new Set(ideas ? propuestos.map((p) => p.nombre) : []))
+  const [conCarne, setConCarne] = useState(false)
+  const vistos = ideas && !conCarne ? propuestos.filter((p) => !p.carne) : propuestos
   const [marcados, setMarcados] = useState(() =>
     Object.fromEntries(propuestos.map((p) => [p.nombre, new Set(p.si.map((i) => i.nombre))])))
   const elegidos = propuestos.filter((p) => !quitados.has(p.nombre))
@@ -218,11 +245,11 @@ function HojaPropuestos({ propuestos, alAnadir, alCerrar }) {
 
   return (
     <Hoja
-      titulo="Platos propuestos"
+      titulo={ideas ? 'Ideas de platos' : 'Platos propuestos'}
       alCerrar={alCerrar}
       pie={(
         <div className="pie-dos">
-          <button type="button" className="boton boton-sec pulsable" onClick={alCerrar}>Ahora no</button>
+          <button type="button" className="boton boton-sec pulsable" onClick={alCerrar}>{ideas ? 'Cerrar' : 'Ahora no'}</button>
           <button type="button" className="boton pulsable" onClick={anadir} disabled={!elegidos.length}>
             <Icono nombre="add" />
             Añadir {elegidos.length}
@@ -230,14 +257,31 @@ function HojaPropuestos({ propuestos, alAnadir, alCerrar }) {
         </div>
       )}
     >
-      <p className="nota-texto hoja-texto">
-        Marca los ingredientes que lleva cada plato y desmarca los que no. Quita el plato si no lo
-        queréis.
-      </p>
-      {propuestos.map((p) => {
+      {ideas ? (
+        <>
+          <p className="nota-texto hoja-texto">
+            Marca los platos que queráis probar y revisa sus ingredientes. Aceite y sal no se
+            apuntan: siempre hay.
+          </p>
+          <div className="segm segm-dos hoja-segm" role="group" aria-label="Qué platos ver">
+            {[[false, 'Sin carne'], [true, 'Todos']].map(([v, texto]) => (
+              <button key={texto} type="button" className={conCarne === v ? 'segm-elegido' : ''}
+                aria-pressed={conCarne === v} onClick={() => setConCarne(v)}>
+                {texto}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="nota-texto hoja-texto">
+          Marca los ingredientes que lleva cada plato y desmarca los que no. Quita el plato si no lo
+          queréis.
+        </p>
+      )}
+      {vistos.map((p) => {
         const dentro = !quitados.has(p.nombre)
         return (
-          <section key={p.nombre} className={`propuesto ${dentro ? '' : 'propuesto-fuera'}`} aria-label={p.nombre}>
+          <section key={p.nombre} className={`propuesto ${dentro || ideas ? '' : 'propuesto-fuera'}`} aria-label={p.nombre}>
             <button
               type="button"
               role="checkbox"
@@ -252,6 +296,13 @@ function HojaPropuestos({ propuestos, alAnadir, alCerrar }) {
                 <span className="fila-nombre">{p.nombre}</span>
                 <span className="fila-sec">{NOMBRE_TIPO[p.tipo]}</span>
               </span>
+              {ideas && (
+                <span className="hueco-iconos">
+                  {etiquetasDe(p).map((k) => (
+                    <Icono key={k} nombre={ETIQUETAS[k].icono} clase={`ico-et g-${ETIQUETAS[k].grupo}`} />
+                  ))}
+                </span>
+              )}
             </button>
             {dentro && (
               <div className="propuesto-ings">

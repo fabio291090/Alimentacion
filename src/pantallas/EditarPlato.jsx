@@ -6,6 +6,8 @@ import {
   ETIQUETAS,
   GRUPOS,
   INGREDIENTES_SUGERIDOS,
+  PLATOS_PROPUESTOS,
+  RECETARIO,
   SECCIONES,
   borrarPlato,
   capitalizar,
@@ -17,6 +19,9 @@ import {
   porNombre,
   useDatos,
 } from '../datos/index.js'
+
+// Platos conocidos para sugerir ingredientes al escribir el nombre.
+const CONOCIDOS = [...RECETARIO, ...PLATOS_PROPUESTOS]
 
 const TIPOS = [
   ['comida', 'Comida'],
@@ -37,6 +42,8 @@ export default function EditarPlato({ plato, atras, alVolver }) {
   const [hoja, setHoja] = useState(null)
   const [tocado, setTocado] = useState(false)
   const [aviso, setAviso] = useState('')
+  // Ya se usó una idea: no se vuelven a sugerir.
+  const [conIdea, setConIdea] = useState(false)
 
   const ingredientes = useMemo(() => {
     const m = new Map((guardados ?? []).map((i) => [i.id, i]))
@@ -61,6 +68,41 @@ export default function EditarPlato({ plato, atras, alVolver }) {
       return Object.keys(ETIQUETAS).filter((k) => todas.has(k))
     })
   }
+
+  // Plato nuevo: al escribir el nombre salen platos conocidos que encajan.
+  const qNombre = normalizar(nombre)
+  const parecidos = !plato && !conIdea && qNombre.length >= 3
+    ? CONOCIDOS.filter((r) => normalizar(r.nombre).includes(qNombre)).slice(0, 3)
+    : []
+
+  // Pone los ingredientes marcados de una idea (los que faltan se crean),
+  // su tipo, sus etiquetas y su nombre completo.
+  const usarIdea = cambiar((receta, elegidos) => {
+    const porNombre = new Map([...ingredientes.values()].map((i) => [normalizar(i.nombre), i]))
+    const nuevosIng = {}
+    const ids = []
+    for (const r of elegidos) {
+      let ing = porNombre.get(normalizar(r.nombre))
+      if (!ing) {
+        ing = { ...r, id: crypto.randomUUID() }
+        nuevosIng[ing.id] = ing
+      }
+      ids.push(ing.id)
+    }
+    setCambiados((c) => ({ ...c, ...nuevosIng }))
+    setLista((l) => {
+      const hay = new Set(l.map((i) => i.ingredienteId))
+      return [...l, ...ids.filter((id) => !hay.has(id)).map((id) => ({ ingredienteId: id, nota: '' }))]
+    })
+    setEtiquetas((actuales) => {
+      const todas = new Set([...actuales, ...receta.etiquetas])
+      return Object.keys(ETIQUETAS).filter((k) => todas.has(k))
+    })
+    setTipo(receta.tipo)
+    setNombre(receta.nombre)
+    setConIdea(true)
+    setHoja(null)
+  })
 
   const alternarEtiqueta = cambiar((clave) => {
     const nuevas = new Set(etiquetas)
@@ -156,6 +198,20 @@ export default function EditarPlato({ plato, atras, alVolver }) {
             <label htmlFor="nombre-plato">Nombre</label>
           </div>
         </form>
+        {parecidos.length > 0 && (
+          <div className="tarjeta seccion-arriba-peq">
+            {parecidos.map((r) => (
+              <button key={r.nombre} type="button" className="fila fila-boton pulsable"
+                onClick={() => setHoja({ tipo: 'idea', receta: r })}>
+                <span className="fila-txt">
+                  <span className="fila-nombre">{r.nombre}</span>
+                  <span className="fila-sec">Usar sus ingredientes</span>
+                </span>
+                <Icono nombre="chevron_right" />
+              </button>
+            ))}
+          </div>
+        )}
 
         <h2 className="seccion-t" id="t-tipo">Cuándo se come</h2>
         <div className="segm" role="radiogroup" aria-labelledby="t-tipo">
@@ -282,6 +338,10 @@ export default function EditarPlato({ plato, atras, alVolver }) {
           alCerrar={() => setHoja(null)}
         />
       )}
+      {hoja?.tipo === 'idea' && (
+        <HojaIdea receta={hoja.receta} alUsar={(elegidos) => usarIdea(hoja.receta, elegidos)}
+          alCerrar={() => setHoja(null)} />
+      )}
       {hoja?.tipo === 'ingrediente' && (
         <HojaIngrediente
           ingrediente={hoja.ingrediente}
@@ -400,6 +460,45 @@ function HojaAnadir({ ingredientes, yaEstan, alElegir, alSugerido, alCrear, alCe
         {!q && libres.length === 0 && (
           <p className="nota-texto hoja-texto">Escribe el nombre del ingrediente para crearlo.</p>
         )}
+      </div>
+    </Hoja>
+  )
+}
+
+// Ingredientes de una idea: los habituales marcados y los posibles sin marcar.
+function HojaIdea({ receta, alUsar, alCerrar }) {
+  const todos = [...receta.si, ...receta.quiza].filter((i) => !i.siempreEnCasa)
+  const [marcados, setMarcados] = useState(() => new Set(receta.si.map((i) => i.nombre)))
+  const elegidos = todos.filter((i) => marcados.has(i.nombre))
+  const alternar = (n) => setMarcados((m) => {
+    const s = new Set(m)
+    if (s.has(n)) s.delete(n)
+    else s.add(n)
+    return s
+  })
+  return (
+    <Hoja
+      titulo={receta.nombre}
+      alCerrar={alCerrar}
+      pie={(
+        <button type="button" className="boton pulsable" onClick={() => alUsar(elegidos)}>
+          <Icono nombre="check" />
+          Usar {elegidos.length} ingredientes
+        </button>
+      )}
+    >
+      <p className="nota-texto hoja-texto">Marca los que lleva y desmarca los que no.</p>
+      <div className="propuesto-ings hoja-texto">
+        {todos.map((i) => {
+          const on = marcados.has(i.nombre)
+          return (
+            <button key={i.nombre} type="button" aria-pressed={on}
+              className={`ing-prop pulsable ${on ? 'ing-prop-on' : ''}`} onClick={() => alternar(i.nombre)}>
+              {on && <Icono nombre="check" />}
+              {i.nombre}
+            </button>
+          )
+        })}
       </div>
     </Hoja>
   )
