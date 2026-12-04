@@ -255,8 +255,12 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   kebab_dining, light_mode, logout, menu_book, more_vert, nutrition,
   person_add, potted_plant, print, restart_alt, restaurant, rice_bowl,
   search, set_meal, share, shopping_cart, spa.
-- Iconos de la PWA en tomate (1-dic-2026), hechos con Edge sin ventana
-  (`msedge --headless --screenshot`) a partir de `icono.svg`; el móvil
+- Iconos de la PWA (4-dic-2026): cubiertos blancos (`fork_spoon` de
+  Material) sobre degradado #FFC107 → #FF5722, como el diseño de
+  icon.kitchen que eligió Fabio. `icono.svg` (squircle) y los PNG de 512
+  salen de Edge sin ventana (`--headless=new` con `--user-data-dir` propio;
+  no abre ventanas de menos de ~500 px), y 192 y apple-touch se reducen de
+  esos con System.Drawing. Maskable y apple-touch van a sangre; el móvil
   instalado puede tardar en cambiar el icono de la pantalla de inicio. Para añadir uno, pedir a Google Fonts
   Material Symbols Outlined con `icon_names=` y la lista completa.
 - El lint ignora `dist-demo`.
