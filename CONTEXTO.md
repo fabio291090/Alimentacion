@@ -345,6 +345,11 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `INGREDIENTES_SUGERIDOS` (que ya trae limpieza y agua), si no «Otros».
   Pensado para copiar la lista de la app de Alexa (Amazon cerró en 2024 el
   acceso a sus listas).
+- Raciones del congelador (4-dic-2026): cada documento sigue siendo una
+  ración (una comida para los dos). `Congelador.jsx` junta las del mismo
+  plato y día en una fila con «− n +» (`Raciones`); «−» quita primero una
+  libre y sin `origen` (así «Cocinado» de Hoy sigue marcado). «Añadir a
+  mano» pide cuántas raciones. Sin cambios en datos ni reglas.
 
 ## Siguiente paso
 Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el

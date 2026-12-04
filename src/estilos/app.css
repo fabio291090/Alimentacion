@@ -2217,6 +2217,36 @@ a.boton {
   margin-top: var(--e-2);
 }
 
+/* Raciones «− 3 +» del congelador */
+.raciones {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.raciones-menos {
+  font-size: var(--t-hoja);
+  color: var(--texto);
+}
+
+.raciones-menos:disabled {
+  color: var(--texto-suave);
+  cursor: default;
+}
+
+.raciones-n {
+  min-width: var(--e-4);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.fila-raciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--e-2);
+}
+
 /* Interruptor (sí o no) */
 .interruptor {
   display: flex;

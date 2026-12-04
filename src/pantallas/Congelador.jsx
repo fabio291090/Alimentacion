@@ -9,6 +9,40 @@ import {
 
 const nombreDia = (clave) => DIAS.find((d) => d.clave === clave).nombre.toLocaleLowerCase('es')
 
+// Cada documento es una ración (una comida para los dos). En pantalla se
+// juntan las del mismo plato y día: [{ clave, docs }] por fecha.
+function agrupar(congelados) {
+  const grupos = new Map()
+  for (const c of [...congelados].sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''))) {
+    const clave = `${c.platoId ?? c.nombre}|${c.fecha}`
+    if (!grupos.has(clave)) grupos.set(clave, [])
+    grupos.get(clave).push(c)
+  }
+  return [...grupos].map(([clave, docs]) => ({ clave, docs }))
+}
+
+// «−»: quita primero una libre y sin «Cocinado» de Hoy (así el botón de Hoy
+// sigue marcado), luego una libre, y si no, cualquiera.
+function cualQuitar(docs, para) {
+  return docs.find((c) => !para.has(c.id) && !c.origen) ?? docs.find((c) => !para.has(c.id)) ?? docs.at(-1)
+}
+
+// Selector de cantidad «− 3 +».
+function Raciones({ n, nombre, alQuitar, alSumar, min = 0 }) {
+  return (
+    <span className="raciones" role="group" aria-label={`Raciones de ${nombre}`}>
+      <button type="button" className="icono-btn pulsable raciones-menos" onClick={alQuitar} disabled={n <= min}
+        aria-label={`Una ración menos de ${nombre}`}>
+        −
+      </button>
+      <b className="raciones-n" aria-live="polite">{n}</b>
+      <button type="button" className="icono-btn pulsable" onClick={alSumar} aria-label={`Una ración más de ${nombre}`}>
+        <Icono nombre="add" />
+      </button>
+    </span>
+  )
+}
+
 // Lo que hay en el congelador, para qué comida va cada cosa y qué falta.
 // Diseño: docs/REDISENO1_ANALISIS.md («Lote y congelador»).
 export default function Congelador({ alVolver }) {
@@ -33,7 +67,8 @@ export default function Congelador({ alVolver }) {
       </div>
     )
   } else {
-    const lista = [...congelador.congelados].sort((a, b) => (a.fecha ?? '').localeCompare(b.fecha ?? ''))
+    const lista = congelador.congelados
+    const grupos = agrupar(lista)
     cuerpo = (
       <>
         {congelador.faltan.map((f) => (
@@ -53,33 +88,40 @@ export default function Congelador({ alVolver }) {
           </div>
         ) : (
           <>
-            <h2 className="seccion-t">{lista.length} {lista.length === 1 ? 'comida' : 'comidas'} para los dos</h2>
+            <h2 className="seccion-t">{lista.length} {lista.length === 1 ? 'ración' : 'raciones'}</h2>
             <div className="tarjeta">
-              {lista.map((c) => {
-                const para = congelador.para.get(c.id)
+              {grupos.map(({ clave, docs }) => {
+                const c = docs[0]
+                const paras = docs.map((d) => congelador.para.get(d.id)).filter(Boolean)
+                const libres = docs.length - paras.length
                 return (
-                  <div key={c.id} className="fila congelado">
+                  <div key={clave} className="fila congelado">
                     <span className="fila-txt">
                       <span className="fila-nombre">{nombreDe(c)}</span>
                       <span className="fila-sec">
-                        Del {fechaCorta(c.fecha)} ·{' '}
-                        {para
-                          ? <b className="texto-frio">Para la {para.momento} del {nombreDia(para.dia)}</b>
-                          : 'Libre'}
+                        Del {fechaCorta(c.fecha)}
+                        {paras.map((p) => (
+                          <span key={`${p.dia}.${p.momento}`}>
+                            {' · '}<b className="texto-frio">Para la {p.momento} del {nombreDia(p.dia)}</b>
+                          </span>
+                        ))}
+                        {libres > 0 && ` · ${libres === docs.length && libres === 1 ? 'Libre' : `${libres} libre${libres > 1 ? 's' : ''}`}`}
                       </span>
                     </span>
-                    <button
-                      type="button"
-                      className="icono-btn pulsable"
-                      onClick={() => quitarDelCongelador(c.id)}
-                      aria-label={`Quitar ${nombreDe(c)} del congelador`}
-                    >
-                      <Icono nombre="close" />
-                    </button>
+                    <Raciones
+                      n={docs.length}
+                      nombre={nombreDe(c)}
+                      alQuitar={() => quitarDelCongelador(cualQuitar(docs, congelador.para).id)}
+                      alSumar={() => anadirAlCongelador({ platoId: c.platoId ?? null, nombre: c.nombre, fecha: c.fecha })}
+                    />
                   </div>
                 )
               })}
             </div>
+            <p className="nota-texto">
+              Cada ración es una comida para los dos. Lo que se come según la semana se quita solo;
+              si sobra o se congela más, ajustadlo con − y +.
+            </p>
           </>
         )}
         <button type="button" className="boton boton-sec pulsable" onClick={() => setAnadiendo(true)}>
@@ -109,6 +151,7 @@ function HojaAnadir({ platos, alCerrar }) {
   const [texto, setTexto] = useState('')
   const [platoId, setPlatoId] = useState(null)
   const [fecha, setFecha] = useState(fechaLocal())
+  const [raciones, setRaciones] = useState(1)
   const [aviso, setAviso] = useState('')
   const q = normalizar(texto)
   const visibles = [...platos].sort(porNombre).filter((p) => !q || normalizar(p.nombre).includes(q))
@@ -125,7 +168,9 @@ function HojaAnadir({ platos, alCerrar }) {
       return
     }
     vibrar()
-    anadirAlCongelador({ platoId: elegido?.id ?? null, nombre: capitalizar(nombre), fecha })
+    for (let i = 0; i < raciones; i++) {
+      anadirAlCongelador({ platoId: elegido?.id ?? null, nombre: capitalizar(nombre), fecha })
+    }
     alCerrar()
   }
 
@@ -162,6 +207,11 @@ function HojaAnadir({ platos, alCerrar }) {
         <div className="campo campo-fecha">
           <input id="fecha-congelado" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           <label htmlFor="fecha-congelado">Día en que entró</label>
+        </div>
+        <div className="fila-raciones">
+          <span className="fila-nombre">Raciones</span>
+          <Raciones n={raciones} nombre="lo que se añade" min={1}
+            alQuitar={() => setRaciones((r) => r - 1)} alSumar={() => setRaciones((r) => r + 1)} />
         </div>
       </div>
       <div>
