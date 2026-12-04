@@ -264,6 +264,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
           {...eligiendo}
           platos={platos}
           valor={plan?.[eligiendo.dia]?.[eligiendo.momento]}
+          plan={plan}
           hogar={hogar}
           congelador={congelador}
           alGuardar={(valor) => {
@@ -478,7 +479,7 @@ function Hueco({ momento, elementos, personas, hogar, texto, alPulsar }) {
 // los de «las dos»). Juntos: se marcan uno o dos (el primero es el
 // entrante); cada plato para cocinar se hace «Solo este día» o «Doble». En
 // la cena se puede elegir «Cada uno la suya»: un plato por persona, o ninguno.
-function HojaElegir({ dia, momento, platos, valor, hogar, congelador, alGuardar, alNuevo, alCerrar }) {
+function HojaElegir({ dia, momento, platos, valor, plan, hogar, congelador, alGuardar, alNuevo, alCerrar }) {
   const cadaAntes = cadaUno(valor)
   const miembros = hogar?.miembros ?? []
   const [texto, setTexto] = useState('')
@@ -495,6 +496,21 @@ function HojaElegir({ dia, momento, platos, valor, hogar, congelador, alGuardar,
   const hayAlgo = elementosDelHueco(valor).length > 0 || !!cadaAntes
   const nombreDe = (uid) => hogar?.nombres?.[uid] ?? 'Sin nombre'
   const porId = new Map(platos.map((p) => [p.id, p]))
+  // Días en que ya se cocina cada plato (otros huecos; lo del congelador no
+  // cuenta como repetir): «Ya está el lun, mié».
+  const yaEsta = new Map()
+  for (const d of DIAS) {
+    for (const m of MOMENTOS) {
+      if (d.clave === dia && m === momento) continue
+      for (const e of elementosDelHueco(plan?.[d.clave]?.[m])) {
+        if (modoDe(e) === 'congelador') continue
+        const corto = d.nombre.slice(0, 3).toLocaleLowerCase('es')
+        const dias = yaEsta.get(idDe(e)) ?? []
+        if (!dias.includes(corto)) dias.push(corto)
+        yaEsta.set(idDe(e), dias)
+      }
+    }
+  }
 
   // Lo que hay en el congelador, por plato: cuántos y desde cuándo. No
   // cuentan los ya repartidos a otras comidas.
@@ -688,6 +704,9 @@ function HojaElegir({ dia, momento, platos, valor, hogar, congelador, alGuardar,
                     <span className="chips">
                       {p.etiquetas.map((k) => <Etiqueta key={k} clave={k} />)}
                     </span>
+                  )}
+                  {yaEsta.has(p.id) && (
+                    <span className="fila-sec ya-en-semana">Ya está el {yaEsta.get(p.id).join(', ')}</span>
                   )}
                 </span>
                 {marca(p.id, false)}

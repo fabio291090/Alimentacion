@@ -2261,3 +2261,9 @@ a.boton {
   background: var(--sobre-principal);
   transform: translateX(var(--pista-recorrido));
 }
+
+/* «Ya está el lun, mié» en la hoja de elegir plato. */
+.ya-en-semana {
+  color: var(--aviso);
+  font-weight: var(--peso-fuerte);
+}

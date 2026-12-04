@@ -320,10 +320,13 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   al escribir el nombre salen hasta 3 platos conocidos (recetario y
   propuestos): `HojaIdea` deja marcar ingredientes y pone nombre, tipo y
   etiquetas.
+- Plato repetido (4-dic-2026): en la hoja de elegir, «Ya está el lun, mié»
+  (en `--aviso`) bajo los platos que ya se cocinan en otro hueco de la
+  semana; lo del congelador no cuenta. El contador por etiqueta ya lo da
+  Variedad: no se duplicó.
 
 ## Siguiente paso
-Funciones acordadas el 4-dic-2026 que faltan: (3) contador de etiquetas
-de la semana y aviso de plato repetido; (4) «Copiar la semana de hace 1-3
+Funciones acordadas el 4-dic-2026 que faltan: (4) «Copiar la semana de hace 1-3
 semanas». Antes:
 Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:
 vibración, «Hoy» que aparece al abrir, la fila que se aparta en Compra.
