@@ -28,7 +28,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { DIAS, fechaLocal, idsDelHueco, quitarDelHueco, sumarDias } from './catalogo.js'
+import { DIAS, fechaLocal, idsDelHueco, quitarDelHueco, semanaDe, sumarDias } from './catalogo.js'
 import { consumidos } from './congelador.js'
 import { olvidarCuentaGoogle } from './google.js'
 
@@ -55,7 +55,7 @@ function escribir(promesa) {
 
 // ===== Sesión y hogar =====
 let usuario = null
-let planActual = null // última semana recibida, para borrarPlato
+const ultimas = {} // última versión de cada semana recibida, para borrarPlato
 
 async function buscarOCrearHogar(u) {
   const email = (u.email ?? '').toLowerCase()
@@ -177,15 +177,17 @@ export async function guardarPlato(plato) {
 export async function borrarPlato(platoId) {
   const batch = writeBatch(db)
   batch.delete(doc(db, ruta('platos', platoId)))
-  // Lo quita de los huecos de la semana que lo usaban.
-  const cambios = {}
-  for (const { clave } of DIAS) {
-    for (const m of ['comida', 'cena']) {
-      const valor = planActual?.[clave]?.[m]
-      if (idsDelHueco(valor).includes(platoId)) cambios[clave] = { ...cambios[clave], [m]: quitarDelHueco(valor, platoId) }
+  // Lo quita de los huecos de las semanas que lo usaban.
+  for (const [semana, plan] of Object.entries(ultimas)) {
+    const cambios = {}
+    for (const { clave } of DIAS) {
+      for (const m of ['comida', 'cena']) {
+        const valor = plan?.[clave]?.[m]
+        if (idsDelHueco(valor).includes(platoId)) cambios[clave] = { ...cambios[clave], [m]: quitarDelHueco(valor, platoId) }
+      }
     }
+    if (Object.keys(cambios).length) batch.set(doc(db, ruta('plan', semana)), cambios, { merge: true })
   }
-  if (Object.keys(cambios).length) batch.set(doc(db, ruta('plan', 'semana')), cambios, { merge: true })
   escribir(batch.commit())
 }
 
@@ -199,24 +201,34 @@ export async function guardarIngrediente(ingrediente) {
 // ===== Plan semanal =====
 const semanaVacia = () =>
   Object.fromEntries(DIAS.map(({ clave }) => [clave, { comida: null, cena: null }]))
-export function escucharPlan(aviso) {
-  return onSnapshot(doc(db, ruta('plan', 'semana')), (d) => {
-    const vacia = semanaVacia()
-    const datos = d.exists() ? d.data() : {}
-    planActual = Object.fromEntries(
-      Object.entries(vacia).map(([dia, huecos]) => [dia, { ...huecos, ...datos[dia] }]),
-    )
-    aviso(planActual)
+const conHuecos = (datos) => Object.fromEntries(
+  Object.entries(semanaVacia()).map(([dia, huecos]) => [dia, { ...huecos, ...datos?.[dia] }]),
+)
+// `semana`: 'semana' (Semana 1) o 'semana2'.
+export function escucharSemana(semana, aviso) {
+  return onSnapshot(doc(db, ruta('plan', semana)), (d) => {
+    ultimas[semana] = conHuecos(d.exists() ? d.data() : {})
+    aviso(ultimas[semana])
   })
+}
+// Sustituye la semana entera (copiar una en la otra).
+export async function guardarSemana(semana, plan) {
+  escribir(setDoc(doc(db, ruta('plan', semana)), structuredClone(plan)))
+}
+export function escucharAjustes(aviso) {
+  return onSnapshot(doc(db, ruta('plan', 'ajustes')), (d) => aviso(d.exists() ? d.data() : {}))
+}
+export async function guardarAjustes(cambios) {
+  escribir(setDoc(doc(db, ruta('plan', 'ajustes')), cambios, { merge: true }))
 }
 // `ids`: lista de 0 a 2 platos, en orden (entrante primero). Con `merge` la
 // lista se sustituye entera.
 // `valor`: lista de ids, o { cada: { [uid]: [id] } } para una cena de cada
 // uno. Se sustituye el hueco entero (mergeFields), sin mezclar con lo de antes.
-export async function guardarHueco(dia, momento, valor) {
+export async function guardarHueco(dia, momento, valor, semana = 'semana') {
   const nuevo = Array.isArray(valor) ? [...valor] : { cada: { ...valor.cada } }
   escribir(setDoc(
-    doc(db, ruta('plan', 'semana')),
+    doc(db, ruta('plan', semana)),
     { [dia]: { [momento]: nuevo } },
     { mergeFields: [`${dia}.${momento}`] },
   ))
@@ -277,8 +289,10 @@ async function repasarCongelador() {
       }
       const hasta = estado.data().hasta
       if (!hasta || hasta >= ayer) return
-      const plan = (await t.get(doc(db, ruta('plan', 'semana')))).data() ?? {}
-      const refs = consumidos(plan, congelados, hasta, ayer).map((c) => doc(db, ruta('congelador', c)))
+      const leer = async (n) => (await t.get(doc(db, ruta('plan', n)))).data() ?? {}
+      const ajustes = await leer('ajustes')
+      const planes = { semana: await leer('semana'), semana2: await leer('semana2') }
+      const refs = consumidos((f) => planes[semanaDe(f, ajustes)], congelados, hasta, ayer).map((c) => doc(db, ruta('congelador', c)))
       const siguen = await Promise.all(refs.map((r) => t.get(r)))
       siguen.forEach((d, i) => d.exists() && t.delete(refs[i]))
       t.set(refEstado, { hasta: ayer })

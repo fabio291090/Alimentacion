@@ -59,12 +59,15 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
   platos/{id}                nombre, tipo: comida|cena|ambos, etiquetas: [],
                              ingredientes: [{ingredienteId, nota}]
   ingredientes/{id}          nombre, seccion, siempreEnCasa
-  plan/semana                lun..dom: {comida: [platoId], cena: [platoId]}
+  plan/semana                Semana 1. lun..dom: {comida: [platoId], cena: [platoId]}
                              (0 a 2 ids; los antiguos, un id o null).
                              Cena de cada uno: {cada: {uid: [id]}}
                              (vacío = «Cada uno la suya»). Cada elemento:
                              "id" (solo ese día), {id, modo:'doble'} o
                              {id, modo:'congelador'}
+  plan/semana2               Semana 2, igual que plan/semana
+  plan/ajustes               {dosSemanas, semana1Desde: lunes 'AAAA-MM-DD' de
+                             una Semana 1, fija: 'semana'|'semana2' con una sola}
   congelador/{id}            {platoId|null, nombre, fecha 'AAAA-MM-DD',
                              origen {fecha, dia, momento}|null}: una comida
                              para los dos
@@ -324,11 +327,21 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   (en `--aviso`) bajo los platos que ya se cocinan en otro hueco de la
   semana; lo del congelador no cuenta. El contador por etiqueta ya lo da
   Variedad: no se duplicó.
+- Dos semanas (4-dic-2026): «Alternar dos semanas» al pie de Semana.
+  `semanaDe(fecha, ajustes)` y `lunesDe` en `catalogo.js` dicen qué
+  documento toca. `escucharPlanes` (index.js) da `{ajustes, semana,
+  semana2, actual, siguiente}`; `escucharPlan` sigue dando la de hoy (Hoy,
+  congelador, Variedad). Semana: segmentado «Esta semana · 1 | La siguiente ·
+  2», «Copiar esta semana» si la otra está vacía, «Esta es la Semana 2»
+  (cambia el orden) y «Volver a una semana» (se queda la de hoy, `fija`).
+  Compra: «Esta semana | La siguiente» (`useListaCompra(cual)`). Las
+  fuentes tienen `escucharSemana`, `guardarSemana`, `escucharAjustes`,
+  `guardarAjustes` y `guardarHueco(..., semana)`; `consumidos` acepta una
+  función fecha → plan. Las reglas ya cubrían los documentos nuevos.
 
 ## Siguiente paso
-Funciones acordadas el 4-dic-2026 que faltan: (4) «Copiar la semana de hace 1-3
-semanas». Antes:
-Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:
-vibración, «Hoy» que aparece al abrir, la fila que se aparta en Compra.
+«Pegar lista» en Compra (desde la app de Alexa: cada línea, un extra).
+Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el
+rediseño 1 (vibración, «Hoy» al abrir, la fila que se aparta en Compra).
 Revisar la tabla de verdura de temporada con el mercado. Ideas para más
 adelante en `docs/DISENO_ANALISIS.md`.

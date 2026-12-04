@@ -42,11 +42,13 @@ export function repartir(plan, congelados, hoy = fechaLocal()) {
 
 // Ids de los documentos que se comieron en los días después de `hasta`
 // hasta `ayer` incluido (se borran solos). Lo más antiguo primero.
+// `plan` puede ser una función fecha → plan (con dos semanas que se alternan).
 export function consumidos(plan, congelados, hasta, ayer) {
   const quedan = [...congelados].sort(porFecha)
   const borrar = []
   for (let f = sumarDias(hasta, 1); f <= ayer; f = sumarDias(f, 1)) {
-    for (const h of delCongeladorEn(plan, diaDeFecha(f))) {
+    const delDia = typeof plan === 'function' ? plan(f) : plan
+    for (const h of delCongeladorEn(delDia, diaDeFecha(f))) {
       const i = quedan.findIndex((c) => c.platoId === h.platoId)
       if (i >= 0) borrar.push(quedan.splice(i, 1)[0].id)
     }

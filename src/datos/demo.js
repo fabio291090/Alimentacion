@@ -100,7 +100,8 @@ function crearDatos() {
     const p = PLATOS.find(([c]) => c === k)
     return [clave, { id: clave, platoId: platoId[k], nombre: p[1], fecha: sumarDias(hoy, -dias), origen: null }]
   }))
-  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, compra, congelador }
+  const semana2 = Object.fromEntries(DIAS.map(({ clave }) => [clave, { comida: null, cena: null }]))
+  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, compra, congelador }
 }
 
 const datos = crearDatos()
@@ -108,6 +109,7 @@ const datos = crearDatos()
 // ===== Avisos a quien escucha (como onSnapshot de Firestore) =====
 const oyentes = {
   sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(),
+  semana2: new Set(), ajustes: new Set(),
   compra: new Set(), congelador: new Set(),
 }
 const foto = {
@@ -116,6 +118,8 @@ const foto = {
   platos: () => structuredClone([...datos.platos.values()]),
   ingredientes: () => structuredClone([...datos.ingredientes.values()]),
   plan: () => structuredClone(datos.plan),
+  semana2: () => structuredClone(datos.semana2),
+  ajustes: () => ({ ...datos.ajustes }),
   compra: () => structuredClone([...datos.compra.values()]),
   congelador: () => structuredClone([...datos.congelador.values()]),
 }
@@ -157,11 +161,14 @@ export async function guardarPlato(plato) {
 }
 export async function borrarPlato(platoId) {
   datos.platos.delete(platoId)
-  for (const dia of Object.values(datos.plan)) {
-    for (const m of Object.keys(dia)) dia[m] = quitarDelHueco(dia[m], platoId)
+  for (const plan of [datos.plan, datos.semana2]) {
+    for (const dia of Object.values(plan)) {
+      for (const m of Object.keys(dia)) dia[m] = quitarDelHueco(dia[m], platoId)
+    }
   }
   avisar('platos')
   avisar('plan')
+  avisar('semana2')
 }
 
 export const escucharIngredientes = (aviso) => escuchar('ingredientes', aviso)
@@ -173,11 +180,22 @@ export async function guardarIngrediente(ingrediente) {
 }
 
 // ===== Plan semanal =====
-export const escucharPlan = (aviso) => escuchar('plan', aviso)
+// La Semana 1 se guarda en `datos.plan` (aviso 'plan') y la 2 en `datos.semana2`.
+const tipoDe = (semana) => (semana === 'semana2' ? 'semana2' : 'plan')
+export const escucharSemana = (semana, aviso) => escuchar(tipoDe(semana), aviso)
 // `ids`: lista de 0 a 2 platos, en orden (entrante primero).
-export async function guardarHueco(dia, momento, valor) {
-  datos.plan[dia][momento] = Array.isArray(valor) ? [...valor] : { cada: { ...valor.cada } }
-  avisar('plan')
+export async function guardarHueco(dia, momento, valor, semana = 'semana') {
+  datos[tipoDe(semana)][dia][momento] = Array.isArray(valor) ? [...valor] : { cada: { ...valor.cada } }
+  avisar(tipoDe(semana))
+}
+export async function guardarSemana(semana, plan) {
+  datos[tipoDe(semana)] = structuredClone(plan)
+  avisar(tipoDe(semana))
+}
+export const escucharAjustes = (aviso) => escuchar('ajustes', aviso)
+export async function guardarAjustes(cambios) {
+  datos.ajustes = { ...datos.ajustes, ...cambios }
+  avisar('ajustes')
 }
 
 // ===== Compra (solo marcas y extras; la lista se calcula) =====

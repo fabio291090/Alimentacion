@@ -117,6 +117,24 @@ export function diaDeFecha(fecha) {
   return diaDeHoy(new Date(a, m - 1, d))
 }
 
+// Lunes de la semana de una fecha «AAAA-MM-DD».
+export function lunesDe(fecha) {
+  return sumarDias(fecha, -DIAS.findIndex((d) => d.clave === diaDeFecha(fecha)))
+}
+
+// Documento del plan que toca en una fecha: 'semana' (Semana 1) o 'semana2'.
+// `ajustes` (plan/ajustes): { dosSemanas, semana1Desde: lunes de una Semana
+// 1, fija: la que se queda con una sola semana }.
+export function semanaDe(fecha, ajustes) {
+  if (!ajustes?.dosSemanas || !ajustes.semana1Desde) return ajustes?.fija === 'semana2' ? 'semana2' : 'semana'
+  const utc = (f) => {
+    const [a, m, d] = f.split('-').map(Number)
+    return Date.UTC(a, m - 1, d)
+  }
+  const semanas = Math.round((utc(lunesDe(fecha)) - utc(ajustes.semana1Desde)) / (7 * 864e5))
+  return semanas % 2 === 0 ? 'semana' : 'semana2'
+}
+
 // Clave del día de hoy (lun..dom).
 export function diaDeHoy(fecha = new Date()) {
   return DIAS[(fecha.getDay() + 6) % 7].clave

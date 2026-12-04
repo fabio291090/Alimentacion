@@ -4,6 +4,7 @@ import { useDatos } from './useDatos.js'
 import { calcularLista } from './lista.js'
 import { calcularVariedad } from './variedad.js'
 import { repartir } from './congelador.js'
+import { fechaLocal, semanaDe, sumarDias } from './catalogo.js'
 import { GOOGLE_CLIENT_ID } from './google.js'
 import { capitalizar, normalizar } from './texto.js'
 
@@ -21,8 +22,9 @@ export const {
   escucharPlatos,
   borrarPlato,
   escucharIngredientes,
-  escucharPlan,
   guardarHueco,
+  guardarSemana,
+  guardarAjustes,
   escucharCompra,
   marcar,
   nuevaCompra,
@@ -61,7 +63,7 @@ export async function anadirPlatos(lista, existentes) {
 
 export {
   DIAS, MOMENTOS, SECCIONES, ETIQUETAS, GRUPOS, PLATOS_POR_HUECO, cadaUno, diaDeHoy, idsDelHueco,
-  idDe, modoDe, conModo, elementosDelHueco, fechaLocal, sumarDias, diaDeFecha,
+  idDe, modoDe, conModo, elementosDelHueco, fechaLocal, sumarDias, diaDeFecha, semanaDe, lunesDe,
 } from './catalogo.js'
 export { useDatos } from './useDatos.js'
 export { prepararGoogle, pintarBotonGoogle } from './google.js'
@@ -75,10 +77,31 @@ export { RECETARIO } from './recetario.js'
 export { calcularLista, porSecciones } from './lista.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
 
+// Las dos semanas y cuál toca: { ajustes, semana, semana2, actual,
+// siguiente } (actual y siguiente: 'semana' o 'semana2'; iguales con una
+// sola semana).
+export function escucharPlanes(aviso) {
+  const v = {}
+  const emitir = () => {
+    if (!v.ajustes || !v.semana || !v.semana2) return
+    const hoy = fechaLocal()
+    aviso({ ...v, actual: semanaDe(hoy, v.ajustes), siguiente: semanaDe(sumarDias(hoy, 7), v.ajustes) })
+  }
+  const quitar = [
+    fuente.escucharAjustes((a) => { v.ajustes = a; emitir() }),
+    fuente.escucharSemana('semana', (p) => { v.semana = p; emitir() }),
+    fuente.escucharSemana('semana2', (p) => { v.semana2 = p; emitir() }),
+  ]
+  return () => quitar.forEach((q) => q())
+}
+// La semana que toca hoy.
+export const escucharPlan = (aviso) => escucharPlanes((p) => aviso(p[p.actual]))
+
 // Lista de la compra viva (semana + platos + ingredientes + marcas).
-// undefined mientras falta algún dato.
-export function useListaCompra() {
-  const plan = useDatos(fuente.escucharPlan)
+// `cual`: 'actual' o 'siguiente'. undefined mientras falta algún dato.
+export function useListaCompra(cual = 'actual') {
+  const planes = useDatos(escucharPlanes)
+  const plan = planes?.[planes[cual]]
   const platos = useDatos(fuente.escucharPlatos)
   const ingredientes = useDatos(fuente.escucharIngredientes)
   const compra = useDatos(fuente.escucharCompra)
@@ -89,7 +112,7 @@ export function useListaCompra() {
 // Congelador con el reparto de la semana (desde hoy). undefined mientras
 // falta algún dato. { congelados, asignado, para, faltan }
 export function useCongelador() {
-  const plan = useDatos(fuente.escucharPlan)
+  const plan = useDatos(escucharPlan)
   const congelados = useDatos(fuente.escucharCongelador)
   if (!plan || !congelados) return undefined
   return { congelados, ...repartir(plan, congelados) }
@@ -98,7 +121,7 @@ export { doblesDe } from './congelador.js'
 
 // Resumen de variedad de la semana. undefined mientras falta algún dato.
 export function useVariedad() {
-  const plan = useDatos(fuente.escucharPlan)
+  const plan = useDatos(escucharPlan)
   const platos = useDatos(fuente.escucharPlatos)
   const ingredientes = useDatos(fuente.escucharIngredientes)
   if (!plan || !platos || !ingredientes) return undefined

@@ -6,12 +6,16 @@ import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import useContar from '../componentes/useContar.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  SECCIONES, anadirExtra, capitalizar, escucharHogar, escucharIngredientes, marcar, normalizar, nuevaCompra,
+  SECCIONES, anadirExtra, capitalizar, escucharHogar, escucharPlanes, escucharIngredientes, marcar, normalizar, nuevaCompra,
   porSecciones, useDatos, useListaCompra,
 } from '../datos/index.js'
 
 export default function Compra({ alAbrirHogar, alIrA }) {
-  const lista = useListaCompra()
+  // Con dos semanas que se alternan se elige para cuál es la compra.
+  const planes = useDatos(escucharPlanes)
+  const dos = !!planes?.ajustes?.dosSemanas
+  const [cual, setCual] = useState('actual')
+  const lista = useListaCompra(dos ? cual : 'actual')
   const hogar = useDatos(escucharHogar)
   // 'anadir' | 'nueva' | null
   const [hoja, setHoja] = useState(null)
@@ -137,7 +141,7 @@ export default function Compra({ alAbrirHogar, alIrA }) {
     <>
       <Cabecera
         alAbrirHogar={alAbrirHogar}
-        antetitulo="Para esta semana"
+        antetitulo={dos && cual === 'siguiente' ? 'Para la semana siguiente' : 'Para esta semana'}
         titulo="Compra"
         accion={cosas.length > 0 && (
           <button type="button" className="enlace pulsable" onClick={() => setHoja('nueva')}>
@@ -146,7 +150,19 @@ export default function Compra({ alAbrirHogar, alIrA }) {
           </button>
         )}
       />
-      <main className="cuerpo">{cuerpo}</main>
+      <main className="cuerpo">
+        {dos && (
+          <div className="segm segm-dos segm-semana" role="group" aria-label="Compra para qué semana">
+            {[['actual', 'Esta semana'], ['siguiente', 'La siguiente']].map(([v, texto]) => (
+              <button key={v} type="button" className={cual === v ? 'segm-elegido' : ''}
+                aria-pressed={cual === v} onClick={() => setCual(v)}>
+                {texto}
+              </button>
+            ))}
+          </div>
+        )}
+        {cuerpo}
+      </main>
 
       {hoja === 'anadir' && <HojaExtra alCerrar={() => setHoja(null)} />}
       {hoja === 'nueva' && (

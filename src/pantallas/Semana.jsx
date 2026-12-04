@@ -8,8 +8,8 @@ import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
   DIAS, ETIQUETAS, MOMENTOS, PLATOS_POR_HUECO, anadirAlCongelador, cadaUno, conModo, diaDeFecha, diaDeHoy,
-  doblesDe, elementosDelHueco, escucharHogar, fechaCorta, escucharPlan, escucharPlatos, fechaLocal, guardarHueco, idDe,
-  modoDe, normalizar, porNombre, quitarDelCongelador, sumarDias, useCongelador, useDatos,
+  doblesDe, elementosDelHueco, escucharHogar, fechaCorta, escucharPlanes, escucharPlatos, fechaLocal, guardarAjustes,
+  guardarHueco, guardarSemana, idDe, lunesDe, semanaDe, modoDe, normalizar, porNombre, quitarDelCongelador, sumarDias, useCongelador, useDatos,
 } from '../datos/index.js'
 
 const NOMBRE_MOMENTO = { comida: 'Comida', cena: 'Cena' }
@@ -25,8 +25,15 @@ function fechaDeHoy() {
 }
 
 export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador }) {
-  const plan = useDatos(escucharPlan)
+  const planes = useDatos(escucharPlanes)
   const platos = useDatos(escucharPlatos)
+  // Con dos semanas que se alternan: ver la siguiente en vez de esta.
+  const [verSiguiente, setVerSiguiente] = useState(false)
+  const dos = !!planes?.ajustes?.dosSemanas
+  const viendoOtra = dos && verSiguiente
+  const semanaVista = planes && (viendoOtra ? planes.siguiente : planes.actual)
+  const plan = planes?.[semanaVista]
+  const planHoy = planes?.[planes.actual]
   const hogar = useDatos(escucharHogar)
   const congelador = useCongelador()
   // { dia, momento } mientras se elige plato para un hueco.
@@ -72,9 +79,9 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
   const fechaHoy = fechaLocal()
   const fechaAyer = sumarDias(fechaHoy, -1)
   // Platos dobles de hoy y, si no se marcó, de ayer: botón «Cocinado».
-  const dobles = plan && congelador
-    ? [...doblesDe(plan, congelador.congelados, fechaHoy),
-      ...doblesDe(plan, congelador.congelados, fechaAyer).filter((d) => !d.hecho)]
+  const dobles = planHoy && congelador
+    ? [...doblesDe(planHoy, congelador.congelados, fechaHoy),
+      ...doblesDe(planes[semanaDe(fechaAyer, planes.ajustes)], congelador.congelados, fechaAyer).filter((d) => !d.hecho)]
       .filter((d) => porId.has(d.platoId))
     : []
   const cocinado = (d) => {
@@ -137,9 +144,38 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
     )
   } else {
     const elegir = (dia, momento) => setEligiendo({ dia, momento })
+    const vacia = DIAS.every((d) => MOMENTOS.every((m) =>
+      !elementosDelHueco(plan[d.clave]?.[m]).length && !cadaUno(plan[d.clave]?.[m])))
+    const nombreSemana = (s) => (s === 'semana' ? 'Semana 1' : 'Semana 2')
+    // Activar: la semana de hoy sigue siendo la misma y la otra es la siguiente.
+    const activarDos = () => {
+      const lunes = lunesDe(fechaHoy)
+      guardarAjustes({ dosSemanas: true, semana1Desde: planes.actual === 'semana' ? lunes : sumarDias(lunes, 7) })
+      setVerSiguiente(true)
+    }
     cuerpo = (
       <>
-        <section className={`hoy ${hoyEntra ? 'hoy-entra' : ''}`} aria-label="Hoy">
+        {dos && (
+          <div className="segm segm-dos segm-semana" role="group" aria-label="Qué semana ver">
+            {[[false, 'Esta semana', planes.actual], [true, 'La siguiente', planes.siguiente]].map(([v, texto, s]) => (
+              <button key={texto} type="button" className={verSiguiente === v ? 'segm-elegido' : ''}
+                aria-pressed={verSiguiente === v} onClick={() => setVerSiguiente(v)}>
+                {texto} · {s === 'semana' ? 1 : 2}
+              </button>
+            ))}
+          </div>
+        )}
+        {viendoOtra && vacia && (
+          <div className="vacio-blq">
+            <Icono nombre="calendar_view_week" />
+            <b>{nombreSemana(semanaVista)} vacía</b>
+            <span>Empieza con una copia de esta semana y cambia lo que quieras, o rellénala desde cero.</span>
+            <button type="button" className="boton pulsable" onClick={() => guardarSemana(semanaVista, planHoy)}>
+              Copiar esta semana
+            </button>
+          </div>
+        )}
+        {!viendoOtra && <section className={`hoy ${hoyEntra ? 'hoy-entra' : ''}`} aria-label="Hoy">
           <p className="hoy-dia">Hoy</p>
           {MOMENTOS.map((m, i) => {
             const ps = platosDe(hoy, m)
@@ -193,11 +229,11 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
               Mañana: {nombres(sacar.map((x) => x.plato))}, del congelador. Sacadlo esta noche.
             </p>
           )}
-        </section>
+        </section>}
 
-        <h2 className="seccion-t">Resto de la semana</h2>
+        <h2 className="seccion-t">{viendoOtra ? 'Toda la semana' : 'Resto de la semana'}</h2>
         <div className="tarjeta dias">
-          {DIAS.filter((d) => d.clave !== hoy).map((d) => (
+          {DIAS.filter((d) => viendoOtra || d.clave !== hoy).map((d) => (
             <div key={d.clave} className="fila-dia">
               <h3 className="fila-dia-nombre">{d.nombre}</h3>
               {MOMENTOS.map((m) => (
@@ -216,8 +252,26 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
         </div>
         <p className="nota-linea">
           <Icono nombre="autorenew" />
-          Se repite cada semana hasta que la cambies.
+          {dos
+            ? `Se alternan dos semanas: esta es la ${nombreSemana(planes.actual)}.`
+            : 'Se repite cada semana hasta que la cambies.'}
         </p>
+        <div className="semana-opciones">
+          {dos ? (
+            <>
+              <button type="button" className="enlace"
+                onClick={() => guardarAjustes({ semana1Desde: sumarDias(planes.ajustes.semana1Desde, 7) })}>
+                Esta es la {nombreSemana(planes.siguiente)}
+              </button>
+              <button type="button" className="enlace"
+                onClick={() => { guardarAjustes({ dosSemanas: false, fija: planes.actual }); setVerSiguiente(false) }}>
+                Volver a una semana
+              </button>
+            </>
+          ) : (
+            <button type="button" className="enlace" onClick={activarDos}>Alternar dos semanas</button>
+          )}
+        </div>
       </>
     )
   }
@@ -268,7 +322,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
           hogar={hogar}
           congelador={congelador}
           alGuardar={(valor) => {
-            guardarHueco(eligiendo.dia, eligiendo.momento, valor)
+            guardarHueco(eligiendo.dia, eligiendo.momento, valor, semanaVista)
             setEligiendo(null)
           }}
           alNuevo={() => alEditarPlato(null)}
