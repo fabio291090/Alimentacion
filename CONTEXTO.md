@@ -255,9 +255,11 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   kebab_dining, light_mode, logout, menu_book, more_vert, nutrition,
   person_add, potted_plant, print, restart_alt, restaurant, rice_bowl,
   search, set_meal, share, shopping_cart, spa.
-- Iconos de la PWA (4-dic-2026): cubiertos blancos (`fork_spoon` de
-  Material) sobre degradado #FFC107 → #FF5722, como el diseño de
-  icon.kitchen que eligió Fabio. `icono.svg` (squircle) y los PNG de 512
+- Iconos de la PWA (4-dic-2026): cuenco naranja con comida y palillos
+  sobre crema, con sombra larga, volumen y grano (estilo de packs de
+  iconos; Fabio lo eligió frente a los cubiertos de icon.kitchen). Dibujado
+  solo con formas geométricas. `icono.svg` (esquinas redondeadas); la
+  versión a sangre (maskable y apple-touch) encoge el dibujo al 80 %. PNG de 512
   salen de Edge sin ventana (`--headless=new` con `--user-data-dir` propio;
   no abre ventanas de menos de ~500 px), y 192 y apple-touch se reducen de
   esos con System.Drawing. Maskable y apple-touch van a sangre; el móvil
