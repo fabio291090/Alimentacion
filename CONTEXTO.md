@@ -339,8 +339,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `guardarAjustes` y `guardarHueco(..., semana)`; `consumidos` acepta una
   función fecha → plan. Las reglas ya cubrían los documentos nuevos.
 
+- Pegar lista (4-dic-2026): en «Añadir a la compra», «Una cosa | Pegar
+  lista». Cada línea (sin viñetas, casillas ni números) es un extra; no
+  repite lo que ya está en la lista; la sección sale del ingrediente o de
+  `INGREDIENTES_SUGERIDOS` (que ya trae limpieza y agua), si no «Otros».
+  Pensado para copiar la lista de la app de Alexa (Amazon cerró en 2024 el
+  acceso a sus listas).
+
 ## Siguiente paso
-«Pegar lista» en Compra (desde la app de Alexa: cada línea, un extra).
 Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el
 rediseño 1 (vibración, «Hoy» al abrir, la fila que se aparta en Compra).
 Revisar la tabla de verdura de temporada con el mercado. Ideas para más

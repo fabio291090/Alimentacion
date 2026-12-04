@@ -6,7 +6,7 @@ import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import useContar from '../componentes/useContar.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  SECCIONES, anadirExtra, capitalizar, escucharHogar, escucharPlanes, escucharIngredientes, marcar, normalizar, nuevaCompra,
+  INGREDIENTES_SUGERIDOS, SECCIONES, anadirExtra, capitalizar, escucharHogar, escucharPlanes, escucharIngredientes, marcar, normalizar, nuevaCompra,
   porSecciones, useDatos, useListaCompra,
 } from '../datos/index.js'
 
@@ -164,7 +164,9 @@ export default function Compra({ alAbrirHogar, alIrA }) {
         {cuerpo}
       </main>
 
-      {hoja === 'anadir' && <HojaExtra alCerrar={() => setHoja(null)} />}
+      {hoja === 'anadir' && (
+        <HojaExtra enLista={new Set(cosas.map((c) => normalizar(c.nombre)))} alCerrar={() => setHoja(null)} />
+      )}
       {hoja === 'nueva' && (
         <Hoja
           titulo="¿Empezar una compra nueva?"
@@ -262,8 +264,36 @@ function Cosa({ cosa, hogar, salta, sale, alPulsar }) {
 
 // «Añadir algo más…»: nombre y sección. Si coincide con un ingrediente
 // conocido, se usa su sección mientras no se elija otra a mano.
-function HojaExtra({ alCerrar }) {
+// Una línea de una lista pegada, sin viñetas, casillas ni números delante
+// («• Leche», «- [ ] pan», «2. Tomates» → «Leche», «pan», «Tomates»).
+function limpiarLinea(linea) {
+  return linea.replace(/^[\s•·*\-–—☐☑✓✔]*(\[[ xX]?\])?\s*(\d+[.)]\s+)?/u, '').trim()
+}
+
+// Lista pegada (de la app de Alexa, notas…): una cosa por línea, sin
+// repetir ni volver a poner lo que ya está en la lista. La sección sale del
+// ingrediente que se llama igual, de los sugeridos o «Otros».
+function leerPegado(texto, ingredientes, enLista) {
+  const vistos = new Set(enLista)
+  const cosas = []
+  for (const linea of texto.split(/\r?\n/)) {
+    const nombre = limpiarLinea(linea)
+    const clave = normalizar(nombre)
+    if (!clave || vistos.has(clave)) continue
+    vistos.add(clave)
+    const conocido = ingredientes.find((i) => normalizar(i.nombre) === clave)
+      ?? INGREDIENTES_SUGERIDOS.find((i) => normalizar(i.nombre) === clave)
+    cosas.push({ nombre: conocido?.nombre ?? capitalizar(nombre), seccion: conocido?.seccion ?? 'Otros' })
+  }
+  return cosas
+}
+
+function HojaExtra({ enLista, alCerrar }) {
   const ingredientes = useDatos(escucharIngredientes)
+  // 'una' (una cosa con su sección) o 'lista' (pegar varias líneas).
+  const [modo, setModo] = useState('una')
+  const [pegado, setPegado] = useState('')
+  const deLista = modo === 'lista' ? leerPegado(pegado, ingredientes ?? [], enLista) : []
   const [nombre, setNombre] = useState('')
   const [seccionElegida, setSeccionElegida] = useState('')
   const [aviso, setAviso] = useState('')
@@ -273,6 +303,16 @@ function HojaExtra({ alCerrar }) {
 
   function listo(e) {
     e.preventDefault()
+    if (modo === 'lista') {
+      if (!deLista.length) {
+        setAviso(pegado.trim() ? 'Todo eso ya está en la lista.' : 'Pega la lista: una cosa por línea.')
+        return
+      }
+      vibrar()
+      deLista.forEach(anadirExtra)
+      alCerrar()
+      return
+    }
     const limpio = nombre.trim()
     if (!limpio) {
       setAviso('Escribe qué hay que comprar.')
@@ -294,12 +334,41 @@ function HojaExtra({ alCerrar }) {
           {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
           <button type="submit" form="form-extra" className="boton pulsable">
             <Icono nombre="add" />
-            Añadir
+            {modo === 'lista' ? `Añadir ${deLista.length}` : 'Añadir'}
           </button>
         </>
       )}
     >
       <form id="form-extra" className="hoja-form" onSubmit={listo} noValidate>
+        <div className="segm segm-dos segm-semana" role="group" aria-label="Qué añadir">
+          {[['una', 'Una cosa'], ['lista', 'Pegar lista']].map(([v, texto]) => (
+            <button key={v} type="button" className={modo === v ? 'segm-elegido' : ''}
+              aria-pressed={modo === v} onClick={() => { setModo(v); setAviso('') }}>
+              {texto}
+            </button>
+          ))}
+        </div>
+        {modo === 'lista' ? (
+          <>
+            <div className="campo">
+              <textarea
+                id="pegado-extra"
+                autoFocus
+                rows={6}
+                placeholder=" "
+                value={pegado}
+                onChange={(e) => { setPegado(e.target.value); setAviso('') }}
+              />
+              <label htmlFor="pegado-extra">Una cosa por línea</label>
+            </div>
+            <p className="nota-texto">
+              {deLista.length
+                ? `Se añaden: ${deLista.map((c) => c.nombre).join(', ')}.`
+                : 'Copia la lista de la compra de la app de Alexa (o de una nota) y pégala aquí. Lo que ya está en la lista no se repite.'}
+            </p>
+          </>
+        ) : (
+          <>
         <div className="campo">
           <input
             id="nombre-extra"
@@ -319,6 +388,8 @@ function HojaExtra({ alCerrar }) {
           <label htmlFor="seccion-extra">Sección de Mercadona</label>
           <Icono nombre="expand_more" clase="campo-flecha" />
         </div>
+          </>
+        )}
       </form>
     </Hoja>
   )

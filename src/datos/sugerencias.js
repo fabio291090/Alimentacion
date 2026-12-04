@@ -55,6 +55,13 @@ const MAS = {
   [CEREALES]: ['Almendras', 'Pipas de calabaza', 'Sésamo', 'Piñones', 'Pasas', 'Dátiles', 'Copos de maíz'],
   [PAN]: ['Pan rallado', 'Pan de centeno', 'Masa de pizza', 'Pan de molde integral'],
   [YOGURES]: ['Yogur griego', 'Yogur de soja'],
+  // Para que una lista pegada en Compra caiga en su sección.
+  'Agua y refrescos': ['Agua', 'Agua con gas'],
+  'Limpieza y hogar': [
+    'Papel higiénico', 'Papel de cocina', 'Lavavajillas', 'Detergente', 'Suavizante', 'Lejía',
+    'Friegasuelos', 'Bolsas de basura', 'Estropajos', 'Gel de ducha', 'Champú', 'Pasta de dientes',
+    'Desodorante', 'Papel de aluminio', 'Papel de horno', 'Film transparente',
+  ],
 }
 
 // Sin repetir (por nombre sin tildes); los de la lista de Fabio primero.

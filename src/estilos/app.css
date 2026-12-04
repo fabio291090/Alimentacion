@@ -321,7 +321,8 @@ button.avatares {
   position: relative;
 }
 
-.campo input {
+.campo input,
+.campo textarea {
   width: 100%;
   border: 1px solid var(--linea);
   border-radius: var(--r-campo);
@@ -331,7 +332,12 @@ button.avatares {
   padding: var(--campo-arriba) var(--e-3-5) var(--e-2);
 }
 
-.campo input:focus {
+.campo textarea {
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo textarea:focus {
   outline: none;
   border-color: var(--principal);
   box-shadow: 0 0 0 1px var(--principal);
