@@ -5,10 +5,12 @@ import { vibrar } from '../componentes/vibrar.js'
 import {
   ETIQUETAS,
   GRUPOS,
+  INGREDIENTES_SUGERIDOS,
   SECCIONES,
   borrarPlato,
   capitalizar,
   escucharIngredientes,
+  etiquetasDe,
   guardarIngrediente,
   guardarPlato,
   normalizar,
@@ -50,6 +52,16 @@ export default function EditarPlato({ plato, atras, alVolver }) {
     }
   }
 
+  // Al añadir un ingrediente se marcan solas sus etiquetas (lentejas → Legumbre).
+  function ponerEtiquetasDe(ingrediente) {
+    const nuevas = etiquetasDe(ingrediente.nombre)
+    if (!nuevas.length) return
+    setEtiquetas((actuales) => {
+      const todas = new Set([...actuales, ...nuevas])
+      return Object.keys(ETIQUETAS).filter((k) => todas.has(k))
+    })
+  }
+
   const alternarEtiqueta = cambiar((clave) => {
     const nuevas = new Set(etiquetas)
     if (nuevas.has(clave)) nuevas.delete(clave)
@@ -64,12 +76,16 @@ export default function EditarPlato({ plato, atras, alVolver }) {
 
   const anadir = cambiar((ingrediente) => {
     setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '' }])
+    ponerEtiquetasDe(ingrediente)
     setHoja(null)
   })
 
   const guardarIng = cambiar((ingrediente, nuevo) => {
     setCambiados((c) => ({ ...c, [ingrediente.id]: ingrediente }))
-    if (nuevo) setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '' }])
+    if (nuevo) {
+      setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '' }])
+      ponerEtiquetasDe(ingrediente)
+    }
     setHoja(null)
   })
 
@@ -107,6 +123,9 @@ export default function EditarPlato({ plato, atras, alVolver }) {
   useEffect(() => {
     if (atras) cerrarRef.current()
   }, [atras])
+
+  // Lo que está siempre en casa (sal, aceite) no se enseña: solo ensucia.
+  const visibles = lista.filter(({ ingredienteId }) => !ingredientes.get(ingredienteId)?.siempreEnCasa)
 
   return (
     <>
@@ -196,9 +215,9 @@ export default function EditarPlato({ plato, atras, alVolver }) {
           </div>
         ))}
 
-        <h2 className="seccion-t">Ingredientes · {lista.length}</h2>
+        <h2 className="seccion-t">Ingredientes · {visibles.length}</h2>
         <div className="tarjeta">
-          {lista.map(({ ingredienteId }) => {
+          {visibles.map(({ ingredienteId }) => {
             const ing = ingredientes.get(ingredienteId)
             if (!ing) {
               return (
@@ -218,7 +237,6 @@ export default function EditarPlato({ plato, atras, alVolver }) {
                 >
                   <span className="fila-nombre">
                     {ing.nombre}
-                    {ing.siempreEnCasa && <span className="ficha-casa">Siempre en casa</span>}
                   </span>
                   <span className="fila-sec">{ing.seccion}</span>
                 </button>
@@ -235,8 +253,8 @@ export default function EditarPlato({ plato, atras, alVolver }) {
         </div>
         <p className="nota-texto">
           Al añadir un ingrediente nuevo se elige su sección de Mercadona una vez;
-          los platos que lo usen lo recuerdan. Lo que está «siempre en casa» no va
-          a la compra.
+          los platos que lo usen lo recuerdan. Lo que está «siempre en casa» (sal,
+          aceite) no sale aquí ni va a la compra.
         </p>
       </main>
 
@@ -250,6 +268,7 @@ export default function EditarPlato({ plato, atras, alVolver }) {
           ingredientes={ingredientes}
           yaEstan={new Set(lista.map((i) => i.ingredienteId))}
           alElegir={anadir}
+          alSugerido={(s) => guardarIng({ ...s, id: crypto.randomUUID() }, true)}
           alCrear={(texto) => setHoja({
             tipo: 'ingrediente',
             nuevo: true,
@@ -310,19 +329,30 @@ export default function EditarPlato({ plato, atras, alVolver }) {
 }
 
 // Buscar un ingrediente que ya existe o crear uno nuevo con lo escrito.
-function HojaAnadir({ ingredientes, yaEstan, alElegir, alCrear, alCerrar }) {
+// Debajo, ingredientes comunes que aún no tenéis: se crean ya con su sección.
+function HojaAnadir({ ingredientes, yaEstan, alElegir, alSugerido, alCrear, alCerrar }) {
   const [texto, setTexto] = useState('')
   const q = normalizar(texto)
   const todos = [...ingredientes.values()]
-  const libres = todos.filter((i) => !yaEstan.has(i.id)).sort(porNombre)
+  const libres = todos.filter((i) => !yaEstan.has(i.id) && !i.siempreEnCasa).sort(porNombre)
   const encontrados = q ? libres.filter((i) => normalizar(i.nombre).includes(q)) : libres
-  const existe = todos.some((i) => normalizar(i.nombre) === q)
+  const tenemos = new Set(todos.map((i) => normalizar(i.nombre)))
+  const sugeridos = q
+    ? INGREDIENTES_SUGERIDOS.filter((s) =>
+      !s.siempreEnCasa && !tenemos.has(normalizar(s.nombre)) && normalizar(s.nombre).includes(q))
+      .sort((a, b) => Number(!normalizar(a.nombre).startsWith(q)) - Number(!normalizar(b.nombre).startsWith(q))
+        || porNombre(a, b))
+      .slice(0, 8)
+    : []
+  const existe = tenemos.has(q)
+  const sugeridoExacto = sugeridos.find((s) => normalizar(s.nombre) === q)
 
   function alPulsarTecla(e) {
     if (e.key !== 'Enter') return
     e.preventDefault()
     const exacto = encontrados.find((i) => normalizar(i.nombre) === q)
     if (exacto) alElegir(exacto)
+    else if (sugeridoExacto) alSugerido(sugeridoExacto)
     else if (q && !existe) alCrear(texto.trim())
   }
 
@@ -343,7 +373,7 @@ function HojaAnadir({ ingredientes, yaEstan, alElegir, alCrear, alCerrar }) {
         </label>
       </div>
       <div>
-        {q && !existe && (
+        {q && !existe && !sugeridoExacto && (
           <button type="button" className="fila fila-boton fila-accion" onClick={() => alCrear(texto.trim())}>
             <Icono nombre="add" />
             Crear «{texto.trim()}»
@@ -355,6 +385,16 @@ function HojaAnadir({ ingredientes, yaEstan, alElegir, alCrear, alCerrar }) {
               <span className="fila-nombre">{i.nombre}</span>
               <span className="fila-sec">{i.seccion}</span>
             </span>
+          </button>
+        ))}
+        {sugeridos.length > 0 && <h3 className="etq-grupo-t hoja-subt">Sugerencias</h3>}
+        {sugeridos.map((s) => (
+          <button key={s.nombre} type="button" className="fila fila-boton" onClick={() => alSugerido(s)}>
+            <span className="fila-txt">
+              <span className="fila-nombre">{s.nombre}</span>
+              <span className="fila-sec">{s.seccion}</span>
+            </span>
+            <Icono nombre="add" />
           </button>
         ))}
         {!q && libres.length === 0 && (

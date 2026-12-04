@@ -70,6 +70,7 @@ export { prepararGoogle, pintarBotonGoogle } from './google.js'
 export const conSelectorGoogle = !!(GOOGLE_CLIENT_ID && import.meta.env.VITE_FIREBASE_API_KEY)
 export { capitalizar, fechaCorta, normalizar, porNombre } from './texto.js'
 export { PLATOS_PROPUESTOS } from './propuestos.js'
+export { INGREDIENTES_SUGERIDOS, etiquetasDe } from './sugerencias.js'
 export { calcularLista, porSecciones } from './lista.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
 

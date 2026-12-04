@@ -306,7 +306,21 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   (`repasarCongelador`, en transacción). Tokens `--frio`, `--frio-f`,
   `--aviso-suave`, `--pista-*`.
 
+- Añadir ingrediente (4-dic-2026): `interactive-widget=resizes-content` en
+  el viewport (el teclado ya no tapa la hoja). Al buscar salen
+  «Sugerencias» de `datos/sugerencias.js` (`INGREDIENTES_SUGERIDOS`: la
+  lista inicial más unos 150 comunes, con sección; se crean sin elegirla).
+  `etiquetasDe(nombre)` marca sola la etiqueta al añadir (lentejas →
+  Legumbre, salmón → Pescado azul). Lo «siempre en casa» no se enseña en
+  Editar plato, en la hoja de añadir ni en los propuestos.
+
 ## Siguiente paso
+Funciones acordadas el 4-dic-2026, por orden: (2) tabla de platos típicos
+saludables, con y sin carne (Fabio no come carne pero sí huevo, pescado,
+tofu, seitán, soja texturizada, pasta de lentejas), que sugiera ingredientes
+para marcar y sirva de catálogo de recetas nuevas; (3) contador de etiquetas
+de la semana y aviso de plato repetido; (4) «Copiar la semana de hace 1-3
+semanas». Antes:
 Publicar el rediseño 1 (con el sí de Fabio) y probarlo en el móvil:
 vibración, «Hoy» que aparece al abrir, la fila que se aparta en Compra.
 Revisar la tabla de verdura de temporada con el mercado. Ideas para más

@@ -605,15 +605,9 @@ button.avatares {
   cursor: pointer;
 }
 
-.ficha-casa {
-  margin-left: var(--e-1-5);
-  padding: var(--e-0-5) var(--e-1-5);
-  border-radius: var(--r-pildora);
-  background: var(--superficie-alta);
-  color: var(--texto-suave);
-  font-size: var(--t-mini);
-  font-weight: var(--peso-texto);
-  white-space: nowrap;
+/* Título pequeño dentro de una hoja («Sugerencias»). */
+.hoja-subt {
+  margin: var(--e-3) var(--e-4) var(--e-1);
 }
 
 /* Etiquetas */

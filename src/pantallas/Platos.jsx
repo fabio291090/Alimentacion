@@ -255,7 +255,7 @@ function HojaPropuestos({ propuestos, alAnadir, alCerrar }) {
             </button>
             {dentro && (
               <div className="propuesto-ings">
-                {[...p.si, ...p.quiza].map((i) => {
+                {[...p.si, ...p.quiza].filter((i) => !i.siempreEnCasa).map((i) => {
                   const on = marcados[p.nombre].has(i.nombre)
                   return (
                     <button
