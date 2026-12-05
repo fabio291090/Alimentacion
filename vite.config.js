@@ -19,8 +19,9 @@ export default defineConfig({
         display: 'standalone',
         theme_color: '#B4492F',
         background_color: '#F6F5F1',
-        // La pantalla de carga de Android pone el icono «any» (cuenco sin
-        // fondo) sobre background_color, que es el --fondo de tokens.css.
+        // La pantalla de carga de Android pone el icono maskable sobre
+        // background_color (el --fondo de tokens.css). El fondo del maskable
+        // tiene que ser este mismo color: si cambia uno, cambia el otro.
         icons: [
           { src: 'icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
