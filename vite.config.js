@@ -27,6 +27,13 @@ export default defineConfig({
           { src: 'icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Mantener pulsado el icono: atajo a la lista (App.jsx lo lee).
+        shortcuts: [{
+          name: 'Lista de la compra',
+          short_name: 'Compra',
+          url: '/?pantalla=compra',
+          icons: [{ src: 'icono-192.png', sizes: '192x192', type: 'image/png' }],
+        }],
         // «Compartir» una captura con la app (la lista de Alexa): la recibe
         // public/compartir-sw.js.
         share_target: {

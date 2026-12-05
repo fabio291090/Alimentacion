@@ -116,6 +116,11 @@ export default function EditarPlato({ plato, atras, alVolver }) {
     setLista((l) => l.filter((i) => i.ingredienteId !== ingredienteId))
   })
 
+  // Cantidad para este plato («4», «200 g»): la compra la suma.
+  const ponerCantidad = cambiar((ingredienteId, cantidad) => {
+    setLista((l) => l.map((i) => (i.ingredienteId === ingredienteId ? { ...i, cantidad } : i)))
+  })
+
   const anadir = cambiar((ingrediente) => {
     setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '' }])
     ponerEtiquetasDe(ingrediente)
@@ -273,7 +278,7 @@ export default function EditarPlato({ plato, atras, alVolver }) {
 
         <h2 className="seccion-t">Ingredientes · {visibles.length}</h2>
         <div className="tarjeta">
-          {visibles.map(({ ingredienteId }) => {
+          {visibles.map(({ ingredienteId, cantidad }) => {
             const ing = ingredientes.get(ingredienteId)
             if (!ing) {
               return (
@@ -296,6 +301,14 @@ export default function EditarPlato({ plato, atras, alVolver }) {
                   </span>
                   <span className="fila-sec">{ing.seccion}</span>
                 </button>
+                <input
+                  className="ing-cantidad"
+                  value={cantidad ?? ''}
+                  onChange={(e) => ponerCantidad(ingredienteId, e.target.value)}
+                  placeholder="Cant."
+                  aria-label={`Cantidad de ${ing.nombre}`}
+                  enterKeyHint="done"
+                />
                 <button type="button" className="icono-btn pulsable" onClick={() => quitar(ingredienteId)} aria-label={`Quitar ${ing.nombre}`}>
                   <Icono nombre="close" />
                 </button>

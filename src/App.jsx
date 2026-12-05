@@ -17,7 +17,16 @@ const PANTALLAS = { semana: Semana, platos: Platos, compra: Compra, variedad: Va
 const ORDEN = PESTANAS.map((p) => p.id)
 const BASE = { app: true, pantalla: 'semana', capa: null, nivel: 0 }
 // Abierta desde «Compartir» (una captura de la lista de Alexa): va a Compra.
-const desdeCompartir = vieneDeCompartir()
+// También desde el atajo «Lista de la compra» del icono (?pantalla=compra).
+const desdeCompartir = vieneDeCompartir() || vieneDeAtajo()
+
+function vieneDeAtajo() {
+  const url = new URL(window.location.href)
+  if (url.searchParams.get('pantalla') !== 'compra') return false
+  url.searchParams.delete('pantalla')
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+  return true
+}
 
 export default function App() {
   const usuario = useDatos(observarSesion)

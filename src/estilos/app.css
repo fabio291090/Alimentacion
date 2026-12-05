@@ -1483,6 +1483,30 @@ button.avatares {
   display: block;
 }
 
+.cosa-cantidad {
+  font-weight: var(--peso-normal);
+  color: var(--texto-suave);
+}
+
+/* Cantidad de cada ingrediente en Editar plato */
+.ing-cantidad {
+  width: var(--ancho-cantidad);
+  flex: none;
+  border: 1px solid var(--linea);
+  border-radius: var(--r-campo);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--t-secundario);
+  text-align: center;
+  padding: var(--e-2) var(--e-1);
+}
+
+.ing-cantidad:focus {
+  outline: none;
+  border-color: var(--principal);
+}
+
 .cosa-origen {
   display: block;
   overflow: hidden;

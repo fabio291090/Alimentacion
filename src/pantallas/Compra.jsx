@@ -286,7 +286,10 @@ function Cosa({ cosa, hogar, salta, sale, alPulsar }) {
         {cosa.marcado && <Icono nombre="check" />}
       </span>
       <span className="fila-txt">
-        <span className="fila-nombre cosa-nombre">{cosa.nombre}</span>
+        <span className="fila-nombre cosa-nombre">
+          {cosa.nombre}
+          {cosa.cantidad && <span className="cosa-cantidad"> · {cosa.cantidad}</span>}
+        </span>
         {cosa.extra
           ? <span className="ficha-mano">añadido a mano</span>
           : <span className="cosa-origen">{origen}</span>}

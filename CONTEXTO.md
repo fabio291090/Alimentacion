@@ -57,7 +57,7 @@ Etiquetas, en 6 grupos de color (1-dic-2026):
 hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
                              nombres: {uid: "Fabio"}
   platos/{id}                nombre, tipo: comida|cena|ambos, etiquetas: [],
-                             ingredientes: [{ingredienteId, nota}]
+                             ingredientes: [{ingredienteId, nota, cantidad}]
   ingredientes/{id}          nombre, seccion, siempreEnCasa
   plan/semana                Semana 1. lun..dom: {comida: [platoId], cena: [platoId]}
                              (0 a 2 ids; los antiguos, un id o null).
@@ -391,6 +391,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Botón «Alexa» junto a «Añadir algo más…» (solo Android): enlace
   `intent://alexa.amazon.com` (navegable: el de MAIN/LAUNCHER Chrome lo mandaba a Play) que abre la app de Alexa (`com.amazon.dee.app`) o su ficha en
   Play.
+- Cantidades (5-dic-2026): en Editar plato, campo «Cant.» por ingrediente
+  (texto libre: «4», «200 g», «2 latas»). La compra las suma con
+  `sumarCantidades` (`lista.js`: g/kg, ml/l y unidades; otras unidades sin
+  fijarse en el plural; lo que no entiende va tal cual) y las enseña tras
+  el nombre. Un plato «Doble» cuenta una vez.
+- Atajo (5-dic-2026): `shortcuts` del manifiesto, «Lista de la compra» →
+  `/?pantalla=compra` (`vieneDeAtajo` en `App.jsx`). Widgets de Android: no
+  se pueden con una PWA.
 
 ## Siguiente paso
 Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el
