@@ -262,10 +262,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Iconos de la PWA (5-dic-2026): cuenco tomate con comida y palillos en el
   estilo MaterialOS de sus otras apps (objeto sin fondo, relieve y sombra
   larga), hecho con la skill `iconos-app`. `icono.svg`, 192 y 512 son
-  transparentes (`purpose: 'any'`): la pantalla de carga de Android pone el
-  cuenco suelto sobre `background_color` (#F6F5F1, el `--fondo`), sin
-  recuadro. Maskable y apple-touch llevan fondo rosado #FBE9E5 y el cuenco al
-  72 %. PNG con `generar-pngs.ps1` de la skill (Edge sin ventana). El móvil
+  transparentes (`purpose: 'any'`). La pantalla de carga de Android usa el
+  maskable, así que su fondo es el mismo #F6F5F1 que `background_color` (el
+  `--fondo`): si no, sale un cuadrado de otro color. Maskable y apple-touch
+  llevan el cuenco al 72 %. PNG con `generar-pngs.ps1` de la skill (Edge sin ventana). El móvil
   instalado puede tardar en cambiar el icono: reinstalar la app. Para añadir uno, pedir a Google Fonts
   Material Symbols Outlined con `icon_names=` y la lista completa.
 - El lint ignora `dist-demo`.
