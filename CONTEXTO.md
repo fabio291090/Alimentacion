@@ -259,15 +259,14 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   kebab_dining, light_mode, logout, menu_book, more_vert, nutrition,
   person_add, potted_plant, print, restart_alt, restaurant, rice_bowl,
   search, set_meal, share, shopping_cart, spa.
-- Iconos de la PWA (4-dic-2026): cuenco naranja con comida y palillos
-  sobre crema, con sombra larga, volumen y grano (estilo de packs de
-  iconos; Fabio lo eligió frente a los cubiertos de icon.kitchen). Dibujado
-  solo con formas geométricas. `icono.svg` (esquinas redondeadas); la
-  versión a sangre (maskable y apple-touch) encoge el dibujo al 80 %. PNG de 512
-  salen de Edge sin ventana (`--headless=new` con `--user-data-dir` propio;
-  no abre ventanas de menos de ~500 px), y 192 y apple-touch se reducen de
-  esos con System.Drawing. Maskable y apple-touch van a sangre; el móvil
-  instalado puede tardar en cambiar el icono de la pantalla de inicio. Para añadir uno, pedir a Google Fonts
+- Iconos de la PWA (5-dic-2026): cuenco tomate con comida y palillos en el
+  estilo MaterialOS de sus otras apps (objeto sin fondo, relieve y sombra
+  larga), hecho con la skill `iconos-app`. `icono.svg`, 192 y 512 son
+  transparentes (`purpose: 'any'`): la pantalla de carga de Android pone el
+  cuenco suelto sobre `background_color` (#F6F5F1, el `--fondo`), sin
+  recuadro. Maskable y apple-touch llevan fondo rosado #FBE9E5 y el cuenco al
+  72 %. PNG con `generar-pngs.ps1` de la skill (Edge sin ventana). El móvil
+  instalado puede tardar en cambiar el icono: reinstalar la app. Para añadir uno, pedir a Google Fonts
   Material Symbols Outlined con `icon_names=` y la lista completa.
 - El lint ignora `dist-demo`.
 - Platos (1-dic-2026): una línea por plato con los iconos de etiqueta a la

@@ -19,9 +19,11 @@ export default defineConfig({
         display: 'standalone',
         theme_color: '#B4492F',
         background_color: '#F6F5F1',
+        // La pantalla de carga de Android pone el icono «any» (cuenco sin
+        // fondo) sobre background_color, que es el --fondo de tokens.css.
         icons: [
-          { src: 'icono-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icono-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         // «Compartir» una captura con la app (la lista de Alexa): la recibe
