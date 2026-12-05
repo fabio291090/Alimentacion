@@ -8,7 +8,6 @@ import {
   INGREDIENTES_SUGERIDOS,
   PLATOS_PROPUESTOS,
   RECETARIO,
-  SECCIONES,
   borrarPlato,
   capitalizar,
   escucharIngredientes,
@@ -18,6 +17,7 @@ import {
   normalizar,
   porNombre,
   useDatos,
+  useSecciones,
 } from '../datos/index.js'
 
 // Platos conocidos para sugerir ingredientes al escribir el nombre.
@@ -506,6 +506,7 @@ function HojaIdea({ receta, alUsar, alCerrar }) {
 
 // Nombre, sección de Mercadona y «Siempre en casa» de un ingrediente.
 function HojaIngrediente({ ingrediente, nuevo, alGuardar, alCerrar }) {
+  const secciones = useSecciones()
   const [nombre, setNombre] = useState(ingrediente.nombre)
   const [seccion, setSeccion] = useState(ingrediente.seccion ?? '')
   const [casa, setCasa] = useState(!!ingrediente.siempreEnCasa)
@@ -557,7 +558,7 @@ function HojaIngrediente({ ingrediente, nuevo, alGuardar, alCerrar }) {
             onChange={(e) => { setSeccion(e.target.value); setAviso('') }}
           >
             <option value="" disabled>Elige una sección</option>
-            {SECCIONES.map((s) => <option key={s} value={s}>{s}</option>)}
+            {secciones.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <label htmlFor="seccion-ing">Sección de Mercadona</label>
           <Icono nombre="expand_more" clase="campo-flecha" />

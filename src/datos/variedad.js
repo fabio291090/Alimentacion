@@ -1,12 +1,13 @@
 // Resumen de variedad de la semana: sale de la semana, los platos (y sus
 // etiquetas) y los ingredientes, como la lista de la compra (lista.js).
-import { DIAS, ETIQUETAS, GRUPOS, MOMENTOS, SECCIONES, idsDelHueco } from './catalogo.js'
+import { DIAS, ETIQUETAS, GRUPOS, MOMENTOS, idsDelHueco } from './catalogo.js'
 import { FRUTA_TEMPORADA, OTRAS_FRUTAS } from './temporada.js'
 import { normalizar } from './texto.js'
 
-const SECCION_VERDURA = SECCIONES[0] // «Fruta y verdura»
-// Están en «Fruta y verdura» pero no cuentan como verdura.
-const NO_VERDURA = [...new Set([...FRUTA_TEMPORADA.flat(), ...OTRAS_FRUTAS, 'Patata', 'Boniato'])]
+const SECCION_VERDURA = 'Fruta y verdura'
+// Están en «Fruta y verdura» pero no cuentan como verdura (los huevos
+// también están ahí en el Mercadona de Fabio).
+const NO_VERDURA = [...new Set([...FRUTA_TEMPORADA.flat(), ...OTRAS_FRUTAS, 'Patata', 'Boniato', 'Huevo', 'Claras'])]
   .map(normalizar)
 
 // «Limones» empieza por «limon»: se compara la primera palabra sin tildes.

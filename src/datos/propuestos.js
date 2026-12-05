@@ -4,6 +4,8 @@
 // añadirlos. Un ingrediente que ya existe (mismo nombre sin tildes ni
 // mayúsculas) se reutiliza; si no, se crea en su sección.
 
+import { seccionNueva } from './secciones.js'
+
 const FRUTA = 'Fruta y verdura'
 const PAN = 'Panadería y pastelería'
 const HUEVOS = 'Huevos, leche y mantequilla'
@@ -102,7 +104,7 @@ const LISTA = [
 
 const ing = (nombre) => {
   const [seccion, siempreEnCasa = false] = INGREDIENTES[nombre]
-  return { nombre, seccion, siempreEnCasa }
+  return { nombre, seccion: seccionNueva(nombre, seccion), siempreEnCasa }
 }
 
 export const PLATOS_PROPUESTOS = LISTA.map(([nombre, tipo, etiquetas, si, quiza]) => ({

@@ -2,6 +2,7 @@
 // Mercadona, así no hay que elegirla) y etiquetas que se ponen solas al
 // añadir un ingrediente a un plato.
 import { INGREDIENTES_INICIALES } from './iniciales.js'
+import { seccionNueva } from './secciones.js'
 import { normalizar } from './texto.js'
 
 const FRUTA = 'Fruta y verdura'
@@ -69,7 +70,7 @@ const vistos = new Set()
 export const INGREDIENTES_SUGERIDOS = [
   ...INGREDIENTES_INICIALES,
   ...Object.entries(MAS).flatMap(([seccion, nombres]) =>
-    nombres.map((nombre) => ({ nombre, seccion, siempreEnCasa: false }))),
+    nombres.map((nombre) => ({ nombre, seccion: seccionNueva(nombre, seccion), siempreEnCasa: false }))),
 ].filter((i) => {
   const k = normalizar(i.nombre)
   if (vistos.has(k)) return false

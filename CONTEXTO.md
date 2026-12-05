@@ -74,6 +74,8 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
                              para los dos)
   congelador-repaso/estado   {hasta: 'AAAA-MM-DD'} último día repasado
   ajustes/secciones          {nombre sin tildes: sección} aprendidas al importar
+  ajustes/recorrido          {secciones: [nombres en orden]} («Otros» va siempre
+                             al final); si no existe, las de SECCIONES
   compra/{clave}             clave = ingredienteId o uuid si es extra;
                              marcado, marcadoPor (uid), extra, nombre, seccion
 ```
@@ -88,11 +90,13 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
 - Al entrar se busca el hogar con `miembros array-contains uid`; si no hay,
   se mira `invitados array-contains email`; si tampoco, se crea uno.
 
-Secciones de Mercadona (orden por defecto, editable más adelante): Fruta y
-verdura; Panadería y pastelería; Huevos, leche y mantequilla; Charcutería y
-quesos; Marisco y pescado; Congelados; Conservas, caldos y cremas; Arroz,
-legumbres y pasta; Aceite, especias y salsas; Cereales y galletas; Postres y
-yogures; Agua y refrescos; Limpieza y hogar; Otros.
+Secciones de Mercadona (5-dic-2026, recorrido de Fabio; editables en
+«Secciones del súper»): Bebé y cuidado personal; Yogures y postres; Café e
+infusiones; Horno; Limpieza y hogar; Leche, cereales y galletas (también
+sal, azúcar, harina, chocolate); Bebidas; Despensa (pasta, arroz,
+legumbres, frutos secos, salsas, conservas); Aceite y aperitivos; Especias;
+Congelados; Fruta y verdura (también huevos); Pescadería; Carne,
+charcutería y quesos; Preparados y vegetal (tofu, seitán, hummus); Otros.
 
 ## Diseño (cerrado el 30-nov-2026, detalle en `docs/DISENO_ANALISIS.md`)
 Tokens (claro / oscuro):
@@ -372,6 +376,22 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   (`leerLista`, `seccionConocida` en `datos/compraTexto.js`, sin fijarse en
   el plural): casilla por cosa y sección; la que se elige se guarda con
   `aprenderSeccion`. Compartir solo funciona con la app instalada (Android).
+- Secciones nuevas (5-dic-2026): `SECCIONES` en `catalogo.js` es el orden
+  por defecto; `datos/secciones.js` pasa las 14 antiguas a las nuevas
+  (`seccionNueva(nombre, seccion)`, con reglas por nombre: huevos, tofu,
+  aceite, café, cosmética…). Las listas fijas (iniciales, sugeridos,
+  propuestos, demo) siguen escritas con las antiguas y pasan por ahí.
+  `migrarSecciones()` (firebase.js, al entrar con conexión) lo hace una vez
+  con lo guardado y crea `ajustes/recorrido`. Las pantallas usan
+  `useSecciones()` y `porSecciones(cosas, orden)`. Pantalla
+  `Secciones.jsx` (capa en `App.jsx`, enlace «Cambiar secciones y
+  productos» al pie de Compra): renombrar, subir/bajar, añadir y borrar
+  (`moverSeccion` pasa lo suyo a la nueva o a «Otros») y «Productos»
+  (ingredientes, aprendidos y extras sueltos; `cambiarSeccionExtra`).
+  Variedad no cuenta los huevos como verdura.
+- Botón «Alexa» junto a «Añadir algo más…» (solo Android): enlace
+  `intent:` que abre la app de Alexa (`com.amazon.dee.app`) o su ficha en
+  Play.
 
 ## Siguiente paso
 Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el

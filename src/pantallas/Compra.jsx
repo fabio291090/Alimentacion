@@ -6,17 +6,24 @@ import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import useContar from '../componentes/useContar.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  SECCIONES, anadirExtra, aprenderSeccion, capitalizar, escucharHogar, escucharPlanes, escucharSecciones, leerLista,
+  anadirExtra, aprenderSeccion, capitalizar, escucharHogar, escucharPlanes, escucharSecciones, leerLista,
   leerTextoDeImagen, lineasDeCaptura, tomarImagenCompartida, escucharIngredientes, marcar, normalizar, nuevaCompra,
-  porSecciones, useDatos, useListaCompra,
+  porSecciones, useDatos, useListaCompra, useSecciones,
 } from '../datos/index.js'
 
-export default function Compra({ alAbrirHogar, alIrA }) {
+// Abre la app de Alexa (en Android); si no está instalada, su ficha en Play.
+const ALEXA = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;'
+  + 'package=com.amazon.dee.app;S.browser_fallback_url='
+  + encodeURIComponent('https://play.google.com/store/apps/details?id=com.amazon.dee.app') + ';end'
+const esAndroid = /android/i.test(navigator.userAgent)
+
+export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
   // Con dos semanas que se alternan se elige para cuál es la compra.
   const planes = useDatos(escucharPlanes)
   const dos = !!planes?.ajustes?.dosSemanas
   const [cual, setCual] = useState('actual')
   const lista = useListaCompra(dos ? cual : 'actual')
+  const secciones = useSecciones()
   const hogar = useDatos(escucharHogar)
   // 'anadir' | 'nueva' | { tipo: 'leyendo', imagen } | { tipo: 'importar', lineas } | null
   const [hoja, setHoja] = useState(null)
@@ -108,12 +115,17 @@ export default function Compra({ alAbrirHogar, alIrA }) {
       <>
         <Progreso hechos={enCarro.length} total={cosas.length} />
 
-        <button type="button" className="anadir pulsable" onClick={() => setHoja('anadir')}>
-          <Icono nombre="add" />
-          Añadir algo más…
-        </button>
+        <div className="anadir-fila">
+          <button type="button" className="anadir pulsable" onClick={() => setHoja('anadir')}>
+            <Icono nombre="add" />
+            Añadir algo más…
+          </button>
+          {esAndroid && (
+            <a className="anadir anadir-alexa pulsable" href={ALEXA} aria-label="Abrir la lista en Alexa">Alexa</a>
+          )}
+        </div>
 
-        {porSecciones(pendientes).map(({ seccion, cosas: delGrupo }) => (
+        {porSecciones(pendientes, secciones).map(({ seccion, cosas: delGrupo }) => (
           <section key={seccion} aria-label={seccion}>
             <h2 className="seccion-t seccion-t-num">
               <span>{seccion}</span>
@@ -138,6 +150,9 @@ export default function Compra({ alAbrirHogar, alIrA }) {
             No se apuntan porque están siempre en casa: {lista.enCasa.join(', ').toLocaleLowerCase('es')}.
           </p>
         )}
+        <button type="button" className="enlace secciones-enlace" onClick={alAbrirSecciones}>
+          Cambiar secciones y productos
+        </button>
       </>
     )
   }
@@ -292,6 +307,7 @@ function Cosa({ cosa, hogar, salta, sale, alPulsar }) {
 // captura (la lista de Alexa). Las dos últimas pasan por HojaImportar.
 function HojaExtra({ alImportar, alFoto, alCerrar }) {
   const ingredientes = useDatos(escucharIngredientes)
+  const secciones = useSecciones()
   // 'una' | 'lista' | 'foto'
   const [modo, setModo] = useState('una')
   const [pegado, setPegado] = useState('')
@@ -396,7 +412,7 @@ function HojaExtra({ alImportar, alFoto, alCerrar }) {
         </div>
         <div className="campo">
           <select id="seccion-extra" value={seccion} onChange={(e) => setSeccionElegida(e.target.value)}>
-            {SECCIONES.map((s) => <option key={s} value={s}>{s}</option>)}
+            {secciones.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <label htmlFor="seccion-extra">Sección de Mercadona</label>
           <Icono nombre="expand_more" clase="campo-flecha" />
@@ -447,6 +463,7 @@ function HojaLeyendo({ imagen, alLeer, alCerrar }) {
 function HojaImportar({ lineas, deFoto, enLista, alCerrar }) {
   const ingredientes = useDatos(escucharIngredientes)
   const aprendidas = useDatos(escucharSecciones)
+  const listaSecciones = useSecciones()
   // Lo aprendido se guarda al pulsar «Añadir», cuando la hoja ya se cierra.
   const cosas = ingredientes && aprendidas ? leerLista(lineas, ingredientes, aprendidas, enLista) : null
   const [quitadas, setQuitadas] = useState(() => new Set())
@@ -526,7 +543,7 @@ function HojaImportar({ lineas, deFoto, enLista, alCerrar }) {
                 onChange={(e) => { setSecciones((s) => ({ ...s, [c.nombre]: e.target.value })); setAviso('') }}
               >
                 <option value="" disabled>¿Sección?</option>
-                {SECCIONES.map((s) => <option key={s} value={s}>{s}</option>)}
+                {listaSecciones.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             )}
           </div>

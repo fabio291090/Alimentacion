@@ -15,6 +15,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   initializeFirestore,
   limit,
@@ -28,7 +29,8 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { DIAS, fechaLocal, idsDelHueco, quitarDelHueco, semanaDe, sumarDias } from './catalogo.js'
+import { DIAS, SECCIONES, fechaLocal, idsDelHueco, quitarDelHueco, semanaDe, sumarDias } from './catalogo.js'
+import { seccionNueva } from './secciones.js'
 import { consumidos } from './congelador.js'
 import { normalizar } from './texto.js'
 import { olvidarCuentaGoogle } from './google.js'
@@ -122,6 +124,7 @@ export function observarSesion(aviso) {
       usuario = { uid: u.uid, nombre: u.displayName ?? '', email: (u.email ?? '').toLowerCase(), hogarId }
       aviso({ ...usuario })
       repasarCongelador()
+      migrarSecciones()
     } catch (error) {
       console.error('No se pudo abrir el hogar', error)
       usuario = null
@@ -251,6 +254,9 @@ export async function anadirExtra({ nombre, seccion }) {
   }))
   return clave
 }
+export async function cambiarSeccionExtra(clave, seccion) {
+  escribir(setDoc(doc(db, ruta('compra', clave)), { seccion }, { merge: true }))
+}
 export async function nuevaCompra() {
   const s = await getDocs(collection(db, ruta('compra')))
   const batch = writeBatch(db)
@@ -267,6 +273,62 @@ export function escucharSecciones(aviso) {
 }
 export async function aprenderSeccion(nombre, seccion) {
   escribir(setDoc(doc(db, ruta('ajustes', 'secciones')), { [normalizar(nombre)]: seccion }, { merge: true }))
+}
+
+// ===== Secciones del recorrido (ajustes/recorrido: { secciones: [nombres] }) =====
+// null si el hogar aún no tiene las suyas (se usan las de SECCIONES).
+export function escucharRecorrido(aviso) {
+  return onSnapshot(doc(db, ruta('ajustes', 'recorrido')), (d) => aviso(d.exists() ? d.data().secciones ?? null : null))
+}
+export async function guardarRecorrido(secciones) {
+  escribir(setDoc(doc(db, ruta('ajustes', 'recorrido')), { secciones }, { merge: true }))
+}
+// Todo lo que está en la sección `vieja` pasa a `nueva` (al renombrar o
+// borrar una sección): ingredientes, extras de la compra y lo aprendido.
+export async function moverSeccion(vieja, nueva) {
+  const batch = writeBatch(db)
+  ;(await getDocs(collection(db, ruta('ingredientes')))).forEach((d) => {
+    if (d.data().seccion === vieja) batch.update(d.ref, { seccion: nueva })
+  })
+  ;(await getDocs(collection(db, ruta('compra')))).forEach((d) => {
+    if (d.data().extra && d.data().seccion === vieja) batch.update(d.ref, { seccion: nueva })
+  })
+  const refAprendidas = doc(db, ruta('ajustes', 'secciones'))
+  const aprendidas = (await getDoc(refAprendidas)).data() ?? {}
+  const cambios = Object.fromEntries(Object.entries(aprendidas).filter(([, s]) => s === vieja).map(([k]) => [k, nueva]))
+  if (Object.keys(cambios).length) batch.set(refAprendidas, cambios, { merge: true })
+  escribir(batch.commit())
+}
+
+// Una vez por hogar (5-dic-2026): pasa ingredientes, extras y lo aprendido
+// de las secciones antiguas a las del recorrido y crea ajustes/recorrido.
+// Sin conexión no hace nada: se intenta al volver a entrar.
+async function migrarSecciones() {
+  if (!navigator.onLine || !usuario) return
+  try {
+    const refRecorrido = doc(db, ruta('ajustes', 'recorrido'))
+    if ((await getDoc(refRecorrido)).exists()) return
+    const batch = writeBatch(db)
+    ;(await getDocs(collection(db, ruta('ingredientes')))).forEach((d) => {
+      const { nombre, seccion } = d.data()
+      const nueva = seccionNueva(nombre, seccion)
+      if (nueva !== seccion) batch.update(d.ref, { seccion: nueva })
+    })
+    ;(await getDocs(collection(db, ruta('compra')))).forEach((d) => {
+      const { extra, nombre, seccion } = d.data()
+      const nueva = extra ? seccionNueva(nombre, seccion) : seccion
+      if (nueva !== seccion) batch.update(d.ref, { seccion: nueva })
+    })
+    const refAprendidas = doc(db, ruta('ajustes', 'secciones'))
+    const aprendidas = (await getDoc(refAprendidas)).data()
+    if (aprendidas) {
+      batch.set(refAprendidas, Object.fromEntries(Object.entries(aprendidas).map(([k, s]) => [k, seccionNueva(k, s)])))
+    }
+    batch.set(refRecorrido, { secciones: SECCIONES })
+    await batch.commit()
+  } catch (error) {
+    console.error('No se pudieron pasar las secciones nuevas', error)
+  }
 }
 
 // ===== Congelador (docs/CONGELADOR_DATOS.md) =====

@@ -1,7 +1,8 @@
 // Modo demo: todo en memoria, con los platos de ejemplo del prototipo.
 // Se pierde al recargar. Misma forma que tendrá Firestore (ver CONTEXTO.md).
 import { normalizar } from './texto.js'
-import { DIAS, SECCIONES, fechaLocal, quitarDelHueco, sumarDias } from './catalogo.js'
+import { DIAS, fechaLocal, quitarDelHueco, sumarDias } from './catalogo.js'
+import { SECCIONES_ANTIGUAS, seccionNueva } from './secciones.js'
 
 const id = () => crypto.randomUUID()
 
@@ -57,7 +58,7 @@ function crearDatos() {
   const ingId = Object.fromEntries(Object.keys(ING).map((k) => [k, id()]))
   const ingredientes = new Map(Object.entries(ING).map(([k, [nombre, s, casa]]) => [
     ingId[k],
-    { id: ingId[k], nombre, seccion: SECCIONES[s], siempreEnCasa: !!casa },
+    { id: ingId[k], nombre, seccion: seccionNueva(nombre, SECCIONES_ANTIGUAS[s]), siempreEnCasa: !!casa },
   ]))
   const platoId = Object.fromEntries(PLATOS.map(([k]) => [k, id()]))
   const platos = new Map(PLATOS.map(([k, nombre, tipo, etiquetas, ings]) => [
@@ -82,7 +83,7 @@ function crearDatos() {
   }))
   const extra = (nombre, s, marcadoPor = null) => {
     const clave = id()
-    return [clave, { clave, extra: true, nombre, seccion: SECCIONES[s], marcado: !!marcadoPor, marcadoPor }]
+    return [clave, { clave, extra: true, nombre, seccion: seccionNueva(nombre, SECCIONES_ANTIGUAS[s]), marcado: !!marcadoPor, marcadoPor }]
   }
   const marca = (k, por) => [ingId[k], { clave: ingId[k], extra: false, marcado: true, marcadoPor: por.uid }]
   const compra = new Map([
@@ -103,7 +104,7 @@ function crearDatos() {
     return [clave, { id: clave, platoId: platoId[k], nombre: p[1], fecha: sumarDias(hoy, -dias), origen: null }]
   }))
   const semana2 = Object.fromEntries(DIAS.map(({ clave }) => [clave, { comida: null, cena: null }]))
-  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, secciones: {}, compra, congelador }
+  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, secciones: {}, recorrido: null, compra, congelador }
 }
 
 const datos = crearDatos()
@@ -111,7 +112,7 @@ const datos = crearDatos()
 // ===== Avisos a quien escucha (como onSnapshot de Firestore) =====
 const oyentes = {
   sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(),
-  semana2: new Set(), ajustes: new Set(), secciones: new Set(),
+  semana2: new Set(), ajustes: new Set(), secciones: new Set(), recorrido: new Set(),
   compra: new Set(), congelador: new Set(),
 }
 const foto = {
@@ -123,6 +124,7 @@ const foto = {
   semana2: () => structuredClone(datos.semana2),
   ajustes: () => ({ ...datos.ajustes }),
   secciones: () => ({ ...datos.secciones }),
+  recorrido: () => (datos.recorrido ? [...datos.recorrido] : null),
   compra: () => structuredClone([...datos.compra.values()]),
   congelador: () => structuredClone([...datos.congelador.values()]),
 }
@@ -197,6 +199,19 @@ export async function guardarSemana(semana, plan) {
 }
 export const escucharAjustes = (aviso) => escuchar('ajustes', aviso)
 export const escucharSecciones = (aviso) => escuchar('secciones', aviso)
+export const escucharRecorrido = (aviso) => escuchar('recorrido', aviso)
+export async function guardarRecorrido(secciones) {
+  datos.recorrido = [...secciones]
+  avisar('recorrido')
+}
+export async function moverSeccion(vieja, nueva) {
+  for (const i of datos.ingredientes.values()) if (i.seccion === vieja) i.seccion = nueva
+  for (const c of datos.compra.values()) if (c.extra && c.seccion === vieja) c.seccion = nueva
+  for (const [k, s] of Object.entries(datos.secciones)) if (s === vieja) datos.secciones[k] = nueva
+  avisar('ingredientes')
+  avisar('compra')
+  avisar('secciones')
+}
 export async function aprenderSeccion(nombre, seccion) {
   datos.secciones = { ...datos.secciones, [normalizar(nombre)]: seccion }
   avisar('secciones')
@@ -218,6 +233,11 @@ export async function anadirExtra({ nombre, seccion }) {
   datos.compra.set(clave, { clave, extra: true, nombre, seccion, marcado: false, marcadoPor: null })
   avisar('compra')
   return clave
+}
+export async function cambiarSeccionExtra(clave, seccion) {
+  const c = datos.compra.get(clave)
+  if (c) c.seccion = seccion
+  avisar('compra')
 }
 export async function nuevaCompra() {
   for (const [clave, c] of datos.compra) {

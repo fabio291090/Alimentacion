@@ -4,7 +4,7 @@ import { useDatos } from './useDatos.js'
 import { calcularLista } from './lista.js'
 import { calcularVariedad } from './variedad.js'
 import { repartir } from './congelador.js'
-import { fechaLocal, semanaDe, sumarDias } from './catalogo.js'
+import { SECCIONES, fechaLocal, semanaDe, sumarDias } from './catalogo.js'
 import { GOOGLE_CLIENT_ID } from './google.js'
 import { capitalizar, normalizar } from './texto.js'
 
@@ -31,6 +31,9 @@ export const {
   escucharCongelador,
   escucharSecciones,
   aprenderSeccion,
+  guardarRecorrido,
+  moverSeccion,
+  cambiarSeccionExtra,
   anadirAlCongelador,
   quitarDelCongelador,
 } = fuente
@@ -81,6 +84,16 @@ export { leerTextoDeImagen, lineasDeCaptura } from './leerImagen.js'
 export { tomarImagenCompartida, vieneDeCompartir } from './compartir.js'
 export { calcularLista, porSecciones } from './lista.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
+
+// Secciones del recorrido del hogar, en orden, con «Otros» siempre al final.
+// Mientras no llegan (o si el hogar no tiene las suyas), las de SECCIONES.
+export const escucharRecorrido = (aviso) => fuente.escucharRecorrido((lista) => {
+  const propias = (lista ?? SECCIONES).filter((s) => s !== 'Otros')
+  aviso([...propias, 'Otros'])
+})
+export function useSecciones() {
+  return useDatos(escucharRecorrido) ?? SECCIONES
+}
 
 // Las dos semanas y cuál toca: { ajustes, semana, semana2, actual,
 // siguiente } (actual y siguiente: 'semana' o 'semana2'; iguales con una

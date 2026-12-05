@@ -10,6 +10,7 @@ import Variedad from './pantallas/Variedad.jsx'
 import Entrar from './pantallas/Entrar.jsx'
 import Hogar from './pantallas/Hogar.jsx'
 import Congelador from './pantallas/Congelador.jsx'
+import Secciones from './pantallas/Secciones.jsx'
 import EditarPlato from './pantallas/EditarPlato.jsx'
 
 const PANTALLAS = { semana: Semana, platos: Platos, compra: Compra, variedad: Variedad }
@@ -23,6 +24,7 @@ export default function App() {
   const [pantalla, setPantalla] = useState('semana')
   const [verHogar, setVerHogar] = useState(false)
   const [verCongelador, setVerCongelador] = useState(false)
+  const [verSecciones, setVerSecciones] = useState(false)
   // { plato } mientras se edita uno (plato null si es nuevo).
   const [editando, setEditando] = useState(null)
   // Sube cada vez que se pulsa Atrás en Editar plato (pregunta si hay cambios).
@@ -30,7 +32,7 @@ export default function App() {
   // Hacia dónde entra la pestaña nueva al deslizar (para la animación).
   const [direccion, setDireccion] = useState('')
   const toque = useRef(null)
-  const capa = verHogar ? 'hogar' : verCongelador ? 'congelador' : editando ? 'editar' : null
+  const capa = verHogar ? 'hogar' : verCongelador ? 'congelador' : verSecciones ? 'secciones' : editando ? 'editar' : null
 
   // Botón Atrás de Android (y del navegador), como en Contabilidapp: cada
   // pantalla deja una entrada en el historial para que Atrás no salga.
@@ -63,6 +65,7 @@ export default function App() {
       setDireccion('')
       setVerHogar(false)
       setVerCongelador(false)
+      setVerSecciones(false)
       setPantalla(destino.pantalla)
     }
     window.addEventListener('popstate', alVolver)
@@ -162,6 +165,14 @@ export default function App() {
     )
   }
 
+  if (verSecciones) {
+    return (
+      <div className="app app-sin-barra">
+        <Secciones alVolver={() => setVerSecciones(false)} />
+      </div>
+    )
+  }
+
   if (verHogar) {
     return (
       <div className="app app-sin-barra">
@@ -190,6 +201,7 @@ export default function App() {
         <Pantalla
           alAbrirHogar={() => setVerHogar(true)}
           alAbrirCongelador={() => setVerCongelador(true)}
+          alAbrirSecciones={() => setVerSecciones(true)}
           alEditarPlato={(plato) => {
             setAtrasEditar(0) // si no, el editor nuevo se cerraría solo
             setEditando({ plato })

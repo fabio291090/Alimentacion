@@ -1,7 +1,10 @@
 // Ingredientes con los que empieza el hogar (lista de Fabio, 30-nov-2026).
-// Cada sección es una de SECCIONES (catalogo.js). «Siempre en casa» solo en
+// Las secciones están escritas con las antiguas y pasan por seccionNueva()
+// (secciones.js). «Siempre en casa» solo en
 // aceite y sal; el resto se cambia desde la app si hace falta.
 // Se cargan con cargarIngredientesIniciales() (cargarIniciales.js).
+
+import { seccionNueva } from './secciones.js'
 
 const FRUTA = 'Fruta y verdura'
 const PAN = 'Panadería y pastelería'
@@ -51,7 +54,7 @@ const SIEMPRE_EN_CASA = new Set(['Aceite de oliva virgen extra', 'Sal yodada'])
 export const INGREDIENTES_INICIALES = Object.entries(POR_SECCION).flatMap(
   ([seccion, nombres]) => nombres.map((nombre) => ({
     nombre,
-    seccion,
+    seccion: seccionNueva(nombre, seccion),
     siempreEnCasa: SIEMPRE_EN_CASA.has(nombre),
   })),
 )

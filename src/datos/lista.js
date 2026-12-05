@@ -59,10 +59,10 @@ export function calcularLista(plan, platos, ingredientes, compra) {
   return { cosas: [...cosas.values()], enCasa: [...enCasa].sort((a, b) => a.localeCompare(b, 'es')) }
 }
 
-// Agrupa por sección de Mercadona en el orden del recorrido.
-// Una sección desconocida (o vacía) va a «Otros».
-export function porSecciones(cosas) {
-  const grupos = new Map(SECCIONES.map((s) => [s, []]))
+// Agrupa por sección de Mercadona en el orden del recorrido (`orden`, las
+// del hogar). Una sección desconocida (o vacía) va a «Otros».
+export function porSecciones(cosas, orden = SECCIONES) {
+  const grupos = new Map([...orden, 'Otros'].map((s) => [s, []]))
   for (const c of cosas) (grupos.get(c.seccion) ?? grupos.get('Otros')).push(c)
   return [...grupos]
     .filter(([, lista]) => lista.length)

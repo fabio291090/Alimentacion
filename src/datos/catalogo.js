@@ -14,19 +14,21 @@ export const MOMENTOS = ['comida', 'cena']
 
 // Orden del recorrido por el súper (editable más adelante).
 export const SECCIONES = [
-  'Fruta y verdura',
-  'Panadería y pastelería',
-  'Huevos, leche y mantequilla',
-  'Charcutería y quesos',
-  'Marisco y pescado',
-  'Congelados',
-  'Conservas, caldos y cremas',
-  'Arroz, legumbres y pasta',
-  'Aceite, especias y salsas',
-  'Cereales y galletas',
-  'Postres y yogures',
-  'Agua y refrescos',
+  'Bebé y cuidado personal',
+  'Yogures y postres',
+  'Café e infusiones',
+  'Horno',
   'Limpieza y hogar',
+  'Leche, cereales y galletas',
+  'Bebidas',
+  'Despensa',
+  'Aceite y aperitivos',
+  'Especias',
+  'Congelados',
+  'Fruta y verdura',
+  'Pescadería',
+  'Carne, charcutería y quesos',
+  'Preparados y vegetal',
   'Otros',
 ]
 

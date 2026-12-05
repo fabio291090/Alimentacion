@@ -2368,3 +2368,36 @@ a.boton {
   border-color: var(--aviso);
   color: var(--aviso);
 }
+
+/* «Añadir algo más…» con el botón de Alexa al lado (Compra) */
+.anadir-fila {
+  display: flex;
+  gap: var(--e-2);
+}
+
+.anadir-fila .anadir {
+  flex: 1;
+}
+
+.anadir-fila .anadir-alexa {
+  flex: 0 0 auto;
+  width: auto;
+  justify-content: center;
+  color: var(--principal);
+  font-weight: var(--peso-fuerte);
+  text-decoration: none;
+}
+
+.secciones-enlace {
+  margin-top: var(--e-3);
+}
+
+/* Secciones del súper */
+.icono-arriba {
+  transform: rotate(180deg);
+}
+
+.icono-btn:disabled {
+  opacity: var(--opacidad-asa);
+  cursor: default;
+}
