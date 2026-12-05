@@ -12,7 +12,9 @@ import {
 } from '../datos/index.js'
 
 // Abre la app de Alexa (en Android); si no está instalada, su ficha en Play.
-const ALEXA = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;'
+// Chrome solo abre apps con enlaces «navegables»: el de alexa.amazon.com lo
+// acepta la app de Alexa (el de MAIN/LAUNCHER acababa siempre en Play).
+const ALEXA = 'intent://alexa.amazon.com/spa/index.html#Intent;scheme=https;'
   + 'package=com.amazon.dee.app;S.browser_fallback_url='
   + encodeURIComponent('https://play.google.com/store/apps/details?id=com.amazon.dee.app') + ';end'
 const esAndroid = /android/i.test(navigator.userAgent)

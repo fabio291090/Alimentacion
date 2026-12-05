@@ -389,7 +389,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   (ingredientes, aprendidos y extras sueltos; `cambiarSeccionExtra`).
   Variedad no cuenta los huevos como verdura.
 - Botón «Alexa» junto a «Añadir algo más…» (solo Android): enlace
-  `intent:` que abre la app de Alexa (`com.amazon.dee.app`) o su ficha en
+  `intent://alexa.amazon.com` (navegable: el de MAIN/LAUNCHER Chrome lo mandaba a Play) que abre la app de Alexa (`com.amazon.dee.app`) o su ficha en
   Play.
 
 ## Siguiente paso
