@@ -7,6 +7,8 @@ import { repartir } from './congelador.js'
 import { SECCIONES, fechaLocal, semanaDe, sumarDias } from './catalogo.js'
 import { GOOGLE_CLIENT_ID } from './google.js'
 import { capitalizar, normalizar } from './texto.js'
+import { cantidadSugerida, proponerCantidades } from './cantidadesSugeridas.js'
+import { leerCantidad } from './cantidades.js'
 
 const fuente = import.meta.env.VITE_FIREBASE_API_KEY
   ? await import('./firebase.js')
@@ -48,6 +50,7 @@ export const anadirExtra = (extra) => fuente.anadirExtra({ ...extra, nombre: cap
 // Añade los platos propuestos revisados: `lista` = [{ nombre, tipo, etiquetas,
 // ingredientes: [{ nombre, seccion, siempreEnCasa }] }]. Reutiliza los
 // ingredientes que ya existen (`existentes`) por su nombre sin tildes.
+// Cada ingrediente lleva una cantidad orientativa para 4 raciones.
 export async function anadirPlatos(lista, existentes) {
   const porNombre = new Map(existentes.map((i) => [normalizar(i.nombre), i.id]))
   for (const p of lista) {
@@ -58,12 +61,34 @@ export async function anadirPlatos(lista, existentes) {
       if (!ingId) {
         ingId = crypto.randomUUID()
         porNombre.set(clave, ingId)
-        await guardarIngrediente({ id: ingId, ...ing })
+        const medida = leerCantidad(cantidadSugerida(ing))?.medida
+        await guardarIngrediente({ id: ingId, ...ing, ...(medida && { medida }) })
       }
-      ingredientes.push({ ingredienteId: ingId, nota: '' })
+      ingredientes.push({ ingredienteId: ingId, nota: '', cantidad: cantidadSugerida(ing, p.nombre) })
     }
     await guardarPlato({ id: crypto.randomUUID(), nombre: p.nombre, tipo: p.tipo, etiquetas: p.etiquetas, ingredientes })
   }
+}
+
+// Pone las cantidades de `proponerCantidades` (solo las que estaban vacías) y
+// apunta cómo se cuenta cada ingrediente que aún no lo tenía.
+export { proponerCantidades }
+export async function ponerCantidadesSugeridas(propuesta, ingredientes) {
+  const porId = new Map(ingredientes.map((i) => [i.id, i]))
+  const medidas = new Map()
+  for (const { plato, cambios } of propuesta) {
+    const nueva = new Map(cambios.map((c) => [c.ingredienteId, c.cantidad]))
+    await guardarPlato({
+      ...plato,
+      ingredientes: plato.ingredientes.map((i) =>
+        !i.cantidad?.trim() && nueva.has(i.ingredienteId) ? { ...i, cantidad: nueva.get(i.ingredienteId) } : i),
+    })
+    for (const c of cambios) {
+      const medida = leerCantidad(c.cantidad)?.medida
+      if (medida && !porId.get(c.ingredienteId)?.medida && !medidas.has(c.ingredienteId)) medidas.set(c.ingredienteId, medida)
+    }
+  }
+  for (const [id, medida] of medidas) await guardarIngrediente({ ...porId.get(id), medida })
 }
 
 export {

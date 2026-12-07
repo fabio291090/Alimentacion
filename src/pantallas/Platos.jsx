@@ -5,7 +5,7 @@ import Icono from '../componentes/Icono.jsx'
 import { vibrar } from '../componentes/vibrar.js'
 import {
   ETIQUETAS, GRUPOS, PLATOS_PROPUESTOS, RECETARIO, anadirPlatos, escucharIngredientes, escucharPlatos, normalizar,
-  porNombre, useDatos,
+  ponerCantidadesSugeridas, porNombre, proponerCantidades, useDatos,
 } from '../datos/index.js'
 
 // Platos propuestos que se dejaron sin añadir en este móvil.
@@ -36,10 +36,13 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   const [descartados, setDescartados] = useState(leerDescartados)
   const [revisando, setRevisando] = useState(false)
   const [viendoIdeas, setViendoIdeas] = useState(false)
+  const [viendoCantidades, setViendoCantidades] = useState(false)
   const yaEstan = new Set((platos ?? []).map((p) => normalizar(p.nombre)))
   const propuestos = PLATOS_PROPUESTOS.filter((p) =>
     !yaEstan.has(normalizar(p.nombre)) && !descartados.has(p.nombre))
   const ideas = RECETARIO.filter((p) => !yaEstan.has(normalizar(p.nombre)))
+  const sinCantidad = platos && ingredientes ? proponerCantidades(platos, ingredientes) : []
+  const huecos = sinCantidad.reduce((n, p) => n + p.cambios.length, 0)
 
   let cuerpo
   if (platos === undefined) {
@@ -97,6 +100,16 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
             <span className="fila-txt">
               <span className="fila-nombre">{propuestos.length} platos propuestos</span>
               <span className="fila-sec">Revisa sus ingredientes y añádelos</span>
+            </span>
+            <Icono nombre="chevron_right" />
+          </button>
+        )}
+        {huecos > 0 && (
+          <button type="button" className="propuestos-aviso pulsable" onClick={() => setViendoCantidades(true)}>
+            <span className="propuestos-ico" aria-hidden="true"><Icono nombre="add" /></span>
+            <span className="fila-txt">
+              <span className="fila-nombre">{huecos} ingredientes sin cantidad</span>
+              <span className="fila-sec">Poner una orientativa para 4 raciones</span>
             </span>
             <Icono nombre="chevron_right" />
           </button>
@@ -189,6 +202,18 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
           alCerrar={() => setRevisando(false)}
         />
       )}
+      {viendoCantidades && (
+        <HojaCantidades
+          propuesta={sinCantidad}
+          huecos={huecos}
+          alPoner={() => {
+            vibrar()
+            ponerCantidadesSugeridas(sinCantidad, ingredientes)
+            setViendoCantidades(false)
+          }}
+          alCerrar={() => setViendoCantidades(false)}
+        />
+      )}
       {viendoIdeas && (
         <HojaPropuestos
           ideas
@@ -201,6 +226,43 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
         />
       )}
     </>
+  )
+}
+
+// Cantidades orientativas para los ingredientes que no la tienen, plato a
+// plato, antes de ponerlas. Las que ya tienen cantidad no se tocan.
+function HojaCantidades({ propuesta, huecos, alPoner, alCerrar }) {
+  return (
+    <Hoja
+      titulo="Cantidades para 4 raciones"
+      alCerrar={alCerrar}
+      pie={(
+        <div className="pie-dos">
+          <button type="button" className="boton boton-sec pulsable" onClick={alCerrar}>Ahora no</button>
+          <button type="button" className="boton pulsable" onClick={alPoner}>
+            <Icono nombre="check" />
+            Poner {huecos}
+          </button>
+        </div>
+      )}
+    >
+      <p className="nota-texto hoja-texto">
+        Son orientativas: luego se cambian en cada plato. Las que ya tienen cantidad no se tocan.
+      </p>
+      {[...propuesta].sort((a, b) => porNombre(a.plato, b.plato)).map(({ plato, cambios }) => (
+        <section key={plato.id} className="propuesto" aria-label={plato.nombre}>
+          <span className="fila-nombre cant-sug-plato">{plato.nombre}</span>
+          <ul className="cant-sug">
+            {cambios.map((c) => (
+              <li key={c.ingredienteId}>
+                <span>{c.nombre}</span>
+                <b>{c.cantidad}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Hoja>
   )
 }
 

@@ -4,7 +4,8 @@ _Actualizado: 7-dic-2026. Estado: fase 1 publicada en
 https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
 1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate
 publicados el 1-dic-2026. Rediseño 1 (acabado) hecho en código el
-1-dic-2026, sin publicar (`docs/REDISENO1_ANALISIS.md`). Falta la
+1-dic-2026 y publicado con todo lo demás el 7-dic-2026
+(`docs/REDISENO1_ANALISIS.md`). Falta la
 invitación con Ainhoa._
 
 ## Qué es
@@ -404,13 +405,20 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   unidades enteras; pastilla para el resto) y `HojaCantidad` (uds · g · ml,
   − n + o `Tambor` de 10 en 10 hasta 2000, botones rápidos y «Otra
   cantidad…»). Al añadir, empieza en 1 lo que ya se sabe que va por unidades.
+- Cantidades orientativas (7-dic-2026): `datos/cantidadesSugeridas.js`
+  (tabla por nombre para 4 raciones, ajustes por plato: huevos en tortilla,
+  menos legumbre en ensalada, más verdura en crema; si no, por sección). En
+  Platos, aviso «N ingredientes sin cantidad» → hoja para revisar y «Poner»
+  (`ponerCantidadesSugeridas`, solo las vacías). Los platos que se añaden de
+  propuestos o ideas ya llevan cantidad.
 - Atajo (5-dic-2026): `shortcuts` del manifiesto, «Lista de la compra» →
   `/?pantalla=compra` (`vieneDeAtajo` en `App.jsx`). Widgets de Android: no
   se pueden con una PWA.
 
 ## Siguiente paso
 Probar en el móvil las cantidades sin teclado (7-dic-2026: girar el tambor
-con el dedo, que en el panel no se pudo). Probar lo del 4-dic-2026 (teclado, ideas, dos semanas) y el
+con el dedo, que en el panel no se pudo) y poner las orientativas desde
+Platos para revisarlas. Probar lo del 4-dic-2026 (teclado, ideas, dos semanas) y el
 rediseño 1 (vibración, «Hoy» al abrir, la fila que se aparta en Compra).
 Revisar la tabla de verdura de temporada con el mercado. Ideas para más
 adelante en `docs/DISENO_ANALISIS.md`.

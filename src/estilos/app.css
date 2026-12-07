@@ -2049,6 +2049,33 @@ button.avatares {
   text-decoration: line-through;
 }
 
+/* Cantidades orientativas que se van a poner, plato a plato (Platos). */
+.cant-sug-plato {
+  display: block;
+  padding: var(--e-2) 0;
+}
+
+.cant-sug {
+  display: grid;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-suave);
+}
+
+.cant-sug li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.cant-sug b {
+  color: var(--texto);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .propuesto-ings {
   display: flex;
   flex-wrap: wrap;
