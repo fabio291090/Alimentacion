@@ -103,6 +103,21 @@ Iconos de etiqueta (Material Symbols), por grupo:
   en fichas, con el mes y **flechas** para ver otros meses (sin nota debajo,
   quitada el 1-dic-2026). Semana vacía: aviso con icono
   y la fruta sigue saliendo. Cargando: cuatro tarjetas en silueta.
+- **Cantidades en Editar plato** (7-dic-2026, prototipo
+  `docs/prototipos/cantidades.html`): sin teclado. Cada ingrediente recuerda
+  su **tipo** (uds, g o ml), elegido una vez como la sección. **Unidades**:
+  **− 1 +** en la fila (al bajar de 1 queda «–», sin cantidad); tocar el
+  número abre la hoja. **Gramos y mililitros**: pastilla «150 g» (o «+ Cant.»
+  con borde discontinuo si no hay) que abre una **hoja con tambor** como el
+  selector de peso de Google Fit: columna que gira de 10 en 10 (0–1000),
+  filas de 44 px, dos líneas del color principal marcando el elegido y la
+  unidad a la derecha; debajo, **botones rápidos** en fila deslizable
+  (g: 50, 100, 150, 200, 250, 400, 500 g, 1 kg; ml: 50, 100, 200, 250, 400,
+  500, 750 ml, 1 l). En la hoja, arriba, **selector uds · g · ml** para
+  cambiar el tipo, y **«Otra cantidad…»** para escribir a mano («un
+  puñado»). Pie: «Sin cantidad» y «Listo». **Al añadir** un ingrediente:
+  unidades en 1; peso y volumen vacíos. Se guarda el mismo texto que ahora
+  («200 g»), así que la suma de la compra no cambia.
 
 ## 4. Descartes
 - Semana en «7 días igual» o en tabla: el bloque «Hoy» enseña lo que importa
@@ -127,6 +142,10 @@ Iconos de etiqueta (Material Symbols), por grupo:
 - Dos platos en una línea con «+»: se corta enseguida. Elegir uno y
   «Añadir otro»: hay que abrir la hoja dos veces.
 - Etiqueta Marisco: no hizo falta.
+- Cantidades: campo de texto (abre el teclado para algo casi siempre igual);
+  − + para el peso (8 toques hasta 400 g); rueda circular (cuesta acertar
+  un número exacto); regla (el tambor se lee mejor); «última cantidad
+  usada» al añadir (Fabio prefiere empezar en 1).
 
 ## 5. Pendiente de prototipar
 - Nada.
@@ -135,4 +154,4 @@ Iconos de etiqueta (Material Symbols), por grupo:
 1. (30-nov-2026) Cambiar el orden de las secciones según el recorrido del
    súper de siempre.
 2. (30-nov-2026) Excepciones de una semana concreta sin tocar la plantilla.
-3. (30-nov-2026) Cantidades por ingrediente (gramos, botes) en la compra.
+3. ~~(30-nov-2026) Cantidades por ingrediente (gramos, botes) en la compra.~~ hecho
