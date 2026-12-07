@@ -408,7 +408,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Cantidades orientativas (7-dic-2026): `datos/cantidadesSugeridas.js`
   (tabla por nombre para 4 raciones, ajustes por plato: huevos en tortilla,
   menos legumbre en ensalada, más verdura en crema; si no, por sección). En
-  Platos, aviso «N ingredientes sin cantidad» → hoja para revisar y «Poner»
+  Platos, enlace ligero «Poner cantidades · N» → hoja para revisar y «Poner»
   (`ponerCantidadesSugeridas`, solo las vacías). Los platos que se añaden de
   propuestos o ideas ya llevan cantidad.
 - Atajo (5-dic-2026): `shortcuts` del manifiesto, «Lista de la compra» →

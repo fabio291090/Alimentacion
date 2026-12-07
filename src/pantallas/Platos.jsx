@@ -104,16 +104,6 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
             <Icono nombre="chevron_right" />
           </button>
         )}
-        {huecos > 0 && (
-          <button type="button" className="propuestos-aviso pulsable" onClick={() => setViendoCantidades(true)}>
-            <span className="propuestos-ico" aria-hidden="true"><Icono nombre="add" /></span>
-            <span className="fila-txt">
-              <span className="fila-nombre">{huecos} ingredientes sin cantidad</span>
-              <span className="fila-sec">Poner una orientativa para 4 raciones</span>
-            </span>
-            <Icono nombre="chevron_right" />
-          </button>
-        )}
         {ideas.length > 0 && ingredientes && (
           <button type="button" className="propuestos-aviso pulsable" onClick={() => setViendoIdeas(true)}>
             <span className="propuestos-ico" aria-hidden="true"><Icono nombre="eco" /></span>
@@ -121,6 +111,12 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
               <span className="fila-nombre">Ideas de platos · {ideas.length}</span>
               <span className="fila-sec">Caseros y saludables, con y sin carne</span>
             </span>
+            <Icono nombre="chevron_right" />
+          </button>
+        )}
+        {huecos > 0 && (
+          <button type="button" className="aviso-ligero pulsable" onClick={() => setViendoCantidades(true)}>
+            Poner cantidades · {huecos}
             <Icono nombre="chevron_right" />
           </button>
         )}

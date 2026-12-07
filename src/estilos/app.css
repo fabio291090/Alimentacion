@@ -2009,6 +2009,21 @@ button.avatares {
   color: var(--principal);
 }
 
+/* Aviso de una línea, más discreto que .propuestos-aviso. */
+.aviso-ligero {
+  display: flex;
+  align-items: center;
+  gap: var(--e-1);
+  min-height: var(--toque-min);
+  margin: 0 0 var(--e-2);
+  padding: 0 var(--e-1);
+  border: 0;
+  background: none;
+  color: var(--principal);
+  font: inherit;
+  font-weight: 600;
+}
+
 .propuestos-ico {
   display: grid;
   place-items: center;
