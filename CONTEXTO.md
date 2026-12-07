@@ -1,6 +1,6 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 1-dic-2026. Estado: fase 1 publicada en
+_Actualizado: 7-dic-2026. Estado: fase 1 publicada en
 https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
 1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate
 publicados el 1-dic-2026. Rediseño 1 (acabado) hecho en código el
@@ -396,12 +396,21 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `sumarCantidades` (`lista.js`: g/kg, ml/l y unidades; otras unidades sin
   fijarse en el plural; lo que no entiende va tal cual) y las enseña tras
   el nombre. Un plato «Doble» cuenta una vez.
+- Cantidades sin teclado (7-dic-2026, `docs/prototipos/cantidades.html`):
+  cada ingrediente guarda `medida` ('u' | 'g' | 'ml'); sin ella se deduce
+  de la cantidad o va en unidades (`medidaDe` en `datos/cantidades.js`, con
+  `leerCantidad` y `textoCantidad`). La cantidad sigue guardándose como
+  texto («150 g»). `componentes/Cantidad.jsx`: `CantidadFila` (− n + para
+  unidades enteras; pastilla para el resto) y `HojaCantidad` (uds · g · ml,
+  − n + o `Tambor` de 10 en 10 hasta 2000, botones rápidos y «Otra
+  cantidad…»). Al añadir, empieza en 1 lo que ya se sabe que va por unidades.
 - Atajo (5-dic-2026): `shortcuts` del manifiesto, «Lista de la compra» →
   `/?pantalla=compra` (`vieneDeAtajo` en `App.jsx`). Widgets de Android: no
   se pueden con una PWA.
 
 ## Siguiente paso
-Probar en el móvil lo del 4-dic-2026 (teclado, ideas, dos semanas) y el
+Probar en el móvil las cantidades sin teclado (7-dic-2026: girar el tambor
+con el dedo, que en el panel no se pudo). Probar lo del 4-dic-2026 (teclado, ideas, dos semanas) y el
 rediseño 1 (vibración, «Hoy» al abrir, la fila que se aparta en Compra).
 Revisar la tabla de verdura de temporada con el mercado. Ideas para más
 adelante en `docs/DISENO_ANALISIS.md`.

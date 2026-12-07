@@ -99,7 +99,6 @@
   --peso-texto: 400;
   --peso-normal: 400;
   --peso-medio: 500;
-  --ancho-cantidad: 64px;
   --peso-fuerte: 600;
   --peso-titulo: 700;
   --interlineado: 1.4;
@@ -189,6 +188,14 @@
   --casilla-borde: 2px;
   --barra-gruesa: 6px;
   --linea-fina: 1px;
+  /* Cantidades en Editar plato: pastilla, hoja y tambor */
+  --cant-pildora-max: 40%;
+  --cant-grande-ancho: 120px;
+  --tambor-ancho: 120px;
+  --tambor-fila: 44px;
+  --tambor-alto: 220px;
+  --t-tambor-elegido: 26px;
+  --mascara-tambor: linear-gradient(transparent, #000 30%, #000 70%, transparent);
 
   /* Radios */
   --r-peq: 10px;

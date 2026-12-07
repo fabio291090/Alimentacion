@@ -83,6 +83,7 @@ export { leerLista, limpiarLinea, seccionConocida } from './compraTexto.js'
 export { leerTextoDeImagen, lineasDeCaptura } from './leerImagen.js'
 export { tomarImagenCompartida, vieneDeCompartir } from './compartir.js'
 export { calcularLista, porSecciones } from './lista.js'
+export { MAX_CANTIDAD, MEDIDAS, PASO_TAMBOR, RAPIDAS, leerCantidad, medidaDe, textoCantidad } from './cantidades.js'
 export { MESES, FRUTA_TEMPORADA, VERDURA_TEMPORADA } from './temporada.js'
 
 // Secciones del recorrido del hogar, en orden, con «Otros» siempre al final.

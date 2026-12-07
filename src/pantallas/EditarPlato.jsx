@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { CantidadFila, HojaCantidad } from '../componentes/Cantidad.jsx'
 import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
 import { vibrar } from '../componentes/vibrar.js'
@@ -116,13 +117,18 @@ export default function EditarPlato({ plato, atras, alVolver }) {
     setLista((l) => l.filter((i) => i.ingredienteId !== ingredienteId))
   })
 
-  // Cantidad para este plato («4», «200 g»): la compra la suma.
-  const ponerCantidad = cambiar((ingredienteId, cantidad) => {
+  // Cantidad para este plato («4», «200 g»): la compra la suma. El
+  // ingrediente recuerda si va por unidades, gramos o ml (se guarda con el plato).
+  const ponerCantidad = cambiar((ingredienteId, cantidad, medida) => {
     setLista((l) => l.map((i) => (i.ingredienteId === ingredienteId ? { ...i, cantidad } : i)))
+    const ing = ingredientes.get(ingredienteId)
+    if (ing && medida && ing.medida !== medida) setCambiados((c) => ({ ...c, [ing.id]: { ...ing, medida } }))
   })
 
+  // Lo que ya se sabe que va por unidades empieza en 1; el resto, sin cantidad.
   const anadir = cambiar((ingrediente) => {
-    setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '' }])
+    const cantidad = ingrediente.medida === 'u' ? '1' : ''
+    setLista((l) => [...l, { ingredienteId: ingrediente.id, nota: '', cantidad }])
     ponerEtiquetasDe(ingrediente)
     setHoja(null)
   })
@@ -301,13 +307,11 @@ export default function EditarPlato({ plato, atras, alVolver }) {
                   </span>
                   <span className="fila-sec">{ing.seccion}</span>
                 </button>
-                <input
-                  className="ing-cantidad"
-                  value={cantidad ?? ''}
-                  onChange={(e) => ponerCantidad(ingredienteId, e.target.value)}
-                  placeholder="Cant."
-                  aria-label={`Cantidad de ${ing.nombre}`}
-                  enterKeyHint="done"
+                <CantidadFila
+                  ingrediente={ing}
+                  cantidad={cantidad ?? ''}
+                  alCambiar={(texto, medida) => ponerCantidad(ingredienteId, texto, medida)}
+                  alAbrir={() => setHoja({ tipo: 'cantidad', ingredienteId })}
                 />
                 <button type="button" className="icono-btn pulsable" onClick={() => quitar(ingredienteId)} aria-label={`Quitar ${ing.nombre}`}>
                   <Icono nombre="close" />
@@ -360,6 +364,17 @@ export default function EditarPlato({ plato, atras, alVolver }) {
           ingrediente={hoja.ingrediente}
           nuevo={!!hoja.nuevo}
           alGuardar={(ing) => guardarIng(ing, !!hoja.nuevo)}
+          alCerrar={() => setHoja(null)}
+        />
+      )}
+      {hoja?.tipo === 'cantidad' && ingredientes.get(hoja.ingredienteId) && (
+        <HojaCantidad
+          ingrediente={ingredientes.get(hoja.ingredienteId)}
+          cantidad={lista.find((i) => i.ingredienteId === hoja.ingredienteId)?.cantidad ?? ''}
+          alListo={(texto, medida) => {
+            ponerCantidad(hoja.ingredienteId, texto, medida)
+            setHoja(null)
+          }}
           alCerrar={() => setHoja(null)}
         />
       )}

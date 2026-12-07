@@ -106,17 +106,18 @@ Iconos de etiqueta (Material Symbols), por grupo:
 - **Cantidades en Editar plato** (7-dic-2026, prototipo
   `docs/prototipos/cantidades.html`): sin teclado. Cada ingrediente recuerda
   su **tipo** (uds, g o ml), elegido una vez como la sección. **Unidades**:
-  **− 1 +** en la fila (al bajar de 1 queda «–», sin cantidad); tocar el
+  **− 1 +** en la fila (al bajar de 1 queda en 0, sin cantidad); tocar el
   número abre la hoja. **Gramos y mililitros**: pastilla «150 g» (o «+ Cant.»
   con borde discontinuo si no hay) que abre una **hoja con tambor** como el
-  selector de peso de Google Fit: columna que gira de 10 en 10 (0–1000),
+  selector de peso de Google Fit: columna que gira de 10 en 10 (0–2000),
   filas de 44 px, dos líneas del color principal marcando el elegido y la
-  unidad a la derecha; debajo, **botones rápidos** en fila deslizable
+  unidad a la derecha; debajo, **botones rápidos** en dos filas de cuatro
   (g: 50, 100, 150, 200, 250, 400, 500 g, 1 kg; ml: 50, 100, 200, 250, 400,
   500, 750 ml, 1 l). En la hoja, arriba, **selector uds · g · ml** para
   cambiar el tipo, y **«Otra cantidad…»** para escribir a mano («un
   puñado»). Pie: «Sin cantidad» y «Listo». **Al añadir** un ingrediente:
-  unidades en 1; peso y volumen vacíos. Se guarda el mismo texto que ahora
+  unidades en 1 si ya se sabe que va por unidades; uno nuevo, peso y volumen
+  vacíos («+ Cant.»). Se guarda el mismo texto que ahora
   («200 g»), así que la suma de la compra no cambia.
 
 ## 4. Descartes

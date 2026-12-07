@@ -1489,22 +1489,191 @@ button.avatares {
 }
 
 /* Cantidad de cada ingrediente en Editar plato */
-.ing-cantidad {
-  width: var(--ancho-cantidad);
-  flex: none;
-  border: 1px solid var(--linea);
-  border-radius: var(--r-campo);
-  background: var(--superficie);
-  color: var(--texto);
-  font: inherit;
-  font-size: var(--t-secundario);
+.cant-n {
+  min-width: var(--e-6);
+  padding: var(--e-2) 0;
   text-align: center;
-  padding: var(--e-2) var(--e-1);
+  color: var(--texto);
+  font-weight: var(--peso-fuerte);
+  font-variant-numeric: tabular-nums;
 }
 
-.ing-cantidad:focus {
-  outline: none;
-  border-color: var(--principal);
+.raciones-mas:disabled {
+  color: var(--texto-suave);
+  cursor: default;
+}
+
+.cant-pildora {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-0-5);
+  max-width: var(--cant-pildora-max);
+  min-height: var(--icono-btn);
+  padding: 0 var(--e-3-5);
+  border: 0;
+  border-radius: var(--r-pildora);
+  background: var(--superficie-alta);
+  color: var(--texto);
+  font-size: var(--t-secundario);
+  font-weight: var(--peso-fuerte);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.cant-pildora-vacia {
+  padding: 0 var(--e-3) 0 var(--e-2);
+  border: var(--linea-fina) dashed var(--linea);
+  background: none;
+  color: var(--texto-suave);
+  font-weight: var(--peso-medio);
+}
+
+/* Hoja de la cantidad */
+.cant-grande {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-4-5);
+  margin: var(--e-2) var(--e-4) var(--e-4);
+}
+
+.cant-grande-v {
+  min-width: var(--cant-grande-ancho);
+  text-align: center;
+  font-family: var(--fuente-titulo);
+  font-size: var(--t-cifra-grande);
+  font-weight: var(--peso-titulo);
+  line-height: var(--interlineado-cifra-grande);
+  font-variant-numeric: tabular-nums;
+}
+
+.cant-redondo {
+  width: var(--toque-min);
+  height: var(--toque-min);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--superficie-alta);
+  color: var(--texto);
+  font-size: var(--t-hoja);
+  cursor: pointer;
+}
+
+.cant-redondo:disabled {
+  color: var(--texto-suave);
+  opacity: var(--opacidad-tenue);
+  cursor: default;
+}
+
+.cant-rapidas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e-2);
+  padding: 0 var(--e-4) var(--e-1);
+}
+
+.cant-rapida {
+  min-height: var(--toque-min);
+  padding: 0 var(--e-3-5);
+  border: var(--linea-fina) solid var(--linea);
+  border-radius: var(--r-pildora);
+  background: none;
+  color: var(--texto);
+  font-size: var(--t-texto);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cant-rapida[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--principal-suave);
+  color: var(--principal);
+  font-weight: var(--peso-fuerte);
+}
+
+.cant-otra {
+  margin-top: var(--e-3);
+}
+
+.cant-otra-boton {
+  display: block;
+  margin: var(--e-3) auto 0;
+  padding: var(--e-2-5) var(--e-3);
+  color: var(--principal);
+  font-weight: var(--peso-medio);
+}
+
+/* Tambor: columna que gira y se encaja en un número */
+.tambor-marco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-3);
+  margin: 0 var(--e-4) var(--e-3);
+  padding-left: calc(var(--e-6) + var(--e-3));
+}
+
+.tambor-ventana {
+  position: relative;
+}
+
+.tambor-ventana::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--tambor-alto) - var(--tambor-fila)) / 2) 0;
+  border-block: var(--borde-foco) solid var(--principal);
+  pointer-events: none;
+}
+
+.tambor {
+  width: var(--tambor-ancho);
+  height: var(--tambor-alto);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  mask-image: var(--mascara-tambor);
+}
+
+.tambor::-webkit-scrollbar {
+  display: none;
+}
+
+.tambor:focus-visible {
+  outline: var(--borde-foco) solid var(--principal);
+  outline-offset: var(--e-1);
+  border-radius: var(--r-campo);
+}
+
+.tambor-tira {
+  padding-block: calc((var(--tambor-alto) - var(--tambor-fila)) / 2);
+}
+
+.tambor-fila {
+  height: var(--tambor-fila);
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  color: var(--texto-suave);
+  font-size: var(--t-veces);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.tambor-elegida {
+  color: var(--texto);
+  font-size: var(--t-tambor-elegido);
+  font-weight: var(--peso-fuerte);
+}
+
+.tambor-unidad {
+  width: var(--e-6);
+  color: var(--texto-suave);
+  font-size: var(--t-bloque);
 }
 
 .cosa-origen {
