@@ -343,10 +343,10 @@ export async function quitarDelCongelador(clave) {
 }
 
 // Congelador de Nahia: aparte, a mano, sin plan ni repaso. Una ración por
-// documento: { nombre, fecha }.
+// documento: { nombre, detalle (ingredientes), fecha }.
 export const escucharCongeladorNahia = (aviso) => escucharColeccion('congelador-nahia', aviso)
-export async function anadirParaNahia({ nombre, fecha }) {
-  escribir(setDoc(doc(db, ruta('congelador-nahia', id())), { nombre, fecha }))
+export async function anadirParaNahia({ nombre, detalle = '', fecha }) {
+  escribir(setDoc(doc(db, ruta('congelador-nahia', id())), { nombre, detalle, fecha }))
 }
 export async function quitarDeNahia(clave) {
   escribir(deleteDoc(doc(db, ruta('congelador-nahia', clave))))

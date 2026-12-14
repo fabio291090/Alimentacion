@@ -297,7 +297,7 @@ function VistaNahia({ deNahia, alAnadir }) {
       </>
     )
   }
-  const grupos = agrupar(deNahia)
+  const grupos = agrupar(deNahia.map((c) => ({ ...c, nombre: `${c.nombre}|${c.detalle ?? ''}`, titulo: c.nombre })))
   const viejas = deNahia.filter((c) => diasDesde(c.fecha) >= DIAS_AVISO_NAHIA).length
   return (
     <>
@@ -318,36 +318,37 @@ function VistaNahia({ deNahia, alAnadir }) {
           return (
             <div key={clave} className="fila congelado">
               <span className="fila-txt">
-                <span className="fila-nombre">{c.nombre}</span>
+                <span className="fila-nombre">{c.titulo}</span>
+                {c.detalle && <span className="fila-sec">{c.detalle}</span>}
                 <span className={`fila-sec ${dias >= DIAS_AVISO_NAHIA ? 'texto-aviso' : ''}`}>
                   Del {fechaCorta(c.fecha)} · {textoDias(dias)}
                 </span>
               </span>
               <Raciones
                 n={docs.length}
-                nombre={c.nombre}
+                nombre={c.titulo}
                 alQuitar={() => quitarDeNahia(docs[0].id)}
-                alSumar={() => anadirParaNahia({ nombre: c.nombre, fecha: c.fecha })}
+                alSumar={() => anadirParaNahia({ nombre: c.titulo, detalle: c.detalle ?? '', fecha: c.fecha })}
               />
             </div>
           )
         })}
       </div>
-      <p className="nota-texto">
-        Esto no sale en la semana ni en la compra y nunca se quita solo: al sacar una ración, pulsad −.
-      </p>
       {boton}
     </>
   )
 }
 
-// «Añadir para Nahia»: qué es (o uno que ya está), el día y cuántas raciones.
+// «Añadir para Nahia»: qué es, sus ingredientes (o uno que ya está), el día y cuántas raciones.
 function HojaNahia({ deNahia, alCerrar }) {
   const [nombre, setNombre] = useState('')
+  const [detalle, setDetalle] = useState('')
   const [fecha, setFecha] = useState(fechaLocal())
   const [raciones, setRaciones] = useState(1)
   const [aviso, setAviso] = useState('')
-  const conocidos = [...new Set(deNahia.map((c) => c.nombre))].sort((a, b) => a.localeCompare(b, 'es'))
+  const conocidos = [...new Map(deNahia.map((c) => [`${c.nombre}|${c.detalle ?? ''}`, c])).values()]
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+  const esElegido = (c) => c.nombre === nombre && (c.detalle ?? '') === detalle
 
   function guardar() {
     const texto = nombre.trim()
@@ -360,7 +361,7 @@ function HojaNahia({ deNahia, alCerrar }) {
       return
     }
     vibrar()
-    for (let i = 0; i < raciones; i++) anadirParaNahia({ nombre: capitalizar(texto), fecha })
+    for (let i = 0; i < raciones; i++) anadirParaNahia({ nombre: capitalizar(texto), detalle: detalle.trim(), fecha })
     alCerrar()
   }
 
@@ -393,6 +394,16 @@ function HojaNahia({ deNahia, alCerrar }) {
           />
           <label htmlFor="nombre-nahia">Qué es</label>
         </div>
+        <div className="campo">
+          <input
+            id="detalle-nahia"
+            type="text"
+            placeholder="Calabacín, zanahoria y tofu"
+            value={detalle}
+            onChange={(e) => setDetalle(e.target.value)}
+          />
+          <label htmlFor="detalle-nahia">Ingredientes (opcional)</label>
+        </div>
         <div className="campo campo-fecha">
           <input id="fecha-nahia" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           <label htmlFor="fecha-nahia">Día en que entró</label>
@@ -406,21 +417,24 @@ function HojaNahia({ deNahia, alCerrar }) {
       {conocidos.length > 0 && (
         <div>
           <p className="nota-texto hoja-texto">Ya hay:</p>
-          {conocidos.map((n) => (
+          {conocidos.map((c) => (
             <button
-              key={n}
+              key={`${c.nombre}|${c.detalle ?? ''}`}
               type="button"
-              className={`fila fila-boton ${n === nombre ? 'fila-elegida' : ''}`}
-              aria-pressed={n === nombre}
+              className={`fila fila-boton ${esElegido(c) ? 'fila-elegida' : ''}`}
+              aria-pressed={esElegido(c)}
               onClick={() => {
-                setNombre(n === nombre ? '' : n)
+                const quitar = esElegido(c)
+                setNombre(quitar ? '' : c.nombre)
+                setDetalle(quitar ? '' : c.detalle ?? '')
                 setAviso('')
               }}
             >
               <span className="fila-txt">
-                <span className="fila-nombre">{n}</span>
+                <span className="fila-nombre">{c.nombre}</span>
+                {c.detalle && <span className="fila-sec">{c.detalle}</span>}
               </span>
-              {n === nombre && <Icono nombre="check" clase="marca-elegida" />}
+              {esElegido(c) && <Icono nombre="check" clase="marca-elegida" />}
             </button>
           ))}
         </div>

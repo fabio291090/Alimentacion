@@ -269,9 +269,9 @@ export async function quitarDelCongelador(clave) {
 
 // ===== Congelador de Nahia =====
 export const escucharCongeladorNahia = (aviso) => escuchar('congeladorNahia', aviso)
-export async function anadirParaNahia({ nombre, fecha }) {
+export async function anadirParaNahia({ nombre, detalle = '', fecha }) {
   const clave = id()
-  datos.congeladorNahia.set(clave, { id: clave, nombre, fecha })
+  datos.congeladorNahia.set(clave, { id: clave, nombre, detalle, fecha })
   avisar('congeladorNahia')
 }
 export async function quitarDeNahia(clave) {
