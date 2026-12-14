@@ -74,6 +74,8 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
                              para una persona (antes del 4-dic-2026, una comida
                              para los dos)
   congelador-repaso/estado   {hasta: 'AAAA-MM-DD'} último día repasado
+  congelador-nahia/{id}      {nombre, fecha 'AAAA-MM-DD'}: una ración de Nahia,
+                             a mano (sin plan, sin repaso; 14-dic-2026)
   ajustes/secciones          {nombre sin tildes: sección} aprendidas al importar
   ajustes/recorrido          {secciones: [nombres en orden]} («Otros» va siempre
                              al final); si no existe, las de SECCIONES
@@ -423,8 +425,17 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   Compra (`componentes/usePantallaEncendida.js`, Screen Wake Lock). Se
   suelta al salir de Compra; se pide otra vez al volver a la app. Si el
   móvil no deja, avisa y se desmarca. El panel de pruebas lo deniega.
+- Congelador de Nahia (14-dic-2026): Nahia (hija, come su propia comida en
+  raciones pequeñas) NO va en el menú. En `Congelador.jsx`, segmentado
+  «Nuestro · n | Nahia · n»; su vista (`VistaNahia`, `HojaNahia`) junta por
+  nombre y fecha, lo más antiguo arriba, «hace N días» y aviso desde
+  `DIAS_AVISO_NAHIA` (30). Datos: `escucharCongeladorNahia`,
+  `anadirParaNahia`, `quitarDeNahia` (colección aparte: las reglas ya la
+  cubren). El copo de Semana cuenta solo lo vuestro.
 
 ## Siguiente paso
+Probar en el móvil la pestaña «Nahia» del congelador (añadir, quitar con −)
+tras publicar (14-dic-2026).
 Probar en el móvil el botón de pantalla encendida en Compra y una comida
 «Cada uno la suya» con raciones del congelador (14-dic-2026).
 Probar en el móvil las cantidades sin teclado (7-dic-2026: girar el tambor

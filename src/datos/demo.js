@@ -49,6 +49,8 @@ const DOS_DIAS = ['p1', 'p2', 'p7']
 // En el congelador: [plato, hace cuántos días entró], una ración por fila.
 // No hay p1: el domingo «No queda».
 const CONGELADO = [['p2', 9], ['p2', 9], ['p6', 20], ['p6', 20], ['p6', 20]]
+// Congelador de Nahia: [nombre, hace cuántos días entró], una ración por fila.
+const CONGELADO_NAHIA = [['Puré de calabacín', 40], ['Puré de calabacín', 40], ['Crema de lentejas', 6], ['Crema de lentejas', 6], ['Crema de lentejas', 6], ['Merluza con patata', 2]]
 
 function crearDatos() {
   const usuarios = [
@@ -103,8 +105,12 @@ function crearDatos() {
     const p = PLATOS.find(([c]) => c === k)
     return [clave, { id: clave, platoId: platoId[k], nombre: p[1], fecha: sumarDias(hoy, -dias), origen: null }]
   }))
+  const congeladorNahia = new Map(CONGELADO_NAHIA.map(([nombre, dias]) => {
+    const clave = id()
+    return [clave, { id: clave, nombre, fecha: sumarDias(hoy, -dias) }]
+  }))
   const semana2 = Object.fromEntries(DIAS.map(({ clave }) => [clave, { comida: null, cena: null }]))
-  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, secciones: {}, recorrido: null, compra, congelador }
+  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, secciones: {}, recorrido: null, compra, congelador, congeladorNahia }
 }
 
 const datos = crearDatos()
@@ -113,7 +119,7 @@ const datos = crearDatos()
 const oyentes = {
   sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(),
   semana2: new Set(), ajustes: new Set(), secciones: new Set(), recorrido: new Set(),
-  compra: new Set(), congelador: new Set(),
+  compra: new Set(), congelador: new Set(), congeladorNahia: new Set(),
 }
 const foto = {
   sesion: () => (datos.usuario ? { ...datos.usuario, hogarId: datos.hogar.id } : null),
@@ -127,6 +133,7 @@ const foto = {
   recorrido: () => (datos.recorrido ? [...datos.recorrido] : null),
   compra: () => structuredClone([...datos.compra.values()]),
   congelador: () => structuredClone([...datos.congelador.values()]),
+  congeladorNahia: () => structuredClone([...datos.congeladorNahia.values()]),
 }
 function escuchar(tipo, aviso) {
   oyentes[tipo].add(aviso)
@@ -258,4 +265,16 @@ export async function anadirAlCongelador({ platoId = null, nombre, fecha, origen
 export async function quitarDelCongelador(clave) {
   datos.congelador.delete(clave)
   avisar('congelador')
+}
+
+// ===== Congelador de Nahia =====
+export const escucharCongeladorNahia = (aviso) => escuchar('congeladorNahia', aviso)
+export async function anadirParaNahia({ nombre, fecha }) {
+  const clave = id()
+  datos.congeladorNahia.set(clave, { id: clave, nombre, fecha })
+  avisar('congeladorNahia')
+}
+export async function quitarDeNahia(clave) {
+  datos.congeladorNahia.delete(clave)
+  avisar('congeladorNahia')
 }

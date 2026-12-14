@@ -342,6 +342,16 @@ export async function quitarDelCongelador(clave) {
   escribir(deleteDoc(doc(db, ruta('congelador', clave))))
 }
 
+// Congelador de Nahia: aparte, a mano, sin plan ni repaso. Una ración por
+// documento: { nombre, fecha }.
+export const escucharCongeladorNahia = (aviso) => escucharColeccion('congelador-nahia', aviso)
+export async function anadirParaNahia({ nombre, fecha }) {
+  escribir(setDoc(doc(db, ruta('congelador-nahia', id())), { nombre, fecha }))
+}
+export async function quitarDeNahia(clave) {
+  escribir(deleteDoc(doc(db, ruta('congelador-nahia', clave))))
+}
+
 // Borra lo que ya se comió (días pasados con platos «del congelador»). Va en
 // una transacción para que dos móviles a la vez no borren dos veces. Sin
 // conexión no hace nada: se repasa al volver.

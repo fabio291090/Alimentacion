@@ -2294,6 +2294,17 @@ a.boton {
   color: var(--frio);
 }
 
+/* Congelador: Nuestro | Nahia */
+.segm-congelador {
+  margin: 0 0 var(--e-3);
+}
+
+/* Congelador de Nahia: lleva un mes o más */
+.texto-aviso {
+  font-weight: var(--peso-fuerte);
+  color: var(--aviso);
+}
+
 .ficha-doble {
   flex-shrink: 0;
   padding: 0 var(--e-1-5);

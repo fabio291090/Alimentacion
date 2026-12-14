@@ -4,9 +4,20 @@ import Icono from '../componentes/Icono.jsx'
 import Raciones from '../componentes/Raciones.jsx'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  DIAS, RACIONES_COMIDA, anadirAlCongelador, capitalizar, escucharPlatos, fechaCorta, fechaLocal, normalizar, porNombre,
-  quitarDelCongelador, useCongelador, useDatos,
+  DIAS, RACIONES_COMIDA, anadirAlCongelador, anadirParaNahia, capitalizar, escucharCongeladorNahia, escucharPlatos,
+  fechaCorta, fechaLocal, normalizar, porNombre, quitarDeNahia, quitarDelCongelador, useCongelador, useDatos,
 } from '../datos/index.js'
+
+// Lo de Nahia que lleva este tiempo o más sale en color de aviso.
+const DIAS_AVISO_NAHIA = 30
+
+// Días desde una fecha «AAAA-MM-DD» hasta hoy.
+function diasDesde(fecha) {
+  const [a, m, d] = fecha.split('-').map(Number)
+  const [ha, hm, hd] = fechaLocal().split('-').map(Number)
+  return Math.round((Date.UTC(ha, hm - 1, hd) - Date.UTC(a, m - 1, d)) / 86400000)
+}
+const textoDias = (n) => (n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`)
 
 const nombreDia = (clave) => DIAS.find((d) => d.clave === clave).nombre.toLocaleLowerCase('es')
 
@@ -33,12 +44,16 @@ function cualQuitar(docs, para) {
 export default function Congelador({ alVolver }) {
   const congelador = useCongelador()
   const platos = useDatos(escucharPlatos)
+  const deNahia = useDatos(escucharCongeladorNahia)
+  const [vista, setVista] = useState('nuestro')
   const [anadiendo, setAnadiendo] = useState(false)
   const porId = new Map((platos ?? []).map((p) => [p.id, p]))
   const nombreDe = (c) => porId.get(c.platoId)?.nombre ?? c.nombre
 
   let cuerpo
-  if (!congelador || !platos) {
+  if (vista === 'nahia') {
+    cuerpo = <VistaNahia deNahia={deNahia} alAnadir={() => setAnadiendo(true)} />
+  } else if (!congelador || !platos) {
     cuerpo = (
       <div className="tarjeta" aria-busy="true">
         {[0, 1, 2].map((i) => (
@@ -128,8 +143,25 @@ export default function Congelador({ alVolver }) {
         </button>
         <h1 className="cabecera-titulo cabecera-titulo-peq">Congelador</h1>
       </header>
-      <main className="cuerpo">{cuerpo}</main>
-      {anadiendo && <HojaAnadir platos={platos ?? []} alCerrar={() => setAnadiendo(false)} />}
+      <main className="cuerpo">
+        <div className="segm segm-dos segm-congelador" role="group" aria-label="Ver nuestro congelador o el de Nahia">
+          {[['nuestro', 'Nuestro', congelador?.congelados.length], ['nahia', 'Nahia', deNahia?.length]].map(([v, nombre, n]) => (
+            <button
+              key={v}
+              type="button"
+              className={vista === v ? 'segm-elegido' : ''}
+              aria-pressed={vista === v}
+              onClick={() => setVista(v)}
+            >
+              {nombre}{n !== undefined && ` · ${n}`}
+            </button>
+          ))}
+        </div>
+        {cuerpo}
+      </main>
+      {anadiendo && (vista === 'nahia'
+        ? <HojaNahia deNahia={deNahia ?? []} alCerrar={() => setAnadiendo(false)} />
+        : <HojaAnadir platos={platos ?? []} alCerrar={() => setAnadiendo(false)} />)}
     </>
   )
 }
@@ -226,6 +258,173 @@ function HojaAnadir({ platos, alCerrar }) {
           </p>
         )}
       </div>
+    </Hoja>
+  )
+}
+
+// Congelador de Nahia: aparte de lo nuestro y a mano (no lo toca la semana).
+// Lo más antiguo primero, con los días que lleva.
+function VistaNahia({ deNahia, alAnadir }) {
+  if (!deNahia) {
+    return (
+      <div className="tarjeta" aria-busy="true">
+        {[0, 1].map((i) => (
+          <div key={i} className="fila">
+            <div className="fila-txt silueta-lineas">
+              <div className="silueta silueta-linea" />
+              <div className="silueta silueta-linea-peq" />
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  const boton = (
+    <button type="button" className="boton boton-sec pulsable" onClick={alAnadir}>
+      <Icono nombre="add" />
+      Añadir para Nahia
+    </button>
+  )
+  if (deNahia.length === 0) {
+    return (
+      <>
+        <div className="vacio-blq">
+          <Icono nombre="ac_unit" />
+          <b>No hay nada de Nahia</b>
+          <span>Cuando le congeléis comida, añadidla aquí y quitadla con − al sacarla.</span>
+        </div>
+        {boton}
+      </>
+    )
+  }
+  const grupos = agrupar(deNahia)
+  const viejas = deNahia.filter((c) => diasDesde(c.fecha) >= DIAS_AVISO_NAHIA).length
+  return (
+    <>
+      {viejas > 0 && (
+        <p className="aviso-congelador" role="alert">
+          <Icono nombre="error" />
+          <span>
+            {viejas === 1 ? 'Una ración lleva' : `${viejas} raciones llevan`} un mes o más en el congelador:
+            gastadla{viejas === 1 ? '' : 's'} antes.
+          </span>
+        </p>
+      )}
+      <h2 className="seccion-t">{deNahia.length} {deNahia.length === 1 ? 'ración' : 'raciones'}</h2>
+      <div className="tarjeta">
+        {grupos.map(({ clave, docs }) => {
+          const c = docs[0]
+          const dias = diasDesde(c.fecha)
+          return (
+            <div key={clave} className="fila congelado">
+              <span className="fila-txt">
+                <span className="fila-nombre">{c.nombre}</span>
+                <span className={`fila-sec ${dias >= DIAS_AVISO_NAHIA ? 'texto-aviso' : ''}`}>
+                  Del {fechaCorta(c.fecha)} · {textoDias(dias)}
+                </span>
+              </span>
+              <Raciones
+                n={docs.length}
+                nombre={c.nombre}
+                alQuitar={() => quitarDeNahia(docs[0].id)}
+                alSumar={() => anadirParaNahia({ nombre: c.nombre, fecha: c.fecha })}
+              />
+            </div>
+          )
+        })}
+      </div>
+      <p className="nota-texto">
+        Esto no sale en la semana ni en la compra y nunca se quita solo: al sacar una ración, pulsad −.
+      </p>
+      {boton}
+    </>
+  )
+}
+
+// «Añadir para Nahia»: qué es (o uno que ya está), el día y cuántas raciones.
+function HojaNahia({ deNahia, alCerrar }) {
+  const [nombre, setNombre] = useState('')
+  const [fecha, setFecha] = useState(fechaLocal())
+  const [raciones, setRaciones] = useState(1)
+  const [aviso, setAviso] = useState('')
+  const conocidos = [...new Set(deNahia.map((c) => c.nombre))].sort((a, b) => a.localeCompare(b, 'es'))
+
+  function guardar() {
+    const texto = nombre.trim()
+    if (!texto) {
+      setAviso('Escribe qué es.')
+      return
+    }
+    if (!fecha) {
+      setAviso('Pon el día en que entró.')
+      return
+    }
+    vibrar()
+    for (let i = 0; i < raciones; i++) anadirParaNahia({ nombre: capitalizar(texto), fecha })
+    alCerrar()
+  }
+
+  return (
+    <Hoja
+      titulo="Añadir para Nahia"
+      alCerrar={alCerrar}
+      pie={(
+        <>
+          {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
+          <button type="button" className="boton pulsable" onClick={guardar}>
+            <Icono nombre="ac_unit" />
+            Añadir al congelador
+          </button>
+        </>
+      )}
+    >
+      <div className="hoja-fijo">
+        <div className="campo">
+          <input
+            id="nombre-nahia"
+            type="text"
+            placeholder="Puré de calabacín"
+            autoCapitalize="sentences"
+            value={nombre}
+            onChange={(e) => {
+              setNombre(capitalizar(e.target.value))
+              setAviso('')
+            }}
+          />
+          <label htmlFor="nombre-nahia">Qué es</label>
+        </div>
+        <div className="campo campo-fecha">
+          <input id="fecha-nahia" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+          <label htmlFor="fecha-nahia">Día en que entró</label>
+        </div>
+        <div className="fila-raciones">
+          <span className="fila-nombre">Raciones</span>
+          <Raciones n={raciones} nombre="lo que se añade" min={1}
+            alQuitar={() => setRaciones((r) => r - 1)} alSumar={() => setRaciones((r) => r + 1)} />
+        </div>
+      </div>
+      {conocidos.length > 0 && (
+        <div>
+          <p className="nota-texto hoja-texto">Ya hay:</p>
+          {conocidos.map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`fila fila-boton ${n === nombre ? 'fila-elegida' : ''}`}
+              aria-pressed={n === nombre}
+              onClick={() => {
+                setNombre(n === nombre ? '' : n)
+                setAviso('')
+              }}
+            >
+              <span className="fila-txt">
+                <span className="fila-nombre">{n}</span>
+              </span>
+              {n === nombre && <Icono nombre="check" clase="marca-elegida" />}
+            </button>
+          ))}
+        </div>
+      )}
     </Hoja>
   )
 }

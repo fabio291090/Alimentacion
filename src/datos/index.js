@@ -38,6 +38,9 @@ export const {
   cambiarSeccionExtra,
   anadirAlCongelador,
   quitarDelCongelador,
+  escucharCongeladorNahia,
+  anadirParaNahia,
+  quitarDeNahia,
 } = fuente
 
 // Los nombres de platos, ingredientes y extras se guardan siempre con la
