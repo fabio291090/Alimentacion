@@ -274,6 +274,10 @@ export async function anadirParaNahia({ nombre, detalle = '', fecha }) {
   datos.congeladorNahia.set(clave, { id: clave, nombre, detalle, fecha })
   avisar('congeladorNahia')
 }
+export async function editarDeNahia(clave, { nombre, detalle = '', fecha }) {
+  datos.congeladorNahia.set(clave, { id: clave, nombre, detalle, fecha })
+  avisar('congeladorNahia')
+}
 export async function quitarDeNahia(clave) {
   datos.congeladorNahia.delete(clave)
   avisar('congeladorNahia')

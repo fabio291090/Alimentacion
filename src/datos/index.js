@@ -40,6 +40,7 @@ export const {
   quitarDelCongelador,
   escucharCongeladorNahia,
   anadirParaNahia,
+  editarDeNahia,
   quitarDeNahia,
 } = fuente
 

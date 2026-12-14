@@ -4,7 +4,7 @@ import Icono from '../componentes/Icono.jsx'
 import Raciones from '../componentes/Raciones.jsx'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  DIAS, RACIONES_COMIDA, anadirAlCongelador, anadirParaNahia, capitalizar, escucharCongeladorNahia, escucharPlatos,
+  DIAS, RACIONES_COMIDA, anadirAlCongelador, anadirParaNahia, capitalizar, editarDeNahia, escucharCongeladorNahia, escucharPlatos,
   fechaCorta, fechaLocal, normalizar, porNombre, quitarDeNahia, quitarDelCongelador, useCongelador, useDatos,
 } from '../datos/index.js'
 
@@ -47,12 +47,14 @@ export default function Congelador({ alVolver }) {
   const deNahia = useDatos(escucharCongeladorNahia)
   const [vista, setVista] = useState('nuestro')
   const [anadiendo, setAnadiendo] = useState(false)
+  // Raciones de Nahia que se están editando (un grupo: mismo nombre, ingredientes y día).
+  const [editando, setEditando] = useState(null)
   const porId = new Map((platos ?? []).map((p) => [p.id, p]))
   const nombreDe = (c) => porId.get(c.platoId)?.nombre ?? c.nombre
 
   let cuerpo
   if (vista === 'nahia') {
-    cuerpo = <VistaNahia deNahia={deNahia} alAnadir={() => setAnadiendo(true)} />
+    cuerpo = <VistaNahia deNahia={deNahia} alAnadir={() => setAnadiendo(true)} alEditar={setEditando} />
   } else if (!congelador || !platos) {
     cuerpo = (
       <div className="tarjeta" aria-busy="true">
@@ -162,6 +164,7 @@ export default function Congelador({ alVolver }) {
       {anadiendo && (vista === 'nahia'
         ? <HojaNahia deNahia={deNahia ?? []} alCerrar={() => setAnadiendo(false)} />
         : <HojaAnadir platos={platos ?? []} alCerrar={() => setAnadiendo(false)} />)}
+      {editando && <HojaNahia deNahia={[]} grupo={editando} alCerrar={() => setEditando(null)} />}
     </>
   )
 }
@@ -264,7 +267,7 @@ function HojaAnadir({ platos, alCerrar }) {
 
 // Congelador de Nahia: aparte de lo nuestro y a mano (no lo toca la semana).
 // Lo más antiguo primero, con los días que lleva.
-function VistaNahia({ deNahia, alAnadir }) {
+function VistaNahia({ deNahia, alAnadir, alEditar }) {
   if (!deNahia) {
     return (
       <div className="tarjeta" aria-busy="true">
@@ -317,13 +320,18 @@ function VistaNahia({ deNahia, alAnadir }) {
           const dias = diasDesde(c.fecha)
           return (
             <div key={clave} className="fila congelado">
-              <span className="fila-txt">
+              <button
+                type="button"
+                className="fila-txt fila-txt-boton"
+                aria-label={`Editar ${c.titulo}`}
+                onClick={() => alEditar(docs.map((d) => ({ id: d.id, nombre: d.titulo, detalle: d.detalle ?? '', fecha: d.fecha })))}
+              >
                 <span className="fila-nombre">{c.titulo}</span>
                 {c.detalle && <span className="fila-sec">{c.detalle}</span>}
                 <span className={`fila-sec ${dias >= DIAS_AVISO_NAHIA ? 'texto-aviso' : ''}`}>
                   Del {fechaCorta(c.fecha)} · {textoDias(dias)}
                 </span>
-              </span>
+              </button>
               <Raciones
                 n={docs.length}
                 nombre={c.titulo}
@@ -340,11 +348,12 @@ function VistaNahia({ deNahia, alAnadir }) {
 }
 
 // «Añadir para Nahia»: qué es, sus ingredientes (o uno que ya está), el día y cuántas raciones.
-function HojaNahia({ deNahia, alCerrar }) {
-  const [nombre, setNombre] = useState('')
-  const [detalle, setDetalle] = useState('')
-  const [fecha, setFecha] = useState(fechaLocal())
-  const [raciones, setRaciones] = useState(1)
+// Con `grupo` (raciones ya guardadas) edita: cambia todas y ajusta cuántas hay.
+function HojaNahia({ deNahia, grupo, alCerrar }) {
+  const [nombre, setNombre] = useState(grupo?.[0].nombre ?? '')
+  const [detalle, setDetalle] = useState(grupo?.[0].detalle ?? '')
+  const [fecha, setFecha] = useState(grupo?.[0].fecha ?? fechaLocal())
+  const [raciones, setRaciones] = useState(grupo?.length ?? 1)
   const [aviso, setAviso] = useState('')
   const conocidos = [...new Map(deNahia.map((c) => [`${c.nombre}|${c.detalle ?? ''}`, c])).values()]
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
@@ -361,20 +370,24 @@ function HojaNahia({ deNahia, alCerrar }) {
       return
     }
     vibrar()
-    for (let i = 0; i < raciones; i++) anadirParaNahia({ nombre: capitalizar(texto), detalle: detalle.trim(), fecha })
+    const datos = { nombre: capitalizar(texto), detalle: detalle.trim(), fecha }
+    const previas = grupo ?? []
+    previas.slice(0, raciones).forEach((c) => editarDeNahia(c.id, datos))
+    previas.slice(raciones).forEach((c) => quitarDeNahia(c.id))
+    for (let i = previas.length; i < raciones; i++) anadirParaNahia(datos)
     alCerrar()
   }
 
   return (
     <Hoja
-      titulo="Añadir para Nahia"
+      titulo={grupo ? 'Editar' : 'Añadir para Nahia'}
       alCerrar={alCerrar}
       pie={(
         <>
           {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
           <button type="button" className="boton pulsable" onClick={guardar}>
-            <Icono nombre="ac_unit" />
-            Añadir al congelador
+            <Icono nombre={grupo ? 'check' : 'ac_unit'} />
+            {grupo ? 'Guardar' : 'Añadir al congelador'}
           </button>
         </>
       )}

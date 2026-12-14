@@ -348,6 +348,9 @@ export const escucharCongeladorNahia = (aviso) => escucharColeccion('congelador-
 export async function anadirParaNahia({ nombre, detalle = '', fecha }) {
   escribir(setDoc(doc(db, ruta('congelador-nahia', id())), { nombre, detalle, fecha }))
 }
+export async function editarDeNahia(clave, { nombre, detalle = '', fecha }) {
+  escribir(updateDoc(doc(db, ruta('congelador-nahia', clave)), { nombre, detalle, fecha }))
+}
 export async function quitarDeNahia(clave) {
   escribir(deleteDoc(doc(db, ruta('congelador-nahia', clave))))
 }

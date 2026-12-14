@@ -2299,6 +2299,17 @@ a.boton {
   margin: 0 0 var(--e-3);
 }
 
+/* Congelador de Nahia: tocar el texto lo edita */
+.fila-txt-boton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 /* Congelador de Nahia: lleva un mes o más */
 .texto-aviso {
   font-weight: var(--peso-fuerte);
