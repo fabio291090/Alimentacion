@@ -74,7 +74,7 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
                              para una persona (antes del 4-dic-2026, una comida
                              para los dos)
   congelador-repaso/estado   {hasta: 'AAAA-MM-DD'} último día repasado
-  congelador-nahia/{id}      {nombre, detalle, fecha 'AAAA-MM-DD'}: una ración de Nahia,
+  congelador-nahia/{id}      {platoId, nombre, ingredientes: [id], detalle, fecha}: una ración de Nahia,
                              a mano (sin plan, sin repaso; 14-dic-2026)
   ajustes/secciones          {nombre sin tildes: sección} aprendidas al importar
   ajustes/recorrido          {secciones: [nombres en orden]} («Otros» va siempre
@@ -431,12 +431,22 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   nombre y fecha, lo más antiguo arriba, «hace N días» y aviso desde
   `DIAS_AVISO_NAHIA` (30). Título corto y «Ingredientes» opcionales debajo, en
   pequeño (`detalle`). Tocar el texto de una fila abre `HojaNahia` con
-  `grupo` para editar nombre, ingredientes, día y raciones (`editarDeNahia`). Datos: `escucharCongeladorNahia`,
+  `grupo` para editar nombre, ingredientes, día y raciones (`editarDeNahia`).
+- Añadir a mano al congelador (14-dic-2026), nuestro y de Nahia, con la misma
+  hoja `componentes/HojaCongelar.jsx`: nombre (o elegir uno de Platos, que
+  trae sus ingredientes) e ingredientes de la lista (`HojaAnadirIngrediente`
+  y `HojaIngrediente`, sacadas de Editar plato a
+  `componentes/HojasIngrediente.jsx`; los nuevos se guardan en la lista). Si
+  el nombre no está en Platos, pregunta «¿Guardar también en Platos?» con el
+  tipo (etiquetas solas por ingredientes); la receta de Nahia es un plato
+  más. Las raciones guardan `ingredientes` (ids) y se ven bajo el nombre;
+  `detalle` es el texto escrito antes. Datos: `escucharCongeladorNahia`,
   `anadirParaNahia`, `quitarDeNahia` (colección aparte: las reglas ya la
   cubren). El copo de Semana cuenta solo lo vuestro.
 
 ## Siguiente paso
-Probar en el móvil editar algo ya guardado en la pestaña «Nahia» (14-dic-2026).
+Probar en el móvil «Añadir a mano» en los dos congeladores: elegir un plato,
+añadir un ingrediente nuevo y guardar una receta nueva en Platos (14-dic-2026).
 Probar en el móvil el botón de pantalla encendida en Compra y una comida
 «Cada uno la suya» con raciones del congelador (14-dic-2026).
 Probar en el móvil las cantidades sin teclado (7-dic-2026: girar el tambor

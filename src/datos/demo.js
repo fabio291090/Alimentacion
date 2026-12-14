@@ -256,9 +256,9 @@ export async function nuevaCompra() {
 
 // ===== Congelador =====
 export const escucharCongelador = (aviso) => escuchar('congelador', aviso)
-export async function anadirAlCongelador({ platoId = null, nombre, fecha, origen = null }) {
+export async function anadirAlCongelador({ platoId = null, nombre, fecha, origen = null, ingredientes = [] }) {
   const clave = id()
-  datos.congelador.set(clave, { id: clave, platoId, nombre, fecha, origen })
+  datos.congelador.set(clave, { id: clave, platoId, nombre, fecha, origen, ingredientes })
   avisar('congelador')
   return clave
 }
@@ -269,13 +269,13 @@ export async function quitarDelCongelador(clave) {
 
 // ===== Congelador de Nahia =====
 export const escucharCongeladorNahia = (aviso) => escuchar('congeladorNahia', aviso)
-export async function anadirParaNahia({ nombre, detalle = '', fecha }) {
+export async function anadirParaNahia({ platoId = null, nombre, ingredientes = [], detalle = '', fecha }) {
   const clave = id()
-  datos.congeladorNahia.set(clave, { id: clave, nombre, detalle, fecha })
+  datos.congeladorNahia.set(clave, { id: clave, platoId, nombre, ingredientes, detalle, fecha })
   avisar('congeladorNahia')
 }
-export async function editarDeNahia(clave, { nombre, detalle = '', fecha }) {
-  datos.congeladorNahia.set(clave, { id: clave, nombre, detalle, fecha })
+export async function editarDeNahia(clave, { platoId = null, nombre, ingredientes = [], detalle = '', fecha }) {
+  datos.congeladorNahia.set(clave, { id: clave, platoId, nombre, ingredientes, detalle, fecha })
   avisar('congeladorNahia')
 }
 export async function quitarDeNahia(clave) {

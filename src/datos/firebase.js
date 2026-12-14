@@ -333,9 +333,9 @@ async function migrarSecciones() {
 
 // ===== Congelador (docs/CONGELADOR_DATOS.md) =====
 export const escucharCongelador = (aviso) => escucharColeccion('congelador', aviso)
-export async function anadirAlCongelador({ platoId = null, nombre, fecha, origen = null }) {
+export async function anadirAlCongelador({ platoId = null, nombre, fecha, origen = null, ingredientes = [] }) {
   const clave = id()
-  escribir(setDoc(doc(db, ruta('congelador', clave)), { platoId, nombre, fecha, origen }))
+  escribir(setDoc(doc(db, ruta('congelador', clave)), { platoId, nombre, fecha, origen, ingredientes }))
   return clave
 }
 export async function quitarDelCongelador(clave) {
@@ -343,13 +343,13 @@ export async function quitarDelCongelador(clave) {
 }
 
 // Congelador de Nahia: aparte, a mano, sin plan ni repaso. Una ración por
-// documento: { nombre, detalle (ingredientes), fecha }.
+// documento: { platoId, nombre, ingredientes: [id], detalle (texto de antes), fecha }.
 export const escucharCongeladorNahia = (aviso) => escucharColeccion('congelador-nahia', aviso)
-export async function anadirParaNahia({ nombre, detalle = '', fecha }) {
-  escribir(setDoc(doc(db, ruta('congelador-nahia', id())), { nombre, detalle, fecha }))
+export async function anadirParaNahia({ platoId = null, nombre, ingredientes = [], detalle = '', fecha }) {
+  escribir(setDoc(doc(db, ruta('congelador-nahia', id())), { platoId, nombre, ingredientes, detalle, fecha }))
 }
-export async function editarDeNahia(clave, { nombre, detalle = '', fecha }) {
-  escribir(updateDoc(doc(db, ruta('congelador-nahia', clave)), { nombre, detalle, fecha }))
+export async function editarDeNahia(clave, { platoId = null, nombre, ingredientes = [], detalle = '', fecha }) {
+  escribir(updateDoc(doc(db, ruta('congelador-nahia', clave)), { platoId, nombre, ingredientes, detalle, fecha }))
 }
 export async function quitarDeNahia(clave) {
   escribir(deleteDoc(doc(db, ruta('congelador-nahia', clave))))
