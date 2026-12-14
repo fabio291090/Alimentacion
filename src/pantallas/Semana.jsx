@@ -517,8 +517,8 @@ function IconosPlato({ plato }) {
 }
 
 // Un momento de un día: «Comida» o «Cena» a la izquierda y, uno debajo de
-// otro, sus platos (con su forma) y los iconos de sus etiquetas. En una cena
-// de cada uno, cada plato lleva la inicial de quien lo come.
+// otro, sus platos (con su forma) y los iconos de sus etiquetas. En una comida
+// o cena de cada uno, cada plato lleva la inicial de quien lo come.
 function Hueco({ momento, elementos, personas, hogar, texto, alPulsar }) {
   const etiqueta = <span className="hueco-momento">{NOMBRE_MOMENTO[momento]}</span>
   const linea = (x, uid) => (
@@ -572,7 +572,8 @@ function Hueco({ momento, elementos, personas, hogar, texto, alPulsar }) {
 // compra) y debajo el recetario para cocinar (solo platos de ese momento y
 // los de «las dos»). Juntos: se marcan uno o dos (el primero es el
 // entrante); cada plato para cocinar se hace «Solo este día» o «Doble». En
-// la cena se puede elegir «Cada uno la suya»: un plato por persona, o ninguno.
+// la comida y en la cena se puede elegir «Cada uno la suya»: un plato por
+// persona, o ninguno (p. ej. raciones sueltas del congelador).
 function HojaElegir({ dia, momento, platos, valor, plan, hogar, congelador, alGuardar, alNuevo, alCerrar }) {
   const cadaAntes = cadaUno(valor)
   const miembros = hogar?.miembros ?? []
@@ -693,21 +694,19 @@ function HojaElegir({ dia, momento, platos, valor, plan, hogar, congelador, alGu
       )}
     >
       <div className="hoja-fijo">
-        {momento === 'cena' && (
-          <div className="segm segm-dos segm-hoja" role="group" aria-label="De quién es la cena">
-            {[['juntos', 'Juntos'], ['cada', 'Cada uno la suya']].map(([m, nombre]) => (
-              <button
-                key={m}
-                type="button"
-                className={modo === m ? 'segm-elegido' : ''}
-                aria-pressed={modo === m}
-                onClick={() => setModo(m)}
-              >
-                {nombre}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="segm segm-dos segm-hoja" role="group" aria-label={`De quién es la ${momento}`}>
+          {[['juntos', 'Juntos'], ['cada', 'Cada uno la suya']].map(([m, nombre]) => (
+            <button
+              key={m}
+              type="button"
+              className={modo === m ? 'segm-elegido' : ''}
+              aria-pressed={modo === m}
+              onClick={() => setModo(m)}
+            >
+              {nombre}
+            </button>
+          ))}
+        </div>
         {modo === 'cada' && miembros.length > 0 && (
           <div className="quien-sel" role="group" aria-label="De quién es el plato">
             {miembros.map((uid) => {

@@ -414,8 +414,19 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Atajo (5-dic-2026): `shortcuts` del manifiesto, «Lista de la compra» →
   `/?pantalla=compra` (`vieneDeAtajo` en `App.jsx`). Widgets de Android: no
   se pueden con una PWA.
+- Cada uno lo suyo también en la comida (14-dic-2026): el segmentado
+  «Juntos | Cada uno la suya» sale en comida y cena (raciones sueltas del
+  congelador: una por persona). Sigue siendo plantilla: al acabarse,
+  cambiarlo a mano («No queda» avisa). «Solo hoy» (cambio por fecha) queda
+  para más adelante si molesta.
+- Pantalla encendida (14-dic-2026): botón `light_mode` en la cabecera de
+  Compra (`componentes/usePantallaEncendida.js`, Screen Wake Lock). Se
+  suelta al salir de Compra; se pide otra vez al volver a la app. Si el
+  móvil no deja, avisa y se desmarca. El panel de pruebas lo deniega.
 
 ## Siguiente paso
+Probar en el móvil el botón de pantalla encendida en Compra y una comida
+«Cada uno la suya» con raciones del congelador (14-dic-2026).
 Probar en el móvil las cantidades sin teclado (7-dic-2026: girar el tambor
 con el dedo, que en el panel no se pudo) y poner las orientativas desde
 Platos para revisarlas. Probar lo del 4-dic-2026 (teclado, ideas, dos semanas) y el

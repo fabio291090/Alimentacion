@@ -2636,3 +2636,22 @@ a.boton {
   opacity: var(--opacidad-asa);
   cursor: default;
 }
+
+/* Compra: pantalla encendida mientras se compra */
+.icono-btn-activo {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.aviso-encendida {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0 0 var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  border-radius: var(--r-pildora);
+  background: var(--principal-suave);
+  color: var(--texto);
+  font-size: var(--t-secundario);
+  animation: aparecer var(--d-aparecer) ease-out;
+}

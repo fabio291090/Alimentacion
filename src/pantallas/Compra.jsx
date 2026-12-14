@@ -4,6 +4,7 @@ import Hoja from '../componentes/Hoja.jsx'
 import Icono from '../componentes/Icono.jsx'
 import { colorDeMiembro, inicialDe } from '../componentes/miembros.js'
 import useContar from '../componentes/useContar.js'
+import usePantallaEncendida, { PUEDE_ENCENDIDA } from '../componentes/usePantallaEncendida.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
   anadirExtra, aprenderSeccion, capitalizar, escucharHogar, escucharPlanes, escucharSecciones, leerLista,
@@ -33,6 +34,24 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
   useEffect(() => {
     tomarImagenCompartida().then((imagen) => imagen && setHoja({ tipo: 'leyendo', imagen }))
   }, [])
+  // «Pantalla encendida» mientras se compra: se apaga al salir de Compra.
+  const [quiereEncendida, setQuiereEncendida] = useState(false)
+  // Aviso breve: 'si' al encenderla, 'no' si el móvil no lo deja.
+  const [avisoEncendida, setAvisoEncendida] = useState(null)
+  const encendida = usePantallaEncendida(quiereEncendida, () => {
+    setQuiereEncendida(false)
+    setAvisoEncendida('no')
+  })
+  useEffect(() => {
+    if (!avisoEncendida) return undefined
+    const t = setTimeout(() => setAvisoEncendida(null), 2500)
+    return () => clearTimeout(t)
+  }, [avisoEncendida])
+  function cambiarEncendida() {
+    vibrar()
+    setAvisoEncendida(quiereEncendida ? null : 'si')
+    setQuiereEncendida(!quiereEncendida)
+  }
   // Clave de lo último marcado, para que la casilla salte una vez.
   const [recien, setRecien] = useState(null)
   // Clave de lo que se acaba de marcar mientras se aparta hacia el carro.
@@ -165,14 +184,38 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
         alAbrirHogar={alAbrirHogar}
         antetitulo={dos && cual === 'siguiente' ? 'Para la semana siguiente' : 'Para esta semana'}
         titulo="Compra"
-        accion={cosas.length > 0 && (
-          <button type="button" className="enlace pulsable" onClick={() => setHoja('nueva')}>
-            <Icono nombre="restart_alt" />
-            Nueva compra
-          </button>
+        accion={(
+          <>
+            {cosas.length > 0 && (
+              <button type="button" className="enlace pulsable" onClick={() => setHoja('nueva')}>
+                <Icono nombre="restart_alt" />
+                Nueva compra
+              </button>
+            )}
+            {PUEDE_ENCENDIDA && (
+              <button
+                type="button"
+                className={`icono-btn pulsable ${quiereEncendida ? 'icono-btn-activo' : ''}`}
+                onClick={cambiarEncendida}
+                aria-pressed={quiereEncendida}
+                aria-label={quiereEncendida ? 'Dejar que la pantalla se apague' : 'Pantalla encendida mientras compras'}
+                title="Pantalla encendida mientras compras"
+              >
+                <Icono nombre="light_mode" />
+              </button>
+            )}
+          </>
         )}
       />
       <main className="cuerpo">
+        {((avisoEncendida === 'si' && encendida) || avisoEncendida === 'no') && (
+          <p className="aviso-encendida" role="status">
+            <Icono nombre="light_mode" />
+            {avisoEncendida === 'si'
+              ? 'Pantalla encendida mientras compras'
+              : 'Este móvil no deja mantener la pantalla encendida'}
+          </p>
+        )}
         {dos && (
           <div className="segm segm-dos segm-semana" role="group" aria-label="Compra para qué semana">
             {[['actual', 'Esta semana'], ['siguiente', 'La siguiente']].map(([v, texto]) => (

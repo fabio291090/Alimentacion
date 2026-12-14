@@ -65,7 +65,7 @@ export const PLATOS_POR_HUECO = 2
 // Un hueco guarda una lista de platos. Cada elemento es "id" (para cocinar
 // solo ese día), { id, modo: 'doble' } (se cocina el doble y la mitad va al
 // congelador) o { id, modo: 'congelador' } (se come del congelador). Los
-// guardados antes eran un id suelto o null: se leen igual. Una cena de cada
+// guardados antes eran un id suelto o null: se leen igual. Una comida o cena de cada
 // uno es { cada: { [uid]: [elementos] } } (vacía: «Cada uno la suya»).
 export const MODOS = ['solo', 'doble', 'congelador']
 export const idDe = (e) => (typeof e === 'string' ? e : e?.id)
@@ -88,7 +88,7 @@ export function idsParaCocinar(valor) {
   return elementosDelHueco(valor).filter((e) => modoDe(e) !== 'congelador').map(idDe)
 }
 
-// Platos de cada persona si es una cena de cada uno; si no, null.
+// Platos de cada persona si es una comida o cena de cada uno; si no, null.
 export function cadaUno(valor) {
   return valor && typeof valor === 'object' && !Array.isArray(valor) && valor.cada ? valor.cada : null
 }
