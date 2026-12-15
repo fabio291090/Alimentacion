@@ -402,7 +402,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   confirmación» (por voz la vacía sin preguntar). Tras «Añadir» en
   `HojaImportar`, si hay enlace, `HojaVaciarAlexa` lo abre con
   `vaciarAlexa` (`fetch` `no-cors`: no se lee la respuesta; sin conexión,
-  error). Falta probar la rutina de verdad desde la app publicada.
+  error). Probado por Fabio con la rutina real el 15-dic-2026: funciona.
 - Cantidades (5-dic-2026): en Editar plato, campo «Cant.» por ingrediente
   (texto libre: «4», «200 g», «2 latas»). La compra las suma con
   `sumarCantidades` (`lista.js`: g/kg, ml/l y unidades; otras unidades sin
