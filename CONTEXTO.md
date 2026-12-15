@@ -1,6 +1,6 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 7-dic-2026. Estado: fase 1 publicada en
+_Actualizado: 15-dic-2026 (botón «Vaciar Alexa» en código, sin publicar). Estado: fase 1 publicada en
 https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
 1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate
 publicados el 1-dic-2026. Rediseño 1 (acabado) hecho en código el
@@ -77,6 +77,8 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
   congelador-nahia/{id}      {platoId, nombre, ingredientes: [id], detalle, fecha}: una ración de Nahia,
                              a mano (sin plan, sin repaso; 14-dic-2026)
   ajustes/secciones          {nombre sin tildes: sección} aprendidas al importar
+  ajustes/alexa              {vaciar: enlace del URL Routine Trigger que lanza
+                             la rutina «Vacía la lista de la compra…»}
   ajustes/recorrido          {secciones: [nombres en orden]} («Otros» va siempre
                              al final); si no existe, las de SECCIONES
   compra/{clave}             clave = ingredienteId o uuid si es extra;
@@ -394,6 +396,13 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 - Botón «Alexa» junto a «Añadir algo más…» (solo Android): enlace
   `intent://alexa.amazon.com` (navegable: el de MAIN/LAUNCHER Chrome lo mandaba a Play) que abre la app de Alexa (`com.amazon.dee.app`) o su ficha en
   Play.
+- Vaciar Alexa (15-dic-2026): Alexa es solo la «bandeja de entrada». En
+  Hogar se pega el enlace de un disparador de virtualsmarthome.xyz (URL
+  Routine Trigger) cuya rutina hace «Vacía la lista de la compra. No me pidas
+  confirmación» (por voz la vacía sin preguntar). Tras «Añadir» en
+  `HojaImportar`, si hay enlace, `HojaVaciarAlexa` lo abre con
+  `vaciarAlexa` (`fetch` `no-cors`: no se lee la respuesta; sin conexión,
+  error). Falta probar la rutina de verdad desde la app publicada.
 - Cantidades (5-dic-2026): en Editar plato, campo «Cant.» por ingrediente
   (texto libre: «4», «200 g», «2 latas»). La compra las suma con
   `sumarCantidades` (`lista.js`: g/kg, ml/l y unidades; otras unidades sin

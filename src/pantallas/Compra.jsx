@@ -7,9 +7,9 @@ import useContar from '../componentes/useContar.js'
 import usePantallaEncendida, { PUEDE_ENCENDIDA } from '../componentes/usePantallaEncendida.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  anadirExtra, aprenderSeccion, capitalizar, escucharHogar, escucharPlanes, escucharSecciones, leerLista,
+  anadirExtra, aprenderSeccion, capitalizar, escucharAlexa, escucharHogar, escucharPlanes, escucharSecciones, leerLista,
   leerTextoDeImagen, lineasDeCaptura, tomarImagenCompartida, escucharIngredientes, marcar, normalizar, nuevaCompra,
-  porSecciones, useDatos, useListaCompra, useSecciones,
+  porSecciones, useDatos, useListaCompra, useSecciones, vaciarAlexa,
 } from '../datos/index.js'
 
 // Abre la app de Alexa (en Android); si no está instalada, su ficha en Play.
@@ -28,8 +28,17 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
   const lista = useListaCompra(dos ? cual : 'actual')
   const secciones = useSecciones()
   const hogar = useDatos(escucharHogar)
-  // 'anadir' | 'nueva' | { tipo: 'leyendo', imagen } | { tipo: 'importar', lineas } | null
+  // 'anadir' | 'nueva' | 'vaciarAlexa' | { tipo: 'leyendo', imagen } | { tipo: 'importar', lineas } | null
   const [hoja, setHoja] = useState(null)
+  // Enlace de la rutina que vacía la lista de Alexa (se guarda en Hogar).
+  const enlaceAlexa = useDatos(escucharAlexa)?.vaciar
+  // «Enviado a Alexa» un momento después de vaciarla.
+  const [avisoAlexa, setAvisoAlexa] = useState(false)
+  useEffect(() => {
+    if (!avisoAlexa) return undefined
+    const t = setTimeout(() => setAvisoAlexa(false), 2500)
+    return () => clearTimeout(t)
+  }, [avisoAlexa])
   // Una captura compartida desde otra app (Alexa) abre la importación.
   useEffect(() => {
     tomarImagenCompartida().then((imagen) => imagen && setHoja({ tipo: 'leyendo', imagen }))
@@ -216,6 +225,12 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
               : 'Este móvil no deja mantener la pantalla encendida'}
           </p>
         )}
+        {avisoAlexa && (
+          <p className="aviso-encendida" role="status">
+            <Icono nombre="check" />
+            Enviado a Alexa: su lista se vaciará en unos segundos
+          </p>
+        )}
         {dos && (
           <div className="segm segm-dos segm-semana" role="group" aria-label="Compra para qué semana">
             {[['actual', 'Esta semana'], ['siguiente', 'La siguiente']].map(([v, texto]) => (
@@ -249,6 +264,14 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
           deFoto={!!hoja.deFoto}
           enLista={new Set(cosas.map((c) => normalizar(c.nombre)))}
           alCerrar={() => setHoja(null)}
+          alAnadir={() => setHoja(enlaceAlexa ? 'vaciarAlexa' : null)}
+        />
+      )}
+      {hoja === 'vaciarAlexa' && (
+        <HojaVaciarAlexa
+          enlace={enlaceAlexa}
+          alCerrar={() => setHoja(null)}
+          alEnviar={() => { setHoja(null); setAvisoAlexa(true) }}
         />
       )}
       {hoja === 'nueva' && (
@@ -508,7 +531,7 @@ function HojaLeyendo({ imagen, alLeer, alCerrar }) {
 // Revisar lo leído o pegado antes de añadirlo: se puede quitar cada cosa y
 // elegir o cambiar su sección. Lo que no tiene sección se pregunta, y la
 // que se elige se recuerda en el hogar para la próxima vez.
-function HojaImportar({ lineas, deFoto, enLista, alCerrar }) {
+function HojaImportar({ lineas, deFoto, enLista, alCerrar, alAnadir }) {
   const ingredientes = useDatos(escucharIngredientes)
   const aprendidas = useDatos(escucharSecciones)
   const listaSecciones = useSecciones()
@@ -542,7 +565,7 @@ function HojaImportar({ lineas, deFoto, enLista, alCerrar }) {
       if (seccion !== c.seccion) aprenderSeccion(c.nombre, seccion)
       anadirExtra({ nombre: c.nombre, seccion })
     }
-    alCerrar()
+    alAnadir()
   }
 
   return (
@@ -597,6 +620,50 @@ function HojaImportar({ lineas, deFoto, enLista, alCerrar }) {
           </div>
         )
       })}
+    </Hoja>
+  )
+}
+
+// Tras importar: vaciar la lista de Alexa con su rutina, para que allí solo
+// quede lo que se diga a partir de ahora.
+function HojaVaciarAlexa({ enlace, alCerrar, alEnviar }) {
+  const [estado, setEstado] = useState(null) // null | 'enviando' | 'error'
+
+  async function vaciar() {
+    vibrar()
+    setEstado('enviando')
+    try {
+      await vaciarAlexa(enlace)
+      alEnviar()
+    } catch (e) {
+      console.error('No se pudo lanzar la rutina de Alexa', e)
+      setEstado('error')
+    }
+  }
+
+  return (
+    <Hoja
+      titulo="¿Vaciar la lista de Alexa?"
+      alCerrar={alCerrar}
+      pie={(
+        <>
+          {estado === 'error' && (
+            <p className="aviso pie-aviso" role="alert">
+              No se pudo avisar a Alexa. Comprueba la conexión y prueba otra vez.
+            </p>
+          )}
+          <button type="button" className="boton pulsable" onClick={vaciar} disabled={estado === 'enviando'}>
+            <Icono nombre="delete" />
+            {estado === 'enviando' ? 'Enviando…' : 'Vaciar Alexa'}
+          </button>
+          <button type="button" className="boton boton-sec pulsable" onClick={alCerrar}>Ahora no</button>
+        </>
+      )}
+    >
+      <p className="nota-texto hoja-texto">
+        Ya está todo aquí. Si vacías la lista de Alexa, allí solo quedará lo que digas a partir de ahora
+        y no tendrás que tachar en los dos sitios.
+      </p>
     </Hoja>
   )
 }

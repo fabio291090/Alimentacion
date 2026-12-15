@@ -110,7 +110,7 @@ function crearDatos() {
     return [clave, { id: clave, nombre, fecha: sumarDias(hoy, -dias) }]
   }))
   const semana2 = Object.fromEntries(DIAS.map(({ clave }) => [clave, { comida: null, cena: null }]))
-  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, secciones: {}, recorrido: null, compra, congelador, congeladorNahia }
+  return { usuarios, usuario: usuarios[0], hogar, ingredientes, platos, plan, semana2, ajustes: {}, secciones: {}, recorrido: null, alexa: {}, compra, congelador, congeladorNahia }
 }
 
 const datos = crearDatos()
@@ -118,7 +118,7 @@ const datos = crearDatos()
 // ===== Avisos a quien escucha (como onSnapshot de Firestore) =====
 const oyentes = {
   sesion: new Set(), hogar: new Set(), platos: new Set(), ingredientes: new Set(), plan: new Set(),
-  semana2: new Set(), ajustes: new Set(), secciones: new Set(), recorrido: new Set(),
+  semana2: new Set(), ajustes: new Set(), secciones: new Set(), recorrido: new Set(), alexa: new Set(),
   compra: new Set(), congelador: new Set(), congeladorNahia: new Set(),
 }
 const foto = {
@@ -131,6 +131,7 @@ const foto = {
   ajustes: () => ({ ...datos.ajustes }),
   secciones: () => ({ ...datos.secciones }),
   recorrido: () => (datos.recorrido ? [...datos.recorrido] : null),
+  alexa: () => ({ ...datos.alexa }),
   compra: () => structuredClone([...datos.compra.values()]),
   congelador: () => structuredClone([...datos.congelador.values()]),
   congeladorNahia: () => structuredClone([...datos.congeladorNahia.values()]),
@@ -206,6 +207,11 @@ export async function guardarSemana(semana, plan) {
 }
 export const escucharAjustes = (aviso) => escuchar('ajustes', aviso)
 export const escucharSecciones = (aviso) => escuchar('secciones', aviso)
+export const escucharAlexa = (aviso) => escuchar('alexa', aviso)
+export async function guardarAlexa(cambios) {
+  Object.assign(datos.alexa, cambios)
+  avisar('alexa')
+}
 export const escucharRecorrido = (aviso) => escuchar('recorrido', aviso)
 export async function guardarRecorrido(secciones) {
   datos.recorrido = [...secciones]

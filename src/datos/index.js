@@ -42,7 +42,17 @@ export const {
   anadirParaNahia,
   editarDeNahia,
   quitarDeNahia,
+  escucharAlexa,
+  guardarAlexa,
 } = fuente
+
+// Lanza la rutina de Alexa que vacía su lista de la compra abriendo su
+// enlace (URL Routine Trigger de virtualsmarthome.xyz u otro parecido).
+// La respuesta no se puede leer desde otra web: basta con que llegue.
+// Falla sin conexión.
+export async function vaciarAlexa(enlace) {
+  await fetch(enlace, { mode: 'no-cors', cache: 'no-store' })
+}
 
 // Los nombres de platos, ingredientes y extras se guardan siempre con la
 // primera letra en mayúscula.

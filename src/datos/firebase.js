@@ -275,6 +275,14 @@ export async function aprenderSeccion(nombre, seccion) {
   escribir(setDoc(doc(db, ruta('ajustes', 'secciones')), { [normalizar(nombre)]: seccion }, { merge: true }))
 }
 
+// ===== Alexa (ajustes/alexa: { vaciar: enlace de la rutina que vacía su lista }) =====
+export function escucharAlexa(aviso) {
+  return onSnapshot(doc(db, ruta('ajustes', 'alexa')), (d) => aviso(d.exists() ? d.data() : {}))
+}
+export async function guardarAlexa(cambios) {
+  escribir(setDoc(doc(db, ruta('ajustes', 'alexa')), cambios, { merge: true }))
+}
+
 // ===== Secciones del recorrido (ajustes/recorrido: { secciones: [nombres] }) =====
 // null si el hogar aún no tiene las suyas (se usan las de SECCIONES).
 export function escucharRecorrido(aviso) {

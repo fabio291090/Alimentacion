@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Icono from '../componentes/Icono.jsx'
-import { escucharHogar, invitar, salir, useDatos } from '../datos/index.js'
+import { escucharAlexa, escucharHogar, guardarAlexa, invitar, salir, useDatos } from '../datos/index.js'
 
 const COLORES = ['avatar-principal', 'avatar-int']
 
@@ -8,6 +8,22 @@ export default function Hogar({ usuario, alVolver }) {
   const hogar = useDatos(escucharHogar)
   const [correo, setCorreo] = useState('')
   const [mensaje, setMensaje] = useState('')
+  // Enlace de la rutina de Alexa que vacía su lista (null = el guardado).
+  const alexa = useDatos(escucharAlexa)
+  const [enlace, setEnlace] = useState(null)
+  const [mensajeAlexa, setMensajeAlexa] = useState('')
+
+  function alGuardarAlexa(e) {
+    e.preventDefault()
+    const limpio = (enlace ?? alexa?.vaciar ?? '').trim()
+    if (limpio && !/^https:\/\/\S+$/.test(limpio)) {
+      setMensajeAlexa('Pega el enlace completo, que empieza por https://')
+      return
+    }
+    guardarAlexa({ vaciar: limpio })
+    setEnlace(null)
+    setMensajeAlexa(limpio ? 'Enlace guardado.' : 'Enlace quitado.')
+  }
 
   function alInvitar(e) {
     e.preventDefault()
@@ -85,6 +101,31 @@ export default function Hogar({ usuario, alVolver }) {
             Invitar
           </button>
           {mensaje && <p className="nota-texto" role="status">{mensaje}</p>}
+        </form>
+
+        <h2 className="seccion-t seccion-t-separada">Vaciar la lista de Alexa</h2>
+        <form onSubmit={alGuardarAlexa} noValidate>
+          <div className="campo">
+            <input
+              id="enlace-alexa"
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              placeholder=" "
+              value={enlace ?? alexa?.vaciar ?? ''}
+              onChange={(e) => { setEnlace(e.target.value); setMensajeAlexa('') }}
+            />
+            <label htmlFor="enlace-alexa">Enlace de la rutina</label>
+          </div>
+          <p className="nota-texto">
+            El enlace del disparador (URL Routine Trigger) de la rutina que dice «Vacía la lista de la
+            compra». Con él, Compra ofrece vaciar Alexa después de importar.
+          </p>
+          <button type="submit" className="boton boton-sec pulsable">
+            <Icono nombre="check" />
+            Guardar enlace
+          </button>
+          {mensajeAlexa && <p className="nota-texto" role="status">{mensajeAlexa}</p>}
         </form>
 
         <h2 className="seccion-t seccion-t-separada">Cuenta</h2>
