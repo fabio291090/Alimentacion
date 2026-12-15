@@ -1,6 +1,6 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 15-dic-2026 (botón «Vaciar Alexa» en código, sin publicar). Estado: fase 1 publicada en
+_Actualizado: 15-dic-2026 (botón «Vaciar Alexa» publicado). Estado: fase 1 publicada en
 https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
 1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate
 publicados el 1-dic-2026. Rediseño 1 (acabado) hecho en código el
