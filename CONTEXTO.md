@@ -453,6 +453,10 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `anadirParaNahia`, `quitarDeNahia` (colección aparte: las reglas ya la
   cubren). El copo de Semana cuenta solo lo vuestro.
 
+- Widget de la compra (20-dic-2026): su + abre `?pantalla=compra&anadir=1`,
+  que entra en Compra con «Añadir a la compra» abierto (`tomarAnadir` en
+  `App.jsx`). Publicado; falta probarlo en el móvil.
+
 ## Siguiente paso
 Probar en el móvil «Añadir a mano» en los dos congeladores: elegir un plato,
 añadir un ingrediente nuevo y guardar una receta nueva en Platos (14-dic-2026).

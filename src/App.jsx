@@ -18,12 +18,23 @@ const ORDEN = PESTANAS.map((p) => p.id)
 const BASE = { app: true, pantalla: 'semana', capa: null, nivel: 0 }
 // Abierta desde «Compartir» (una captura de la lista de Alexa): va a Compra.
 // También desde el atajo «Lista de la compra» del icono (?pantalla=compra).
+// Con &anadir=1 (el + del widget de la compra) se abre además «Añadir a la
+// compra», una sola vez: lo recoge Compra.
+let anadirPendiente = false
 const desdeCompartir = vieneDeCompartir() || vieneDeAtajo()
+
+function tomarAnadir() {
+  const abrir = anadirPendiente
+  anadirPendiente = false
+  return abrir
+}
 
 function vieneDeAtajo() {
   const url = new URL(window.location.href)
   if (url.searchParams.get('pantalla') !== 'compra') return false
+  anadirPendiente = url.searchParams.has('anadir')
   url.searchParams.delete('pantalla')
+  url.searchParams.delete('anadir')
   window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
   return true
 }
@@ -216,6 +227,7 @@ export default function App() {
             setEditando({ plato })
           }}
           alIrA={irA}
+          tomarAnadir={tomarAnadir}
         />
       </div>
       <BarraInferior actual={pantalla} alCambiar={irA} />

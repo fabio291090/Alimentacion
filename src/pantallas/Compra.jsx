@@ -20,7 +20,7 @@ const ALEXA = 'intent://alexa.amazon.com/spa/index.html#Intent;scheme=https;'
   + encodeURIComponent('https://play.google.com/store/apps/details?id=com.amazon.dee.app') + ';end'
 const esAndroid = /android/i.test(navigator.userAgent)
 
-export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
+export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAnadir }) {
   // Con dos semanas que se alternan se elige para cuál es la compra.
   const planes = useDatos(escucharPlanes)
   const dos = !!planes?.ajustes?.dosSemanas
@@ -43,6 +43,12 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones }) {
   useEffect(() => {
     tomarImagenCompartida().then((imagen) => imagen && setHoja({ tipo: 'leyendo', imagen }))
   }, [])
+  // Desde el + del widget: abre «Añadir a la compra». Con espera, para que la
+  // hoja entre en el historial después de la pestaña y Atrás cierre solo la hoja.
+  useEffect(() => {
+    const t = setTimeout(() => tomarAnadir?.() && setHoja('anadir'))
+    return () => clearTimeout(t)
+  }, [tomarAnadir])
   // «Pantalla encendida» mientras se compra: se apaga al salir de Compra.
   const [quiereEncendida, setQuiereEncendida] = useState(false)
   // Aviso breve: 'si' al encenderla, 'no' si el móvil no lo deja.
