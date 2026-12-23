@@ -458,6 +458,8 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   `App.jsx`). Publicado; falta probarlo en el móvil.
 
 ## Siguiente paso
+Fabio elige qué mejoras hacer de `docs/comparativa-apps.md` (comparación con
+Mealie y KitchenOwl, 23-dic-2026; solo análisis, sin código).
 Probar en el móvil «Añadir a mano» en los dos congeladores: elegir un plato,
 añadir un ingrediente nuevo y guardar una receta nueva en Platos (14-dic-2026).
 Probar en el móvil el botón de pantalla encendida en Compra y una comida
