@@ -9,6 +9,7 @@ import { GOOGLE_CLIENT_ID } from './google.js'
 import { capitalizar, normalizar } from './texto.js'
 import { cantidadSugerida, proponerCantidades } from './cantidadesSugeridas.js'
 import { leerCantidad } from './cantidades.js'
+import { canon } from './compraTexto.js'
 
 const fuente = import.meta.env.VITE_FIREBASE_API_KEY
   ? await import('./firebase.js')
@@ -59,7 +60,27 @@ export async function vaciarAlexa(enlace) {
 export const guardarPlato = (plato) => fuente.guardarPlato({ ...plato, nombre: capitalizar(plato.nombre) })
 export const guardarIngrediente = (ing) =>
   fuente.guardarIngrediente({ ...ing, nombre: capitalizar(ing.nombre) })
-export const anadirExtra = (extra) => fuente.anadirExtra({ ...extra, nombre: capitalizar(extra.nombre) })
+
+// Apunta algo a mano en la compra y lo recuerda para «Lo último que
+// apuntasteis». `cosas`: la lista de ahora. Si ya estaba apuntado a mano y en
+// el carro, se vuelve a poner pendiente en vez de repetirlo. Lo del menú que
+// ya está en el carro no se toca: sale aparte, como añadido a mano.
+export async function apuntarExtra({ nombre, seccion }, cosas) {
+  const bonito = capitalizar(nombre)
+  const clave = canon(bonito)
+  fuente.recordarReciente(clave, bonito)
+  const enCarro = cosas.find((c) => c.extra && c.marcado && canon(c.nombre) === clave)
+  if (enCarro) {
+    if (enCarro.seccion !== seccion) fuente.cambiarSeccionExtra(enCarro.clave, seccion)
+    await fuente.marcar(enCarro.clave, false)
+  } else {
+    await fuente.anadirExtra({ nombre: bonito, seccion })
+  }
+}
+
+// Lo apuntado a mano, lo más nuevo primero: [{ nombre, fecha }].
+export const escucharRecientes = (aviso) => fuente.escucharRecientes((r) =>
+  aviso(Object.values(r).sort((a, b) => b.fecha - a.fecha)))
 
 // Añade los platos propuestos revisados: `lista` = [{ nombre, tipo, etiquetas,
 // ingredientes: [{ nombre, seccion, siempreEnCasa }] }]. Reutiliza los
@@ -118,7 +139,7 @@ export { capitalizar, fechaCorta, normalizar, porNombre } from './texto.js'
 export { PLATOS_PROPUESTOS } from './propuestos.js'
 export { INGREDIENTES_SUGERIDOS, etiquetasDe } from './sugerencias.js'
 export { RECETARIO } from './recetario.js'
-export { leerLista, limpiarLinea, seccionConocida } from './compraTexto.js'
+export { canon, leerLista, limpiarLinea, recientesLibres, seccionConocida, sugerirProductos } from './compraTexto.js'
 export { leerTextoDeImagen, lineasDeCaptura } from './leerImagen.js'
 export { tomarImagenCompartida, vieneDeCompartir } from './compartir.js'
 export { calcularLista, porSecciones } from './lista.js'

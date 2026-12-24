@@ -7,9 +7,9 @@ import useContar from '../componentes/useContar.js'
 import usePantallaEncendida, { PUEDE_ENCENDIDA } from '../componentes/usePantallaEncendida.js'
 import { vibrar } from '../componentes/vibrar.js'
 import {
-  anadirExtra, aprenderSeccion, capitalizar, escucharAlexa, escucharHogar, escucharPlanes, escucharSecciones, leerLista,
-  leerTextoDeImagen, lineasDeCaptura, tomarImagenCompartida, escucharIngredientes, marcar, normalizar, nuevaCompra,
-  porSecciones, useDatos, useListaCompra, useSecciones, vaciarAlexa,
+  aprenderSeccion, apuntarExtra, capitalizar, escucharAlexa, escucharHogar, escucharPlanes, escucharRecientes, escucharSecciones, leerLista,
+  leerTextoDeImagen, lineasDeCaptura, tomarImagenCompartida, escucharIngredientes, marcar, nuevaCompra,
+  porSecciones, recientesLibres, seccionConocida, sugerirProductos, useDatos, useListaCompra, useSecciones, vaciarAlexa,
 } from '../datos/index.js'
 
 // Abre la app de Alexa (en Android); si no está instalada, su ficha en Play.
@@ -19,6 +19,9 @@ const ALEXA = 'intent://alexa.amazon.com/spa/index.html#Intent;scheme=https;'
   + 'package=com.amazon.dee.app;S.browser_fallback_url='
   + encodeURIComponent('https://play.google.com/store/apps/details?id=com.amazon.dee.app') + ';end'
 const esAndroid = /android/i.test(navigator.userAgent)
+
+// Lo que falta por coger. Lo del carro no cuenta como «ya está en la lista».
+const nombresPendientes = (cosas) => new Set(cosas.filter((c) => !c.marcado).map((c) => c.nombre))
 
 export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAnadir }) {
   // Con dos semanas que se alternan se elige para cuál es la compra.
@@ -252,6 +255,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
 
       {hoja === 'anadir' && (
         <HojaExtra
+          cosas={cosas}
           alImportar={(lineas) => setHoja({ tipo: 'importar', lineas })}
           alFoto={(imagen) => setHoja({ tipo: 'leyendo', imagen })}
           alCerrar={() => setHoja(null)}
@@ -268,7 +272,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
         <HojaImportar
           lineas={hoja.lineas}
           deFoto={!!hoja.deFoto}
-          enLista={new Set(cosas.map((c) => normalizar(c.nombre)))}
+          enCompra={cosas}
           alCerrar={() => setHoja(null)}
           alAnadir={() => setHoja(enlaceAlexa ? 'vaciarAlexa' : null)}
         />
@@ -378,12 +382,14 @@ function Cosa({ cosa, hogar, salta, sale, alPulsar }) {
   )
 }
 
-// «Añadir algo más…»: nombre y sección. Si coincide con un ingrediente
-// conocido, se usa su sección mientras no se elija otra a mano.
+// «Una cosa»: al escribir salen sugerencias (un toque las apunta); vacío, lo
+// último apuntado. La sección sale sola y, si se elige otra, se recuerda.
 // «Añadir a la compra»: una cosa con su sección, pegar una lista o leer una
 // captura (la lista de Alexa). Las dos últimas pasan por HojaImportar.
-function HojaExtra({ alImportar, alFoto, alCerrar }) {
-  const ingredientes = useDatos(escucharIngredientes)
+function HojaExtra({ cosas, alImportar, alFoto, alCerrar }) {
+  const ingredientes = useDatos(escucharIngredientes) ?? []
+  const aprendidas = useDatos(escucharSecciones)
+  const recientes = useDatos(escucharRecientes) ?? []
   const secciones = useSecciones()
   // 'una' | 'lista' | 'foto'
   const [modo, setModo] = useState('una')
@@ -391,9 +397,30 @@ function HojaExtra({ alImportar, alFoto, alCerrar }) {
   const [nombre, setNombre] = useState('')
   const [seccionElegida, setSeccionElegida] = useState('')
   const [aviso, setAviso] = useState('')
+  // Lo último apuntado con un toque (la hoja sigue abierta para seguir).
+  const [apuntado, setApuntado] = useState('')
 
-  const conocido = (ingredientes ?? []).find((i) => normalizar(i.nombre) === normalizar(nombre))
-  const seccion = seccionElegida || conocido?.seccion || 'Otros'
+  const enLista = nombresPendientes(cosas)
+  const sugeridos = sugerirProductos(nombre, ingredientes, recientes, enLista)
+  const ultimos = recientesLibres(recientes, enLista)
+  // Una sección borrada del recorrido cuenta como desconocida.
+  const seccionDe = (n) => {
+    const s = seccionConocida(n, ingredientes, aprendidas)
+    return secciones.includes(s) ? s : 'Otros'
+  }
+  const seccion = seccionElegida || seccionDe(nombre)
+
+  // Con un toque, desde las sugerencias o lo último apuntado.
+  function apuntar(elegido) {
+    vibrar()
+    apuntarExtra({ nombre: elegido, seccion: seccionElegida || seccionDe(elegido) }, cosas)
+    if (seccionElegida && seccionElegida !== seccionDe(elegido)) aprenderSeccion(elegido, seccionElegida)
+    setNombre('')
+    setSeccionElegida('')
+    setAviso('')
+    setApuntado(elegido)
+    document.getElementById('nombre-extra')?.focus()
+  }
 
   function listo(e) {
     e.preventDefault()
@@ -412,9 +439,14 @@ function HojaExtra({ alImportar, alFoto, alCerrar }) {
       document.getElementById('nombre-extra')?.focus()
       return
     }
-    // Si ya existe como ingrediente, se escribe igual que allí (con sus tildes).
-    const bonito = conocido?.nombre ?? limpio.charAt(0).toLocaleUpperCase('es') + limpio.slice(1)
-    anadirExtra({ nombre: bonito, seccion })
+    // Lo mismo que al pegar una lista: nombre de los conocidos y sin repetir.
+    const [cosa] = leerLista([limpio], ingredientes, aprendidas, enLista)
+    if (!cosa) {
+      setAviso(`«${limpio}» ya está en la lista.`)
+      return
+    }
+    if (seccionElegida && seccionElegida !== seccionDe(cosa.nombre)) aprenderSeccion(cosa.nombre, seccionElegida)
+    apuntarExtra({ nombre: cosa.nombre, seccion }, cosas)
     alCerrar()
   }
 
@@ -483,17 +515,50 @@ function HojaExtra({ alImportar, alFoto, alCerrar }) {
             placeholder=" "
             value={nombre}
             autoCapitalize="sentences"
-            onChange={(e) => { setNombre(capitalizar(e.target.value)); setAviso('') }}
+            onChange={(e) => { setNombre(capitalizar(e.target.value)); setAviso(''); setApuntado('') }}
           />
           <label htmlFor="nombre-extra">Qué hay que comprar</label>
         </div>
-        <div className="campo">
+        {apuntado && (
+          <p className="aviso-encendida" role="status">
+            <Icono nombre="check" />
+            {apuntado}, en la lista
+          </p>
+        )}
+        {!nombre.trim() && ultimos.length > 0 && (
+          <>
+            <h3 className="etq-grupo-t">Lo último que apuntasteis</h3>
+            <div className="chips chips-ultimos">
+              {ultimos.map((r) => (
+                <button key={r.nombre} type="button" className="ing-prop pulsable" onClick={() => apuntar(r.nombre)}>
+                  <Icono nombre="add" />
+                  {r.nombre}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {sugeridos.length > 0 && (
+          <div className="tarjeta sugeridos-compra">
+            {sugeridos.map((s) => (
+              <button key={s.nombre} type="button" className="fila fila-boton pulsable" disabled={s.ya}
+                onClick={() => apuntar(s.nombre)}>
+                <span className="fila-txt">
+                  <span className="fila-nombre">{s.nombre}</span>
+                  <span className="fila-sec">{s.ya ? 'Ya está en la lista' : seccionElegida || seccionDe(s.nombre)}</span>
+                </span>
+                <Icono nombre={s.ya ? 'check' : 'add'} />
+              </button>
+            ))}
+          </div>
+        )}
+        {nombre.trim() && <div className="campo">
           <select id="seccion-extra" value={seccion} onChange={(e) => setSeccionElegida(e.target.value)}>
             {secciones.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <label htmlFor="seccion-extra">Sección de Mercadona</label>
           <Icono nombre="expand_more" clase="campo-flecha" />
-        </div>
+        </div>}
           </>
         )}
       </form>
@@ -537,12 +602,12 @@ function HojaLeyendo({ imagen, alLeer, alCerrar }) {
 // Revisar lo leído o pegado antes de añadirlo: se puede quitar cada cosa y
 // elegir o cambiar su sección. Lo que no tiene sección se pregunta, y la
 // que se elige se recuerda en el hogar para la próxima vez.
-function HojaImportar({ lineas, deFoto, enLista, alCerrar, alAnadir }) {
+function HojaImportar({ lineas, deFoto, enCompra, alCerrar, alAnadir }) {
   const ingredientes = useDatos(escucharIngredientes)
   const aprendidas = useDatos(escucharSecciones)
   const listaSecciones = useSecciones()
   // Lo aprendido se guarda al pulsar «Añadir», cuando la hoja ya se cierra.
-  const cosas = ingredientes && aprendidas ? leerLista(lineas, ingredientes, aprendidas, enLista) : null
+  const cosas = ingredientes && aprendidas ? leerLista(lineas, ingredientes, aprendidas, nombresPendientes(enCompra)) : null
   const [quitadas, setQuitadas] = useState(() => new Set())
   const [secciones, setSecciones] = useState({})
   const [aviso, setAviso] = useState('')
@@ -569,7 +634,7 @@ function HojaImportar({ lineas, deFoto, enLista, alCerrar, alAnadir }) {
     for (const c of elegidas) {
       const seccion = seccionDe(c)
       if (seccion !== c.seccion) aprenderSeccion(c.nombre, seccion)
-      anadirExtra({ nombre: c.nombre, seccion })
+      apuntarExtra({ nombre: c.nombre, seccion }, enCompra)
     }
     alAnadir()
   }
@@ -598,7 +663,7 @@ function HojaImportar({ lineas, deFoto, enLista, alCerrar, alAnadir }) {
       )}
       {cosas?.length > 0 && (
         <p className="nota-texto hoja-texto">
-          {deFoto ? 'Revisa que se ha leído bien. ' : ''}Lo que ya estaba en la lista no sale. Quita lo que
+          {deFoto ? 'Revisa que se ha leído bien. ' : ''}Lo que ya estaba sin comprar no sale. Quita lo que
           no quieras y elige la sección de lo nuevo: se recordará.
         </p>
       )}

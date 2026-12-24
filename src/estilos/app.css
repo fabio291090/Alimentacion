@@ -2128,6 +2128,23 @@ button.avatares {
   animation: marcar var(--d-saltar) var(--curva);
 }
 
+/* Añadir a la compra: lo último apuntado y sugerencias */
+.chips-ultimos,
+.sugeridos-compra {
+  margin-bottom: var(--e-3);
+}
+
+.hoja-form .campo + .etq-grupo-t,
+.hoja-form .campo + .aviso-encendida,
+.hoja-form .campo + .sugeridos-compra {
+  margin-top: var(--e-3);
+}
+
+.sugeridos-compra .fila:disabled {
+  color: var(--texto-suave);
+  cursor: default;
+}
+
 /* Compartir la semana */
 a.boton {
   text-decoration: none;

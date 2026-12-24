@@ -275,6 +275,15 @@ export async function aprenderSeccion(nombre, seccion) {
   escribir(setDoc(doc(db, ruta('ajustes', 'secciones')), { [normalizar(nombre)]: seccion }, { merge: true }))
 }
 
+// Lo apuntado a mano (ajustes/recientes: { clave: { nombre, fecha en ms } }).
+// Cada producto es un campo: dos móviles a la vez no se pisan.
+export function escucharRecientes(aviso) {
+  return onSnapshot(doc(db, ruta('ajustes', 'recientes')), (d) => aviso(d.exists() ? d.data() : {}))
+}
+export async function recordarReciente(clave, nombre) {
+  escribir(setDoc(doc(db, ruta('ajustes', 'recientes')), { [clave]: { nombre, fecha: Date.now() } }, { merge: true }))
+}
+
 // ===== Alexa (ajustes/alexa: { vaciar: enlace de la rutina que vacía su lista }) =====
 export function escucharAlexa(aviso) {
   return onSnapshot(doc(db, ruta('ajustes', 'alexa')), (d) => aviso(d.exists() ? d.data() : {}))

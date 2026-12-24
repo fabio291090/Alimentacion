@@ -79,6 +79,7 @@ hogares/{hogarId}            nombre, miembros: [uid], invitados: [email],
   ajustes/secciones          {nombre sin tildes: sección} aprendidas al importar
   ajustes/alexa              {vaciar: enlace del URL Routine Trigger que lanza
                              la rutina «Vacía la lista de la compra…»}
+  ajustes/recientes          {clave: {nombre, fecha en ms}} lo apuntado a mano
   ajustes/recorrido          {secciones: [nombres en orden]} («Otros» va siempre
                              al final); si no existe, las de SECCIONES
   compra/{clave}             clave = ingredienteId o uuid si es extra;
@@ -457,9 +458,19 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
   que entra en Compra con «Añadir a la compra» abierto (`tomarAnadir` en
   `App.jsx`). Publicado; falta probarlo en el móvil.
 
+- Añadir a la compra (24-dic-2026): lo que está en el carro ya no cuenta como
+  «ya está en la lista» (`nombresPendientes` en `Compra.jsx`). `apuntarExtra`
+  (`datos/index.js`, sustituye a `anadirExtra` en las pantallas) vuelve a
+  poner pendiente un extra que estaba en el carro; lo del menú ya cogido sale
+  aparte como añadido a mano. En «Una cosa», sugerencias al escribir
+  (`sugerirProductos`), sección sola como al pegar lista y aprendida si se
+  elige otra, y sin repetidos. Vacío, «Lo último que apuntasteis»
+  (`recientesLibres`, hasta 8). `canon` entiende plurales en «-es».
+
 ## Siguiente paso
-Fabio elige qué mejoras hacer de `docs/comparativa-apps.md` (comparación con
-Mealie y KitchenOwl, 23-dic-2026; solo análisis, sin código).
+Publicar y probar en el móvil las mejoras 2.1, 2.3 y 1.1 de
+`docs/comparativa-apps.md` (24-dic-2026). De esa lista quedan las demás, sobre
+todo 2.2 (marcas por semana y cantidad) y 2.4 (cantidades según raciones).
 Probar en el móvil «Añadir a mano» en los dos congeladores: elegir un plato,
 añadir un ingrediente nuevo y guardar una receta nueva en Platos (14-dic-2026).
 Probar en el móvil el botón de pantalla encendida en Compra y una comida
