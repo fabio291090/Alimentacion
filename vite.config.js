@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icono.svg', 'apple-touch-icon.png', 'fuentes/figtree-600.woff2', 'fuentes/iconos.woff2'],
+      includeAssets: ['icono.svg', 'apple-touch-icon.png', 'fuentes/figtree-600.woff2'],
       manifest: {
         name: 'Menú semanal',
         short_name: 'Menú',
@@ -45,8 +45,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // Letras de antes del estilo Calma: ya no se usan.
-        globIgnores: ['fuentes/inter.woff2', 'fuentes/manrope.woff2'],
+        // Letras e iconos de antes del estilo Calma: ya no se usan.
+        globIgnores: ['fuentes/inter.woff2', 'fuentes/manrope.woff2', 'fuentes/iconos.woff2'],
         importScripts: ['compartir-sw.js'],
         // El lector de capturas (Tesseract) se baja de jsDelivr la primera
         // vez y se guarda para usarlo sin conexión.

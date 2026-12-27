@@ -43,7 +43,7 @@ export default function Hogar({ usuario, alVolver }) {
     <>
       <header className="cabecera">
         <button type="button" className="icono-btn pulsable" onClick={alVolver} aria-label="Volver">
-          <Icono nombre="arrow_back" />
+          <Icono nombre="arrow-left" />
         </button>
         <h1 className="cabecera-titulo cabecera-titulo-peq">Hogar</h1>
       </header>
@@ -64,7 +64,7 @@ export default function Hogar({ usuario, alVolver }) {
             ))}
             {(hogar.invitados ?? []).map((email) => (
               <div key={email} className="fila">
-                <Icono nombre="person_add" clase="fila-icono" />
+                <Icono nombre="user-plus" clase="fila-icono" />
                 <div className="fila-txt">
                   <div>{email}</div>
                   <div className="fila-sec">Invitación pendiente</div>
@@ -115,7 +115,7 @@ export default function Hogar({ usuario, alVolver }) {
             Cuando entre con ese correo, verá vuestra semana, platos y compra.
           </p>
           <button type="submit" className="boton boton-sec pulsable">
-            <Icono nombre="person_add" />
+            <Icono nombre="user-plus" />
             Invitar
           </button>
           {mensaje && <p className="nota-texto" role="status">{mensaje}</p>}
@@ -149,7 +149,7 @@ export default function Hogar({ usuario, alVolver }) {
         <h2 className="seccion-t seccion-t-separada">Cuenta</h2>
         <div className="tarjeta">
           <button type="button" className="fila fila-boton pulsable" onClick={() => { alVolver(); salir() }}>
-            <Icono nombre="logout" />
+            <Icono nombre="log-out" />
             <span className="fila-txt">Salir</span>
           </button>
         </div>

@@ -68,11 +68,11 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   } else if (platos.length === 0) {
     cuerpo = (
       <div className="vacio-blq">
-        <Icono nombre="menu_book" />
+        <Icono nombre="book-open" />
         <b>Aún no hay platos</b>
         <span>Apunta lo que soléis comer y cenar, con sus ingredientes.</span>
         <button type="button" className="boton pulsable" onClick={() => alEditarPlato(null)}>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
           Nuevo plato
         </button>
       </div>
@@ -143,13 +143,13 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
             <h2 className="seccion-t">Completar el recetario</h2>
             <div className="tarjeta">
               {propuestos.length > 0 && (
-                <FilaMas icono="menu_book" texto="Platos propuestos" n={propuestos.length} alPulsar={() => setRevisando(true)} />
+                <FilaMas icono="book-open" texto="Platos propuestos" n={propuestos.length} alPulsar={() => setRevisando(true)} />
               )}
               {ideas.length > 0 && (
-                <FilaMas icono="eco" texto="Ideas de platos" n={ideas.length} alPulsar={() => setViendoIdeas(true)} />
+                <FilaMas icono="lightbulb" texto="Ideas de platos" n={ideas.length} alPulsar={() => setViendoIdeas(true)} />
               )}
               {huecos > 0 && (
-                <FilaMas icono="add" texto="Poner cantidades" n={huecos} alPulsar={() => setViendoCantidades(true)} />
+                <FilaMas icono="plus" texto="Poner cantidades" n={huecos} alPulsar={() => setViendoCantidades(true)} />
               )}
             </div>
           </>
@@ -167,7 +167,7 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
         <main className="cuerpo cuerpo-con-fab">{cuerpo}</main>
         {platos?.length > 0 && (
           <button type="button" className="fab pulsable" onClick={() => alEditarPlato(null)}>
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
             Nuevo plato
           </button>
         )}
@@ -298,7 +298,7 @@ function HojaPropuestos({ ideas = false, propuestos, alAnadir, alCerrar }) {
         <div className="pie-dos">
           <button type="button" className="boton boton-sec pulsable" onClick={alCerrar}>{ideas ? 'Cerrar' : 'Ahora no'}</button>
           <button type="button" className="boton pulsable" onClick={anadir} disabled={!elegidos.length}>
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
             Añadir {elegidos.length}
           </button>
         </div>
@@ -384,7 +384,7 @@ function FilaMas({ icono, texto, n, alPulsar }) {
       <span className="propuestos-ico" aria-hidden="true"><Icono nombre={icono} /></span>
       <span className="fila-txt fila-nombre">{texto}</span>
       <span className="fila-sec">{n}</span>
-      <Icono nombre="chevron_right" />
+      <Icono nombre="chevron-right" />
     </button>
   )
 }

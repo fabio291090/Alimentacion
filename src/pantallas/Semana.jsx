@@ -143,11 +143,11 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
   } else if (platos.length === 0) {
     cuerpo = (
       <div className="vacio-blq">
-        <Icono nombre="calendar_view_week" />
+        <Icono nombre="calendar-days" />
         <b>La semana está vacía</b>
         <span>Primero apunta vuestros platos; luego los colocas en cada comida y cena.</span>
         <button type="button" className="boton pulsable" onClick={() => alEditarPlato(null)}>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
           Añadir platos
         </button>
       </div>
@@ -177,7 +177,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
         )}
         {viendoOtra && vacia && (
           <div className="vacio-blq">
-            <Icono nombre="calendar_view_week" />
+            <Icono nombre="calendar-days" />
             <b>{nombreSemana(semanaVista)} vacía</b>
             <span>Empieza con una copia de esta semana y cambia lo que quieras, o rellénala desde cero.</span>
             <button type="button" className="boton pulsable" onClick={() => guardarSemana(semanaVista, planHoy)}>
@@ -234,7 +234,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
           ))}
           {sacar.length > 0 && (
             <p className="hoy-sacar">
-              <Icono nombre="ac_unit" />
+              <Icono nombre="snowflake" />
               Mañana: {nombres(sacar.map((x) => x.plato))}, del congelador. Sacadlo esta noche.
             </p>
           )}
@@ -293,7 +293,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
               onClick={alAbrirCongelador}
               aria-label={`Congelador: ${congelador?.congelados.length ?? 0}`}
             >
-              <Icono nombre="ac_unit" />
+              <Icono nombre="snowflake" />
               {congelador?.congelados.length > 0 && (
                 <span className={`globo globo-frio ${congelador.faltan.length ? 'globo-falta' : ''}`}>
                   {congelador.congelados.length}
@@ -306,7 +306,7 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
               onClick={() => setCompartiendo(true)}
               aria-label="Compartir o imprimir la semana"
             >
-              <Icono nombre="share" />
+              <Icono nombre="share-2" />
             </button>
           </>
         )}
@@ -357,12 +357,12 @@ function Persona({ hogar, uid }) {
 function NombreConForma({ plato, modo, falta }) {
   return (
     <span className={`con-forma ${falta ? 'con-forma-falta' : ''}`}>
-      {modo === 'congelador' && <Icono nombre="ac_unit" clase="icono-frio" />}
+      {modo === 'congelador' && <Icono nombre="snowflake" clase="icono-frio" />}
       <span className="con-forma-nombre">{plato.nombre}</span>
       {modo === 'doble' && <span className="ficha-doble" title="Doble: la mitad al congelador">×2</span>}
       {falta && (
         <span className="no-queda">
-          <Icono nombre="error" />
+          <Icono nombre="circle-alert" />
           No queda
         </span>
       )}
@@ -379,7 +379,7 @@ function BotonCocinado({ doble, alPulsar }) {
       aria-pressed={!!doble.hecho}
       onClick={alPulsar}
     >
-      <Icono nombre={doble.hecho ? 'check' : 'ac_unit'} />
+      <Icono nombre={doble.hecho ? 'check' : 'snowflake'} />
       {doble.hecho
         ? `${doble.hechos.length} ${doble.hechos.length === 1 ? 'ración' : 'raciones'} en el congelador`
         : 'Cocinado: la mitad al congelador'}
@@ -396,7 +396,7 @@ function HojaCocinado({ plato, alGuardar, alCerrar }) {
       alCerrar={alCerrar}
       pie={(
         <button type="button" className="boton pulsable" onClick={() => alGuardar(n)}>
-          <Icono nombre="ac_unit" />
+          <Icono nombre="snowflake" />
           Guardar {n} {n === 1 ? 'ración' : 'raciones'}
         </button>
       )}
@@ -437,12 +437,12 @@ function HojaCompartir({ texto, alCerrar }) {
             rel="noreferrer"
             onClick={alCerrar}
           >
-            <Icono nombre="share" />
+            <Icono nombre="share-2" />
             Enviar por WhatsApp
           </a>
           <div className="pie-dos">
             <button type="button" className="boton boton-sec pulsable" onClick={() => window.print()}>
-              <Icono nombre="print" />
+              <Icono nombre="printer" />
               Imprimir
             </button>
             {otras && (
@@ -451,7 +451,7 @@ function HojaCompartir({ texto, alCerrar }) {
                 className="boton boton-sec pulsable"
                 onClick={() => navigator.share({ text: texto }).catch(() => {})}
               >
-                <Icono nombre="more_vert" />
+                <Icono nombre="ellipsis-vertical" />
                 Otras apps
               </button>
             )}
@@ -517,13 +517,13 @@ function Hueco({ momento, elementos, personas, hogar, texto, alPulsar }) {
   const linea = (x, uid) => (
     <span key={`${uid ?? ''}-${x.plato.id}`} className={`hueco-linea ${x.falta ? 'hueco-falta' : ''}`}>
       {uid && <Persona hogar={hogar} uid={uid} />}
-      {x.modo === 'congelador' && <Icono nombre="ac_unit" clase="icono-frio" />}
+      {x.modo === 'congelador' && <Icono nombre="snowflake" clase="icono-frio" />}
       <span className="hueco-nombre">{x.plato.nombre}</span>
       {x.modo === 'doble' && <span className="ficha-doble" title="Doble: la mitad al congelador">×2</span>}
       {x.falta
         ? (
           <span className="no-queda">
-            <Icono nombre="error" />
+            <Icono nombre="circle-alert" />
             No queda
           </span>
         )
@@ -670,12 +670,12 @@ function HojaElegir({ dia, momento, platos, valor, plan, hogar, congelador, alGu
         <div className="pie-dos">
           {hayAlgo ? (
             <button type="button" className="boton boton-sec pulsable" onClick={() => alGuardar([])}>
-              <Icono nombre="delete" />
+              <Icono nombre="trash-2" />
               Vaciar
             </button>
           ) : (
             <button type="button" className="boton boton-sec pulsable" onClick={alNuevo}>
-              <Icono nombre="add" />
+              <Icono nombre="plus" />
               Nuevo plato
             </button>
           )}
@@ -746,7 +746,7 @@ function HojaElegir({ dia, momento, platos, valor, plan, hogar, congelador, alGu
         {enCongelador.length > 0 && (
           <>
             <h3 className="hoja-seccion">
-              <Icono nombre="ac_unit" clase="icono-frio" />
+              <Icono nombre="snowflake" clase="icono-frio" />
               En el congelador
             </h3>
             {enCongelador.map((x) => {

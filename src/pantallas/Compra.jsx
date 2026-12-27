@@ -136,15 +136,15 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
   } else if (cosas.length === 0) {
     cuerpo = (
       <div className="vacio-blq">
-        <Icono nombre="shopping_cart" />
+        <Icono nombre="shopping-cart" />
         <b>La lista sale de la semana</b>
         <span>Cuando pongas platos en la semana, aquí aparecerán sus ingredientes por secciones.</span>
         <button type="button" className="boton pulsable" onClick={() => alIrA('semana')}>
-          <Icono nombre="calendar_view_week" />
+          <Icono nombre="calendar-days" />
           Montar la semana
         </button>
         <button type="button" className="boton boton-sec pulsable" onClick={() => setHoja('anadir')}>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
           Añadir algo suelto
         </button>
       </div>
@@ -156,7 +156,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
 
         <div className="anadir-fila">
           <button type="button" className="anadir pulsable" onClick={() => setHoja('anadir')}>
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
             Añadir
           </button>
           {esAndroid && (
@@ -205,7 +205,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
           <>
             {cosas.length > 0 && (
               <button type="button" className="enlace pulsable" onClick={() => setHoja('nueva')} aria-label="Nueva compra">
-                <Icono nombre="restart_alt" />
+                <Icono nombre="rotate-ccw" />
                 Nueva
               </button>
             )}
@@ -218,7 +218,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
                 aria-label={quiereEncendida ? 'Dejar que la pantalla se apague' : 'Pantalla encendida mientras compras'}
                 title="Pantalla encendida mientras compras"
               >
-                <Icono nombre="light_mode" />
+                <Icono nombre="sun" />
               </button>
             )}
           </>
@@ -227,7 +227,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
       <main className="cuerpo">
         {((avisoEncendida === 'si' && encendida) || avisoEncendida === 'no') && (
           <p className="aviso-encendida" role="status">
-            <Icono nombre="light_mode" />
+            <Icono nombre="sun" />
             {avisoEncendida === 'si'
               ? 'Pantalla encendida mientras compras'
               : 'Este móvil no deja mantener la pantalla encendida'}
@@ -290,7 +290,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
           pie={(
             <>
               <button type="button" className="boton pulsable" onClick={() => { nuevaCompra(); setHoja(null) }}>
-                <Icono nombre="restart_alt" />
+                <Icono nombre="rotate-ccw" />
                 Nueva compra
               </button>
               <button type="button" className="boton boton-sec pulsable" onClick={() => setHoja(null)}>Cancelar</button>
@@ -455,7 +455,7 @@ function HojaExtra({ cosas, alImportar, alFoto, alCerrar }) {
         <>
           {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
           <button type="submit" form="form-extra" className="boton pulsable">
-            <Icono nombre={modo === 'lista' ? 'check' : 'add'} />
+            <Icono nombre={modo === 'lista' ? 'check' : 'plus'} />
             {modo === 'lista' ? 'Revisar' : 'Añadir'}
           </button>
         </>
@@ -477,7 +477,7 @@ function HojaExtra({ cosas, alImportar, alFoto, alCerrar }) {
               directamente con esta app desde la galería. Se lee en el móvil: la imagen no sale de él.
             </p>
             <label className="boton pulsable boton-archivo">
-              <Icono nombre="add" />
+              <Icono nombre="plus" />
               Elegir captura
               <input type="file" accept="image/*" hidden onChange={(e) => e.target.files[0] && alFoto(e.target.files[0])} />
             </label>
@@ -528,7 +528,7 @@ function HojaExtra({ cosas, alImportar, alFoto, alCerrar }) {
             <div className="chips chips-ultimos">
               {ultimos.map((r) => (
                 <button key={r.nombre} type="button" className="ing-prop pulsable" onClick={() => apuntar(r.nombre)}>
-                  <Icono nombre="add" />
+                  <Icono nombre="plus" />
                   {r.nombre}
                 </button>
               ))}
@@ -544,7 +544,7 @@ function HojaExtra({ cosas, alImportar, alFoto, alCerrar }) {
                   <span className="fila-nombre">{s.nombre}</span>
                   <span className="fila-sec">{s.ya ? 'Ya está en la lista' : seccionElegida || seccionDe(s.nombre)}</span>
                 </span>
-                <Icono nombre={s.ya ? 'check' : 'add'} />
+                <Icono nombre={s.ya ? 'check' : 'plus'} />
               </button>
             ))}
           </div>
@@ -554,7 +554,7 @@ function HojaExtra({ cosas, alImportar, alFoto, alCerrar }) {
             {secciones.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <label htmlFor="seccion-extra">Sección de Mercadona</label>
-          <Icono nombre="expand_more" clase="campo-flecha" />
+          <Icono nombre="chevron-down" clase="campo-flecha" />
         </div>}
           </>
         )}
@@ -644,7 +644,7 @@ function HojaImportar({ lineas, deFoto, enCompra, alCerrar, alAnadir }) {
         <>
           {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
           <button type="button" className="boton pulsable" onClick={anadir} disabled={!elegidas.length}>
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
             Añadir {elegidas.length}
           </button>
         </>
@@ -721,7 +721,7 @@ function HojaVaciarAlexa({ enlace, alCerrar, alEnviar }) {
             </p>
           )}
           <button type="button" className="boton pulsable" onClick={vaciar} disabled={estado === 'enviando'}>
-            <Icono nombre="delete" />
+            <Icono nombre="trash-2" />
             {estado === 'enviando' ? 'Enviando…' : 'Vaciar Alexa'}
           </button>
           <button type="button" className="boton boton-sec pulsable" onClick={alCerrar}>Ahora no</button>

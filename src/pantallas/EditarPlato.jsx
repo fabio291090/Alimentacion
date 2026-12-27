@@ -182,12 +182,12 @@ export default function EditarPlato({ plato, atras, alVolver }) {
     <>
       <header className="cabecera">
         <button type="button" className="icono-btn pulsable" onClick={cerrar} aria-label="Cerrar sin guardar">
-          <Icono nombre="close" />
+          <Icono nombre="x" />
         </button>
         <h1 className="cabecera-titulo cabecera-titulo-peq">{plato ? 'Editar plato' : 'Nuevo plato'}</h1>
         {plato && (
           <button type="button" className="icono-btn pulsable" onClick={() => setHoja({ tipo: 'borrar' })} aria-label="Borrar plato">
-            <Icono nombre="delete" />
+            <Icono nombre="trash-2" />
           </button>
         )}
       </header>
@@ -216,7 +216,7 @@ export default function EditarPlato({ plato, atras, alVolver }) {
                   <span className="fila-nombre">{r.nombre}</span>
                   <span className="fila-sec">Usar sus ingredientes</span>
                 </span>
-                <Icono nombre="chevron_right" />
+                <Icono nombre="chevron-right" />
               </button>
             ))}
           </div>
@@ -312,13 +312,13 @@ export default function EditarPlato({ plato, atras, alVolver }) {
                   alAbrir={() => setHoja({ tipo: 'cantidad', ingredienteId })}
                 />
                 <button type="button" className="icono-btn pulsable" onClick={() => quitar(ingredienteId)} aria-label={`Quitar ${ing.nombre}`}>
-                  <Icono nombre="close" />
+                  <Icono nombre="x" />
                 </button>
               </div>
             )
           })}
           <button type="button" className="fila fila-boton fila-accion pulsable" onClick={() => setHoja({ tipo: 'anadir' })}>
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
             Añadir ingrediente
           </button>
         </div>
@@ -383,7 +383,7 @@ export default function EditarPlato({ plato, atras, alVolver }) {
           pie={(
             <>
               <button type="button" className="boton boton-peligro pulsable" onClick={() => { borrarPlato(plato.id); alVolver() }}>
-                <Icono nombre="delete" />
+                <Icono nombre="trash-2" />
                 Borrar plato
               </button>
               <button type="button" className="boton boton-sec pulsable" onClick={() => setHoja(null)}>Cancelar</button>

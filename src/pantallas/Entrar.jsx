@@ -46,7 +46,7 @@ export default function Entrar() {
   return (
     <main className="entrar">
       <div className="logo">
-        <Icono nombre="restaurant" />
+        <Icono nombre="utensils" />
       </div>
       <h1 className="entrar-titulo">Menú semanal</h1>
       <p className="entrar-texto">

@@ -10,14 +10,6 @@
   font-display: swap;
   src: url('/fuentes/figtree-600.woff2') format('woff2');
 }
-/* Solo trae los iconos que se usan (lista en CONTEXTO.md). */
-@font-face {
-  font-family: 'Material Symbols Outlined';
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url('/fuentes/iconos.woff2') format('woff2');
-}
 
 :root {
   color-scheme: light dark;
@@ -89,7 +81,6 @@
   /* Tipografía */
   --fuente-titulo: 'Figtree', var(--fuente-texto);
   --fuente-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --fuente-iconos: 'Material Symbols Outlined';
   --t-entrar: 26px;
   --t-pantalla: 23px;
   --t-hoja: 20px;
@@ -106,6 +97,8 @@
   --peso-titulo: 600;
   --interlineado: 1.4;
   --icono: 22px;
+  --icono-trazo: 1.75;
+  --icono-relleno: 0.22;
   --icono-et: 17px;
   --icono-vacio: 40px;
   --icono-hueco: 18px;
@@ -124,7 +117,7 @@
   --lineas-nombre: 3;
   --icono-circulo: 16px;
   --icono-casilla: 16px;
-  --icono-casilla-peso: 700;
+  --icono-casilla-trazo: 3;
 
   /* Espacios */
   --e-0-5: 2px;

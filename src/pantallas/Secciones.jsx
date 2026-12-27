@@ -14,7 +14,7 @@ export default function Secciones({ alVolver }) {
     <>
       <header className="cabecera">
         <button type="button" className="icono-btn pulsable" onClick={alVolver} aria-label="Volver">
-          <Icono nombre="arrow_back" />
+          <Icono nombre="arrow-left" />
         </button>
         <h1 className="cabecera-titulo cabecera-titulo-peq">Secciones del súper</h1>
       </header>
@@ -57,11 +57,11 @@ function ListaSecciones() {
             </button>
             <button type="button" className="icono-btn pulsable" onClick={() => mover(i, -1)} disabled={i === 0}
               aria-label={`Subir ${s}`}>
-              <Icono nombre="expand_more" clase="icono-arriba" />
+              <Icono nombre="chevron-down" clase="icono-arriba" />
             </button>
             <button type="button" className="icono-btn pulsable" onClick={() => mover(i, 1)}
               disabled={i === propias.length - 1} aria-label={`Bajar ${s}`}>
-              <Icono nombre="expand_more" />
+              <Icono nombre="chevron-down" />
             </button>
           </div>
         ))}
@@ -70,7 +70,7 @@ function ListaSecciones() {
             <span className="fila-sec">Siempre al final</span></span>
         </div>
         <button type="button" className="fila fila-boton fila-accion pulsable" onClick={() => setHoja({ tipo: 'nueva' })}>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
           Nueva sección
         </button>
       </div>
@@ -130,7 +130,7 @@ function HojaSeccion({ nombre, existentes, alGuardar, alBorrar, alCerrar }) {
         pie={(
           <>
             <button type="button" className="boton boton-peligro pulsable" onClick={alBorrar}>
-              <Icono nombre="delete" />
+              <Icono nombre="trash-2" />
               Borrar sección
             </button>
             <button type="button" className="boton boton-sec pulsable" onClick={() => setBorrando(false)}>Cancelar</button>
@@ -155,7 +155,7 @@ function HojaSeccion({ nombre, existentes, alGuardar, alBorrar, alCerrar }) {
           </button>
           {alBorrar && (
             <button type="button" className="boton boton-sec pulsable" onClick={() => setBorrando(true)}>
-              <Icono nombre="delete" />
+              <Icono nombre="trash-2" />
               Borrar sección
             </button>
           )}

@@ -34,7 +34,7 @@ export default function Variedad({ alAbrirHogar }) {
   } else if (variedad.platos === 0) {
     semana = (
       <div className="vacio-blq vacio-blq-peq">
-        <Icono nombre="nutrition" />
+        <Icono nombre="apple" />
         <b>La semana está vacía</b>
         <span>
           Cuando pongas platos en la semana, aquí verás cuántas verduras distintas hay y cuántas
@@ -126,11 +126,11 @@ function Temporada() {
         <h2 className="seccion-t-texto">De temporada</h2>
         <div className="selector-mes">
           <button type="button" className="icono-btn icono-btn-mes pulsable" onClick={() => mover(-1)} aria-label="Mes anterior">
-            <Icono nombre="chevron_left" />
+            <Icono nombre="chevron-left" />
           </button>
           <span className="selector-mes-nombre" aria-live="polite">{MESES[mes]}</span>
           <button type="button" className="icono-btn icono-btn-mes pulsable" onClick={() => mover(1)} aria-label="Mes siguiente">
-            <Icono nombre="chevron_right" />
+            <Icono nombre="chevron-right" />
           </button>
         </div>
       </div>

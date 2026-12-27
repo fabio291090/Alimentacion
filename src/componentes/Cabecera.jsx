@@ -32,7 +32,7 @@ export default function Cabecera({ antetitulo, titulo, subtitulo, alAbrirHogar, 
         </button>
       ) : (
         <button type="button" className="icono-btn pulsable" onClick={alAbrirHogar} aria-label="Hogar y cuenta">
-          <Icono nombre="account_circle" />
+          <Icono nombre="circle-user" />
         </button>
       )}
     </header>

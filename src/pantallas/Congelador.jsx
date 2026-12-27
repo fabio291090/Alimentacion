@@ -81,7 +81,7 @@ export default function Congelador({ alVolver }) {
       <>
         {congelador.faltan.map((f) => (
           <p key={`${f.dia}.${f.momento}.${f.platoId}`} className="aviso-congelador" role="alert">
-            <Icono nombre="error" />
+            <Icono nombre="circle-alert" />
             <span>
               La {f.momento} del {nombreDia(f.dia)} pide <b>{porId.get(f.platoId)?.nombre ?? 'un plato'}</b>{' '}
               ({f.raciones} {f.raciones === 1 ? 'ración' : 'raciones'}) y {f.quedan
@@ -92,7 +92,7 @@ export default function Congelador({ alVolver }) {
         ))}
         {lista.length === 0 ? (
           <div className="vacio-blq">
-            <Icono nombre="ac_unit" />
+            <Icono nombre="snowflake" />
             <b>El congelador está vacío</b>
             <span>Cuando cocinéis el doble, pulsad «Cocinado: la mitad al congelador» en Hoy.</span>
           </div>
@@ -137,7 +137,7 @@ export default function Congelador({ alVolver }) {
           </>
         )}
         <button type="button" className="boton boton-sec pulsable" onClick={() => setAnadiendo(true)}>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
           Añadir a mano
         </button>
       </>
@@ -148,7 +148,7 @@ export default function Congelador({ alVolver }) {
     <>
       <header className="cabecera">
         <button type="button" className="icono-btn pulsable" onClick={alVolver} aria-label="Volver">
-          <Icono nombre="arrow_back" />
+          <Icono nombre="arrow-left" />
         </button>
         <h1 className="cabecera-titulo cabecera-titulo-peq">Congelador</h1>
       </header>
@@ -196,7 +196,7 @@ function VistaNahia({ deNahia, ingredientes, alAnadir, alEditar }) {
   }
   const boton = (
     <button type="button" className="boton boton-sec pulsable" onClick={alAnadir}>
-      <Icono nombre="add" />
+      <Icono nombre="plus" />
       Añadir para Nahia
     </button>
   )
@@ -204,7 +204,7 @@ function VistaNahia({ deNahia, ingredientes, alAnadir, alEditar }) {
     return (
       <>
         <div className="vacio-blq">
-          <Icono nombre="ac_unit" />
+          <Icono nombre="snowflake" />
           <b>No hay nada de Nahia</b>
           <span>Cuando le congeléis comida, añadidla aquí y quitadla con − al sacarla.</span>
         </div>
@@ -220,7 +220,7 @@ function VistaNahia({ deNahia, ingredientes, alAnadir, alEditar }) {
     <>
       {viejas > 0 && (
         <p className="aviso-congelador" role="alert">
-          <Icono nombre="error" />
+          <Icono nombre="circle-alert" />
           <span>
             {viejas === 1 ? 'Una ración lleva' : `${viejas} raciones llevan`} un mes o más en el congelador:
             gastadla{viejas === 1 ? '' : 's'} antes.

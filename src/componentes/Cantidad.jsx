@@ -28,7 +28,7 @@ export function CantidadFila({ ingrediente, cantidad, alCambiar, alAbrir }) {
       <span className="raciones" role="group" aria-label={`Cantidad de ${nombre}`}>
         <button type="button" className="icono-btn pulsable raciones-menos" disabled={!n}
           onClick={() => alCambiar(textoCantidad(n - 1, 'u'), 'u')} aria-label={`Uno menos de ${nombre}`}>
-          −
+          <Icono nombre="minus" />
         </button>
         <button type="button" className="boton-texto cant-n" onClick={alAbrir} aria-live="polite"
           aria-label={`${n || 'Sin'} ${n === 1 ? 'unidad' : 'unidades'}. Cambiar la cantidad de ${nombre}`}>
@@ -36,7 +36,7 @@ export function CantidadFila({ ingrediente, cantidad, alCambiar, alAbrir }) {
         </button>
         <button type="button" className="icono-btn pulsable raciones-mas" disabled={n >= MAX_CANTIDAD.u}
           onClick={() => alCambiar(textoCantidad(n + 1, 'u'), 'u')} aria-label={`Uno más de ${nombre}`}>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
         </button>
       </span>
     )
@@ -47,7 +47,7 @@ export function CantidadFila({ ingrediente, cantidad, alCambiar, alAbrir }) {
       onClick={alAbrir} aria-label={`Cantidad de ${nombre}: ${cantidad || 'sin poner'}`}>
       {cantidad || (
         <>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
           Cant.
         </>
       )}
@@ -112,12 +112,12 @@ export function HojaCantidad({ ingrediente, cantidad, alListo, alCerrar }) {
         <div className="cant-grande">
           <button type="button" className="cant-redondo pulsable" disabled={!n} onClick={() => poner((n ?? 0) - 1)}
             aria-label="Uno menos">
-            −
+            <Icono nombre="minus" />
           </button>
           <b className="cant-grande-v" aria-live="polite">{n ? textoCantidad(n, 'u') : 0}</b>
           <button type="button" className="cant-redondo pulsable" disabled={n >= max} onClick={() => poner((n ?? 0) + 1)}
             aria-label="Uno más">
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
           </button>
         </div>
       ) : (

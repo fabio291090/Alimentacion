@@ -51,7 +51,7 @@ export function HojaAnadirIngrediente({ ingredientes, yaEstan, alElegir, alSuger
       <div>
         {q && !existe && !sugeridoExacto && (
           <button type="button" className="fila fila-boton fila-accion" onClick={() => alCrear(texto.trim())}>
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
             Crear «{texto.trim()}»
           </button>
         )}
@@ -70,7 +70,7 @@ export function HojaAnadirIngrediente({ ingredientes, yaEstan, alElegir, alSuger
               <span className="fila-nombre">{s.nombre}</span>
               <span className="fila-sec">{s.seccion}</span>
             </span>
-            <Icono nombre="add" />
+            <Icono nombre="plus" />
           </button>
         ))}
         {!q && libres.length === 0 && (
@@ -138,7 +138,7 @@ export function HojaIngrediente({ ingrediente, nuevo, alGuardar, alCerrar, texto
             {secciones.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
           <label htmlFor="seccion-ing">Sección de Mercadona</label>
-          <Icono nombre="expand_more" clase="campo-flecha" />
+          <Icono nombre="chevron-down" clase="campo-flecha" />
         </div>
         <label className="interruptor">
           <span className="fila-txt">

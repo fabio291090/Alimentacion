@@ -35,20 +35,26 @@ button {
 
 /* Iconos */
 .icono {
-  font-family: var(--fuente-iconos);
-  font-weight: normal;
-  font-style: normal;
+  display: inline-block;
+  flex: none;
   font-size: var(--icono);
   line-height: 1;
-  display: inline-block;
-  white-space: nowrap;
-  direction: ltr;
-  flex: none;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
-.icono-lleno {
-  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+.icono svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icono-trazo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icono-lleno svg {
+  fill: currentColor;
+  fill-opacity: var(--icono-relleno);
 }
 
 /* Respuesta al pulsar */
@@ -1432,7 +1438,7 @@ button.avatares {
 
 .casilla .icono {
   font-size: var(--icono-casilla);
-  font-variation-settings: 'FILL' 0, 'wght' var(--icono-casilla-peso), 'GRAD' 0, 'opsz' 20;
+  --icono-trazo: var(--icono-casilla-trazo);
 }
 
 .casilla-on,

@@ -12,7 +12,7 @@ En el aspecto manda este documento sobre los anteriores._
 | Significado | Acento = marca y hecho; ámbar (`--atencion`) = atención («No queda», «Ya está el…»); rojo (`--aviso`) = error o borrar |
 | Etiquetas | Cada grupo conserva su color, solo en el icono; círculo del mismo color al 13 % |
 | Letra | Figtree 600 en títulos y cifras; el resto, la del sistema. Texto 17 px, detalle 14–15 px |
-| Iconos | Siguen los Material Symbols, una sola familia de línea |
+| Iconos | Lucide 1.96.0, como en asistencia, en línea de 1,75 y dentro del código (`src/componentes/iconos.js`). La pestaña actual, con relleno suave. Verdura es una zanahoria y crucífera, un brócoli (antes compartían hoja) |
 | Campos | Etiqueta encima, sin borde hasta el foco |
 | Una principal por pantalla | Semana: Hoy. Compra: lo que va en el carro. Variedad: verduras. Platos: ninguna; propuestos, ideas y cantidades van juntos al final |
 | Menos texto | Fuera los antetítulos salvo la fecha, el % y «Faltan» de Compra, «vez/veces» y la nota de que la semana se repite |

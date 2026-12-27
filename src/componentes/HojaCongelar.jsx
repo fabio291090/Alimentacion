@@ -138,7 +138,7 @@ export default function HojaCongelar({ para, platos, grupo, racionesIniciales, a
         pie={(
           <>
             <button type="button" className="boton pulsable" onClick={guardarComoPlato}>
-              <Icono nombre="menu_book" />
+              <Icono nombre="book-open" />
               Guardar en Platos
             </button>
             <button type="button" className="boton boton-sec pulsable" onClick={() => terminar(null)}>
@@ -174,7 +174,7 @@ export default function HojaCongelar({ para, platos, grupo, racionesIniciales, a
         <>
           {aviso && <p className="aviso pie-aviso" role="alert">{aviso}</p>}
           <button type="button" className="boton pulsable" onClick={guardar}>
-            <Icono nombre={grupo ? 'check' : 'ac_unit'} />
+            <Icono nombre={grupo ? 'check' : 'snowflake'} />
             {grupo ? 'Guardar' : 'Añadir al congelador'}
           </button>
         </>
@@ -206,7 +206,7 @@ export default function HojaCongelar({ para, platos, grupo, racionesIniciales, a
                 <span className="fila-nombre">{p.nombre}</span>
                 <span className="fila-sec">Usar este plato y sus ingredientes</span>
               </span>
-              <Icono nombre="chevron_right" />
+              <Icono nombre="chevron-right" />
             </button>
           ))}
         </div>
@@ -221,7 +221,7 @@ export default function HojaCongelar({ para, platos, grupo, racionesIniciales, a
             <button type="button" className="icono-btn pulsable"
               aria-label={`Quitar ${ingredientes.get(id)?.nombre ?? 'ingrediente'}`}
               onClick={() => setIngs((l) => l.filter((x) => x !== id))}>
-              <Icono nombre="close" />
+              <Icono nombre="x" />
             </button>
           </div>
         ))}
@@ -229,7 +229,7 @@ export default function HojaCongelar({ para, platos, grupo, racionesIniciales, a
           <p className="nota-texto hoja-texto">Escritos antes: {primera.detalle}</p>
         )}
         <button type="button" className="fila fila-boton fila-accion" onClick={() => setPaso('buscar')}>
-          <Icono nombre="add" />
+          <Icono nombre="plus" />
           Añadir ingrediente
         </button>
       </div>

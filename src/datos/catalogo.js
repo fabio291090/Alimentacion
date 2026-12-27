@@ -35,28 +35,28 @@ export const SECCIONES = [
 // grupo: leg (legumbre), pes (pescado), hue (huevo), car (carne), ver (verdura),
 // int (cereales). El orden es el de las fichas de «Editar plato».
 export const ETIQUETAS = {
-  legumbre: { nombre: 'Legumbre', grupo: 'leg', icono: 'grain' },
-  tofu: { nombre: 'Tofu y soja', grupo: 'leg', icono: 'deployed_code' },
-  pescadoAzul: { nombre: 'Pescado azul', grupo: 'pes', icono: 'set_meal' },
-  pescadoBlanco: { nombre: 'Pescado blanco', grupo: 'pes', icono: 'set_meal' },
+  legumbre: { nombre: 'Legumbre', grupo: 'leg', icono: 'bean' },
+  tofu: { nombre: 'Tofu y soja', grupo: 'leg', icono: 'box' },
+  pescadoAzul: { nombre: 'Pescado azul', grupo: 'pes', icono: 'fish' },
+  pescadoBlanco: { nombre: 'Pescado blanco', grupo: 'pes', icono: 'fish' },
   huevo: { nombre: 'Huevo', grupo: 'hue', icono: 'egg' },
-  carne: { nombre: 'Carne', grupo: 'car', icono: 'kebab_dining' },
-  verdura: { nombre: 'Verdura', grupo: 'ver', icono: 'potted_plant' },
-  crucifera: { nombre: 'Crucífera', grupo: 'ver', icono: 'eco' },
-  hojaVerde: { nombre: 'Hoja verde', grupo: 'ver', icono: 'spa' },
-  integral: { nombre: 'Integral', grupo: 'int', icono: 'bakery_dining' },
-  arroz: { nombre: 'Arroz', grupo: 'int', icono: 'rice_bowl' },
-  pasta: { nombre: 'Pasta', grupo: 'int', icono: 'dinner_dining' },
+  carne: { nombre: 'Carne', grupo: 'car', icono: 'drumstick' },
+  verdura: { nombre: 'Verdura', grupo: 'ver', icono: 'carrot' },
+  crucifera: { nombre: 'Crucífera', grupo: 'ver', icono: 'broccoli' },
+  hojaVerde: { nombre: 'Hoja verde', grupo: 'ver', icono: 'leafy-green' },
+  integral: { nombre: 'Integral', grupo: 'int', icono: 'wheat' },
+  arroz: { nombre: 'Arroz', grupo: 'int', icono: 'bowl-chopsticks' },
+  pasta: { nombre: 'Pasta', grupo: 'int', icono: 'cooking-pot' },
 }
 
 // Los 6 grupos de color, en orden (filtros de Platos y bloques de Editar plato).
 export const GRUPOS = [
-  { clave: 'leg', nombre: 'Legumbre', icono: 'grain' },
-  { clave: 'pes', nombre: 'Pescado', icono: 'set_meal' },
+  { clave: 'leg', nombre: 'Legumbre', icono: 'bean' },
+  { clave: 'pes', nombre: 'Pescado', icono: 'fish' },
   { clave: 'hue', nombre: 'Huevo', icono: 'egg' },
-  { clave: 'car', nombre: 'Carne', icono: 'kebab_dining' },
-  { clave: 'ver', nombre: 'Verdura', icono: 'eco' },
-  { clave: 'int', nombre: 'Cereales', icono: 'bakery_dining' },
+  { clave: 'car', nombre: 'Carne', icono: 'drumstick' },
+  { clave: 'ver', nombre: 'Verdura', icono: 'carrot' },
+  { clave: 'int', nombre: 'Cereales', icono: 'wheat' },
 ]
 
 // Platos que caben en una comida o cena (único, o entrante y principal).

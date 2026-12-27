@@ -121,8 +121,9 @@ Legumbre #8A5A00 / #F5E8CC (oscuro #E8C06A / #3A2F17); Pescado
 Los fondos de grupo son ahora el color al 13 %.
 
 Tipografía: Figtree 600 en títulos y cifras; el resto, la del sistema.
-`inter.woff2` y `manrope.woff2` ya no se usan ni se descargan. Iconos
-Material Symbols.
+`inter.woff2` y `manrope.woff2` ya no se usan ni se descargan.
+Iconos de Lucide en `src/componentes/iconos.js` (27-dic-2026): lo que diga
+más abajo de `iconos.woff2` y sus nombres es de antes.
 
 ## Plan por fases
 - **Fase 0** (hecha): prototipo y decisiones en `docs/DISENO_ANALISIS.md`.
