@@ -17,9 +17,10 @@ export default defineConfig({
         lang: 'es',
         start_url: '/',
         display: 'standalone',
-        // Android pinta con este color la franja de abajo (atrás, inicio); la de
-        // arriba sale del theme-color de index.html.
-        theme_color: '#ffffff',
+        // Sin theme_color: Android pinta con él la franja de abajo (atrás, inicio),
+        // siempre igual. Así sigue al claro u oscuro del móvil. undefined, porque si
+        // falta el plugin pone un verde. La de arriba sale del theme-color de index.html.
+        theme_color: undefined,
         background_color: '#F6F5F1',
         // La pantalla de carga de Android pone el icono maskable sobre
         // background_color (crema, de antes del estilo Calma). El fondo del maskable
