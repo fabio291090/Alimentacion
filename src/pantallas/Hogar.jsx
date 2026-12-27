@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import Icono from '../componentes/Icono.jsx'
+import { ACENTOS, elegirAcento, leerAcento } from '../componentes/acento.js'
 import { escucharAlexa, escucharHogar, guardarAlexa, invitar, salir, useDatos } from '../datos/index.js'
 
-const COLORES = ['avatar-principal', 'avatar-int']
+const COLORES = ['avatar-principal', 'avatar-otro']
 
 export default function Hogar({ usuario, alVolver }) {
   const hogar = useDatos(escucharHogar)
+  const [acento, setAcento] = useState(leerAcento)
   const [correo, setCorreo] = useState('')
   const [mensaje, setMensaje] = useState('')
   // Enlace de la rutina de Alexa que vacía su lista (null = el guardado).
@@ -46,7 +48,7 @@ export default function Hogar({ usuario, alVolver }) {
         <h1 className="cabecera-titulo cabecera-titulo-peq">Hogar</h1>
       </header>
       <main className="cuerpo">
-        <h2 className="seccion-t">Quién comparte la semana y la compra</h2>
+        <h2 className="seccion-t">Quién comparte</h2>
         {hogar ? (
           <div className="tarjeta">
             {(hogar.miembros ?? []).map((uid, i) => (
@@ -78,6 +80,22 @@ export default function Hogar({ usuario, alVolver }) {
         ) : (
           <div className="tarjeta silueta-bloque" aria-busy="true" />
         )}
+
+        <h2 className="seccion-t seccion-t-num" id="t-color">
+          <span>Color</span>
+          <span>solo en este móvil</span>
+        </h2>
+        <div className="tarjeta colores" role="radiogroup" aria-labelledby="t-color">
+          {ACENTOS.map(([id, nombre]) => (
+            <button key={id} type="button" role="radio" aria-checked={acento === id} className="color pulsable"
+              onClick={() => { elegirAcento(id); setAcento(id) }}>
+              <span className="color-muestra" data-acento={id} aria-hidden="true">
+                {acento === id && <Icono nombre="check" />}
+              </span>
+              {nombre}
+            </button>
+          ))}
+        </div>
 
         <h2 className="seccion-t">Invitar a alguien</h2>
         <form onSubmit={alInvitar} noValidate>

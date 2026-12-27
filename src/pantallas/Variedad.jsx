@@ -46,7 +46,7 @@ export default function Variedad({ alAbrirHogar }) {
     semana = (
       <>
         <Verduras nombres={variedad.verduras} />
-        <h2 className="seccion-t">Cuántas veces esta semana</h2>
+        <h2 className="seccion-t">Veces por grupo</h2>
         <div className="tarjeta">
           {variedad.grupos.map((g) => <DatoGrupo key={g.clave} grupo={g} />)}
         </div>
@@ -56,7 +56,7 @@ export default function Variedad({ alAbrirHogar }) {
 
   return (
     <>
-      <Cabecera alAbrirHogar={alAbrirHogar} antetitulo="Esta semana" titulo="Variedad" />
+      <Cabecera alAbrirHogar={alAbrirHogar} titulo="Variedad" />
       <main className="cuerpo">
         {semana}
         <Temporada />
@@ -70,20 +70,14 @@ function Verduras({ nombres }) {
   const cifra = useContar(nombres.length)
   return (
     <section className="bloque" aria-label="Verduras">
-      <p className="bloque-eti">
-        <Icono nombre="eco" />
-        Verduras
-      </p>
       <p className="bloque-cifras">
         <span className="cifra-grande">{cifra}</span>
-        <span className="bloque-de">{nombres.length === 1 ? 'distinta' : 'distintas'} esta semana</span>
+        <span className="bloque-de">{nombres.length === 1 ? 'verdura distinta' : 'verduras distintas'} esta semana</span>
       </p>
-      {nombres.length > 0 ? (
+      {nombres.length > 0 && (
         <ul className="fichas-variedad fichas-bloque">
           {nombres.map((n) => <li key={n}>{n}</li>)}
         </ul>
-      ) : (
-        <p className="bloque-resto">Ninguna esta semana.</p>
       )}
     </section>
   )
@@ -106,7 +100,6 @@ function DatoGrupo({ grupo }) {
       <span className="dato-nombre-fila" aria-hidden="true">{nombre}</span>
       <span className="dato-veces" aria-hidden="true">
         {cifra}
-        <small>{veces === 1 ? 'vez' : 'veces'}</small>
       </span>
       <span className="dias7" aria-hidden="true">
         {DIAS.map((d, i) => (

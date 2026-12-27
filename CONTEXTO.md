@@ -1,6 +1,6 @@
 # CONTEXTO — Alimentación (menú semanal)
 
-_Actualizado: 15-dic-2026 (botón «Vaciar Alexa» publicado). Estado: fase 1 publicada en
+_Actualizado: 27-dic-2026 (estilo Calma y color a elegir, publicado). Estado: fase 1 publicada en
 https://alimentacion-semanal.web.app. Fase 2 (Variedad) publicada el
 1-dic-2026. Dos platos por comida, etiquetas nuevas y color tomate
 publicados el 1-dic-2026. Rediseño 1 (acabado) hecho en código el
@@ -105,17 +105,10 @@ Congelados; Fruta y verdura (también huevos); Pescadería; Carne,
 charcutería y quesos; Preparados y vegetal (tofu, seitán, hummus); Otros.
 
 ## Diseño (cerrado el 30-nov-2026, detalle en `docs/DISENO_ANALISIS.md`)
-Tokens (claro / oscuro):
-
-| Token | Claro | Oscuro |
-|---|---|---|
-| `--principal` (tomate) | #B4492F | #FFB4A0 |
-| `--fondo` | #F6F5F1 | #121412 |
-| `--superficie` | #FFFFFF | #1C1E1C |
-| `--superficie-alta` | #EEEDE7 | #262926 |
-| `--texto` | #1B1D1B | #E5E7E3 |
-| `--texto-suave` | #5D625E | #A4AAA5 |
-| `--aviso` | #B3261E | #F2B8B5 |
+**Desde el 27-dic-2026 el aspecto es el estilo Calma
+(`docs/REDISENO2_CALMA.md`)**: cabecera gris, hoja blanca, tarjetas gris
+claro sin rayas ni sombras, y ocho colores de acento que cada uno elige en
+Hogar › Color (`src/componentes/acento.js`; valores en `tokens.css`).
 
 Grupos de etiqueta (icono / fondo), comprobados con `comprobar-colores.mjs`:
 Legumbre #8A5A00 / #F5E8CC (oscuro #E8C06A / #3A2F17); Pescado
@@ -125,8 +118,11 @@ Legumbre #8A5A00 / #F5E8CC (oscuro #E8C06A / #3A2F17); Pescado
 (#E6A8D8 / #3A2236). Tokens `--leg`, `--pes`, `--hue`, `--car`, `--ver`,
 `--int` (y `-f` para el fondo).
 
-Tipografía: Manrope 600–700 para títulos (22 px pantalla, 17 px bloque),
-Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
+Los fondos de grupo son ahora el color al 13 %.
+
+Tipografía: Figtree 600 en títulos y cifras; el resto, la del sistema.
+`inter.woff2` y `manrope.woff2` ya no se usan ni se descargan. Iconos
+Material Symbols.
 
 ## Plan por fases
 - **Fase 0** (hecha): prototipo y decisiones en `docs/DISENO_ANALISIS.md`.
@@ -471,6 +467,7 @@ Inter 400–600 para texto (15 px, secundario 13 px). Iconos Material Symbols.
 Publicar y probar en el móvil las mejoras 2.1, 2.3 y 1.1 de
 `docs/comparativa-apps.md` (24-dic-2026). De esa lista quedan las demás, sobre
 todo 2.2 (marcas por semana y cantidad) y 2.4 (cantidades según raciones).
+Ver en el móvil el estilo Calma (publicado), también en oscuro (27-dic-2026).
 Probar en el móvil «Añadir a mano» en los dos congeladores: elegir un plato,
 añadir un ingrediente nuevo y guardar una receta nueva en Platos (14-dic-2026).
 Probar en el móvil el botón de pantalla encendida en Compra y una comida

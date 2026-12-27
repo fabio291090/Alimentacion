@@ -1,19 +1,14 @@
 /* Único sitio con colores, tipos, espacios, radios y movimiento.
    Decisiones en docs/DISENO_ANALISIS.md. El resto del CSS usa estas variables. */
 
+/* Estilo Calma (docs/REDISENO2_CALMA.md). Títulos y cifras en Figtree; el resto, la letra del sistema.
+   Figtree: Copyright 2022 The Figtree Project Authors (github.com/erikdkennedy/figtree). SIL Open Font License 1.1. */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Figtree';
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 600;
   font-display: swap;
-  src: url('/fuentes/inter.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Manrope';
-  font-style: normal;
-  font-weight: 500 700;
-  font-display: swap;
-  src: url('/fuentes/manrope.woff2') format('woff2');
+  src: url('/fuentes/figtree-600.woff2') format('woff2');
 }
 /* Solo trae los iconos que se usan (lista en CONTEXTO.md). */
 @font-face {
@@ -27,49 +22,55 @@
 :root {
   color-scheme: light dark;
 
-  /* Color (claro) */
-  --principal: #b4492f;
+  /* Acento: lo elige cada uno en Hogar › Color (abajo, los demás). Todo lo
+     que lleva el color de la app sale de --acento. */
+  --acento: #5a6b23;
+  --acento-peso: 100%; /* en oscuro se aclara */
+  --principal: color-mix(in srgb, var(--acento) var(--acento-peso), white);
   --sobre-principal: #ffffff;
-  --principal-suave: #f8e1da;
-  --fondo: #f6f5f1;
-  --superficie: #ffffff;
-  --superficie-alta: #eeede7;
-  --texto: #1b1d1b;
-  --texto-suave: #5d625e;
-  --aviso: #b3261e;
-  --sobre-aviso: #ffffff;
-  --aviso-suave: #fbe4e2;
-  --linea: rgb(27 29 27 / 0.09);
-  --sombra: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
-  --sombra-fab: 0 3px 8px rgb(0 0 0 / 0.18);
-  --sombra-segm: 0 1px 2px rgb(0 0 0 / 0.1);
+  --principal-suave: color-mix(in srgb, var(--acento) 15%, white);
+  --principal-texto: color-mix(in srgb, var(--acento) 62%, black);
+
+  /* Color (claro) */
+  --fondo: #eeefef; /* cabecera; también theme_color */
+  --hoja: #ffffff;
+  --carta: #f5f5f5;
+  --campo: #f1f2f2;
+  --boton: #e9eaea;
+  --boton-activo: #dcdede;
+  --texto: #1f2526;
+  --texto-suave: #566063;
+  --aviso: #a3211b; /* rojo: error o borrar */
+  --aviso-suave: #fadedb;
+  --atencion: #754700; /* ámbar: por hacer o atención */
+  --atencion-suave: #fbe6bd;
+  --sombra-flota: 0 4px 8px 3px rgb(60 64 67 / 0.15), 0 1px 3px rgb(60 64 67 / 0.3);
   --opacidad-tenue: 0.6;
   --opacidad-asa: 0.4;
-  --bloque-pista: rgb(0 0 0 / 0.07);
+  --bloque-pista: rgb(0 0 0 / 0.09);
   --bloque-ficha: #ffffff;
   --bloque-silueta: rgb(0 0 0 / 0.06);
-  --opacidad-linea-bloque: 0.14;
   --opacidad-casilla: 0.7;
-  --velo: rgb(0 0 0 / 0.38);
-  --silueta: #e7e5df;
-  --brillo: rgb(255 255 255 / 0.7);
+  --velo: rgb(32 33 36 / 0.5);
+  --silueta: #e9eaea;
+  --brillo: rgb(255 255 255 / 0.55);
 
   /* Grupos de etiqueta: icono / fondo */
   --leg: #8a5a00;
-  --leg-f: #f5e8cc;
+  --leg-f: color-mix(in srgb, var(--leg) 13%, transparent);
   --pes: #1f5f8f;
-  --pes-f: #dbe9f5;
+  --pes-f: color-mix(in srgb, var(--pes) 13%, transparent);
   --ver: #2f6b3a;
-  --ver-f: #dcefdc;
+  --ver-f: color-mix(in srgb, var(--ver) 13%, transparent);
   --int: #8a3f7a;
-  --int-f: #f3dfee;
+  --int-f: color-mix(in srgb, var(--int) 13%, transparent);
   --hue: #0f6b6b;
-  --hue-f: #d5ecea;
+  --hue-f: color-mix(in srgb, var(--hue) 13%, transparent);
   --car: #a3333d;
-  --car-f: #f6dcde;
+  --car-f: color-mix(in srgb, var(--car) 13%, transparent);
   /* Congelador: el azul de Pescado (ya comprobado), siempre con copo o «×2» */
   --frio: #1f5f8f;
-  --frio-f: #dbe9f5;
+  --frio-f: color-mix(in srgb, var(--frio) 13%, transparent);
 
   /* Papel al imprimir (no cambia con el tema) */
   --papel: #ffffff;
@@ -86,40 +87,42 @@
   --google-azul: #4285f4;
 
   /* Tipografía */
-  --fuente-titulo: 'Manrope', 'Inter', system-ui, sans-serif;
-  --fuente-texto: 'Inter', system-ui, sans-serif;
+  --fuente-titulo: 'Figtree', var(--fuente-texto);
+  --fuente-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --fuente-iconos: 'Material Symbols Outlined';
   --t-entrar: 26px;
-  --t-pantalla: 22px;
-  --t-hoja: 19px;
+  --t-pantalla: 23px;
+  --t-hoja: 20px;
   --t-bloque: 17px;
-  --t-texto: 15px;
-  --t-secundario: 13px;
-  --t-mini: 12px;
+  --t-texto: 17px;
+  --t-secundario: 15px;
+  --t-seccion: 16px;
+  --t-mini: 14px;
+  --t-pestana: 13.5px;
   --peso-texto: 400;
   --peso-normal: 400;
-  --peso-medio: 500;
+  --peso-medio: 600;
   --peso-fuerte: 600;
-  --peso-titulo: 700;
+  --peso-titulo: 600;
   --interlineado: 1.4;
-  --icono: 20px;
-  --icono-et: 15px;
+  --icono: 22px;
+  --icono-et: 17px;
   --icono-vacio: 40px;
   --icono-hueco: 18px;
   --icono-caja: 24px;
-  --t-globo: 11px;
+  --t-globo: 12px;
   --icono-et-semana: 16px;
-  --t-hoy-plato: 19px;
+  --t-hoy-plato: 20px;
   --interlineado-titulo: 1.25;
-  --icono-dato: 18px;
+  --icono-dato: 20px;
   /* Rediseño 1 (docs/REDISENO1_ANALISIS.md) */
   --t-cifra-grande: 34px;
   --t-veces: 20px;
-  --t-dia: 10px;
+  --t-dia: 12px;
   --interlineado-nombre: 1.3;
   --interlineado-cifra-grande: 1;
-  --lineas-nombre: 2;
-  --icono-circulo: 15px;
+  --lineas-nombre: 3;
+  --icono-circulo: 16px;
   --icono-casilla: 16px;
   --icono-casilla-peso: 700;
 
@@ -136,22 +139,25 @@
   --e-4-5: 18px;
   --e-5: 20px;
   --e-6: 24px;
-  --campo-arriba: 22px;
-  --campo-izquierda: 15px;
-  --cabecera-alto: 64px;
-  --cabecera-arriba: 18px;
-  --cabecera-abajo: 10px;
-  --barra-abajo: 14px;
-  --ancho-max: 640px;
+  --cabecera-alto: 60px;
+  --cabecera-arriba: 8px;
+  --cabecera-abajo: 8px;
+  --barra-abajo: 6px;
+  --ancho-max: 720px;
 
   /* Tamaños de piezas */
-  --avatar: 30px;
-  --pildora-ancho: 60px;
-  --pildora-alto: 30px;
+  --avatar: 32px;
+  --pildora-ancho: 56px;
+  --pildora-alto: 32px;
   --borde-foco: 2px;
-  --avatar-grande: 36px;
-  --icono-btn: 40px;
+  --avatar-grande: 40px;
+  --icono-btn: 48px;
   --toque-min: 48px;
+  --boton-alto: 52px;
+  --fila-alto: 56px;
+  --segm-alto: 42px;
+  --barra-alto: 60px;
+  --muestra-color: 48px;
   --logo: 72px;
   --logo-icono: 38px;
   --r-logo: 22px;
@@ -164,23 +170,23 @@
   --asa-ancho: 36px;
   --asa-alto: 4px;
   --hoja-alto-max: 85dvh;
-  --hueco-alto: 32px;
-  --hueco-alto-2: 24px;
+  --hueco-alto: 40px;
+  --hueco-alto-2: 32px;
   --num-plato: 22px;
   --globo: 18px;
   --avatar-quien: 22px;
   --progreso-alto: 4px;
   --silueta-cifra: 28px;
   --mes-ancho: 92px;
-  --icono-btn-peq: 32px;
-  --circulo-et: 24px;
+  --icono-btn-peq: 48px;
+  --circulo-et: 26px;
   --pista-ancho: 44px;
   --pista-alto: 26px;
   --pista-bola: 16px;
   --pista-hueco: 3px;
   --pista-recorrido: 18px;
-  --momento-ancho: 46px;
-  --circulo-dato: 32px;
+  --momento-ancho: 58px;
+  --circulo-dato: 40px;
   --circulo-hecho: 40px;
   --punto-dia: 10px;
   --dia-ancho: 22px;
@@ -198,13 +204,14 @@
   --mascara-tambor: linear-gradient(transparent, #000 30%, #000 70%, transparent);
 
   /* Radios */
-  --r-peq: 10px;
-  --r-segm: 9px;
-  --r-campo: 12px;
-  --r-boton: 14px;
-  --r: 16px;
-  --r-hoy: 20px;
-  --r-hoja: 24px;
+  --r-peq: 14px;
+  --r-fila: 18px;
+  --r-segm: 99px;
+  --r-campo: 16px;
+  --r-boton: 99px;
+  --r: 24px;
+  --r-hoy: 24px;
+  --r-hoja: 28px;
   --r-pildora: 99px;
 
   /* Movimiento (moderado) */
@@ -213,7 +220,7 @@
   --d-fundido: 150ms;
   --d-hoja: 280ms;
   --d-barra: 700ms;
-  --d-brillo: 1.3s;
+  --d-brillo: 1.4s;
   --escala-pulsar: 0.97;
   --desliz: 32px;
   --opacidad-entrar: 0.4;
@@ -232,41 +239,49 @@
   --vibrar-ms: 10;
 }
 
+/* Los demás acentos (nombres en src/componentes/acento.js). Oscuros y algo
+   apagados, porque llevan letra blanca encima; ni rojos ni ámbar, que son
+   los avisos. Comprobados con comprobar-acento.mjs de la skill estilo-calma. */
+[data-acento='oliva'] { --acento: #5a6b23; }
+[data-acento='bosque'] { --acento: #2f6b4f; }
+[data-acento='mar'] { --acento: #1c6478; }
+[data-acento='azul'] { --acento: #2f5f9e; }
+[data-acento='indigo'] { --acento: #4c559c; }
+[data-acento='violeta'] { --acento: #6b4c93; }
+[data-acento='ciruela'] { --acento: #873f78; }
+[data-acento='grafito'] { --acento: #4f5b5e; }
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --principal: #ffb4a0;
-    --sobre-principal: #3a1208;
-    --principal-suave: #3a2a25;
-    --fondo: #121412;
-    --superficie: #1c1e1c;
-    --superficie-alta: #262926;
-    --texto: #e5e7e3;
-    --texto-suave: #a4aaa5;
-    --aviso: #f2b8b5;
-    --sobre-aviso: #601410;
-    --aviso-suave: #3a2322;
-    --linea: rgb(255 255 255 / 0.08);
-    --sombra: none;
-    --silueta: #262926;
-    --brillo: rgb(255 255 255 / 0.06);
-    --bloque-pista: rgb(255 255 255 / 0.08);
-    --bloque-ficha: rgb(255 255 255 / 0.07);
-    --bloque-silueta: rgb(255 255 255 / 0.05);
+    --acento-peso: 50%;
+    --sobre-principal: #17191a;
+    --principal-suave: color-mix(in srgb, var(--principal) 24%, #17191a);
+    --principal-texto: color-mix(in srgb, var(--principal) 40%, white);
+    --fondo: #0f1112;
+    --hoja: #17191a;
+    --carta: #212425;
+    --campo: #282b2c;
+    --boton: #303435;
+    --boton-activo: #3b3f41;
+    --texto: #e6e9e9;
+    --texto-suave: #a8b0b2;
+    --aviso: #f6b8b2;
+    --aviso-suave: #4b2320;
+    --atencion: #f6d590;
+    --atencion-suave: #45340f;
+    --silueta: #303435;
+    --brillo: rgb(255 255 255 / 0.08);
+    --bloque-pista: rgb(255 255 255 / 0.12);
+    --bloque-ficha: rgb(255 255 255 / 0.1);
+    --bloque-silueta: rgb(255 255 255 / 0.07);
 
     --leg: #e8c06a;
-    --leg-f: #3a2f17;
     --pes: #8fc2ec;
-    --pes-f: #1b2f40;
     --ver: #8fd49c;
-    --ver-f: #1f3323;
     --int: #e6a8d8;
-    --int-f: #3a2236;
     --hue: #7fd1cc;
-    --hue-f: #173331;
     --car: #f4a7ad;
-    --car-f: #3a2124;
     --frio: #8fc2ec;
-    --frio-f: #1b2f40;
   }
 }
 

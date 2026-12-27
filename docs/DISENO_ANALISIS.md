@@ -16,6 +16,7 @@ claro/oscuro automático, sin emojis, en español, móvil primero.
 
 | Área | Decisión |
 |---|---|
+| (Aspecto) | **Desde el 27-dic-2026 manda `REDISENO2_CALMA.md`** en color, letra y superficies |
 | Color principal | Tomate #B4492F (oscuro #FFB4A0, letra encima #3A1208); suave #F8E1DA (oscuro #3A2A25). Cambiado el 1-dic-2026: la tinta era demasiado sobria para una app de comida |
 | Etiquetas | 6 grupos con icono y color; nombre al lado, salvo en las listas (Semana y Platos), donde van solo los iconos y el nombre está en un sitio fijo de la pantalla (filtros de Platos) |
 | Tipografía | Manrope 700 títulos (22 px), Inter 15 px texto, 13 px secundario |

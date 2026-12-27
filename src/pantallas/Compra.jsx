@@ -157,7 +157,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
         <div className="anadir-fila">
           <button type="button" className="anadir pulsable" onClick={() => setHoja('anadir')}>
             <Icono nombre="add" />
-            Añadir algo más…
+            Añadir
           </button>
           {esAndroid && (
             <a className="anadir anadir-alexa pulsable" href={ALEXA} aria-label="Abrir la lista en Alexa">Alexa</a>
@@ -186,7 +186,7 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
 
         {lista.enCasa.length > 0 && (
           <p className="nota-texto nota-casa">
-            No se apuntan porque están siempre en casa: {lista.enCasa.join(', ').toLocaleLowerCase('es')}.
+            Siempre en casa, no se apuntan: {lista.enCasa.join(', ').toLocaleLowerCase('es')}.
           </p>
         )}
         <button type="button" className="enlace secciones-enlace" onClick={alAbrirSecciones}>
@@ -200,14 +200,13 @@ export default function Compra({ alAbrirHogar, alIrA, alAbrirSecciones, tomarAna
     <>
       <Cabecera
         alAbrirHogar={alAbrirHogar}
-        antetitulo={dos && cual === 'siguiente' ? 'Para la semana siguiente' : 'Para esta semana'}
         titulo="Compra"
         accion={(
           <>
             {cosas.length > 0 && (
-              <button type="button" className="enlace pulsable" onClick={() => setHoja('nueva')}>
+              <button type="button" className="enlace pulsable" onClick={() => setHoja('nueva')} aria-label="Nueva compra">
                 <Icono nombre="restart_alt" />
-                Nueva compra
+                Nueva
               </button>
             )}
             {PUEDE_ENCENDIDA && (
@@ -318,7 +317,7 @@ function Progreso({ hechos, total }) {
         <Icono nombre="check" clase="bloque-hecho-ico" />
         <p className="bloque-hecho-txt">
           <b>Todo en el carro</b>
-          <span>{total} {total === 1 ? 'cosa' : 'cosas'}. Buen trabajo.</span>
+          <span>{total} {total === 1 ? 'cosa' : 'cosas'}</span>
         </p>
       </div>
     )
@@ -328,7 +327,6 @@ function Progreso({ hechos, total }) {
       <p className="bloque-cifras">
         <span className="cifra-grande">{cifra}</span>
         <span className="bloque-de">de {total} en el carro</span>
-        <span className="bloque-pct">{pct} %</span>
       </p>
       <div
         className="progreso-barra barra-gruesa"
@@ -340,7 +338,6 @@ function Progreso({ hechos, total }) {
       >
         <i style={{ width: `${pct}%` }} />
       </div>
-      <p className="bloque-resto">Faltan {total - hechos}</p>
     </div>
   )
 }
@@ -367,7 +364,7 @@ function Cosa({ cosa, hogar, salta, sale, alPulsar }) {
           {cosa.cantidad && <span className="cosa-cantidad"> · {cosa.cantidad}</span>}
         </span>
         {cosa.extra
-          ? <span className="ficha-mano">añadido a mano</span>
+          ? <span className="ficha-mano">Añadido a mano</span>
           : <span className="cosa-origen">{origen}</span>}
       </span>
       {cosa.marcado && cosa.marcadoPor && (

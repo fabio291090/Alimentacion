@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icono.svg', 'apple-touch-icon.png', 'fuentes/*.woff2'],
+      includeAssets: ['icono.svg', 'apple-touch-icon.png', 'fuentes/figtree-600.woff2', 'fuentes/iconos.woff2'],
       manifest: {
         name: 'Menú semanal',
         short_name: 'Menú',
@@ -17,10 +17,10 @@ export default defineConfig({
         lang: 'es',
         start_url: '/',
         display: 'standalone',
-        theme_color: '#B4492F',
+        theme_color: '#eeefef',
         background_color: '#F6F5F1',
         // La pantalla de carga de Android pone el icono maskable sobre
-        // background_color (el --fondo de tokens.css). El fondo del maskable
+        // background_color (crema, de antes del estilo Calma). El fondo del maskable
         // tiene que ser este mismo color: si cambia uno, cambia el otro.
         icons: [
           { src: 'icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -45,6 +45,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Letras de antes del estilo Calma: ya no se usan.
+        globIgnores: ['fuentes/inter.woff2', 'fuentes/manrope.woff2'],
         importScripts: ['compartir-sw.js'],
         // El lector de capturas (Tesseract) se baja de jsDelivr la primera
         // vez y se guarda para usarlo sin conexión.

@@ -19,9 +19,9 @@ const NOMBRE_MOMENTO = { comida: 'Comida', cena: 'Cena' }
 // no cada vez que se vuelve a la pestaña.
 let hoyYaSalio = false
 
-// «Jueves, 4 de diciembre»
+// «Jueves, 4 dic»: corta, para que quepa en una línea a 360 px
 function fechaDeHoy() {
-  const t = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
+  const t = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' })
   return t.charAt(0).toLocaleUpperCase('es') + t.slice(1)
 }
 
@@ -187,13 +187,12 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
         )}
         {!viendoOtra && <section className={`hoy ${hoyEntra ? 'hoy-entra' : ''}`} aria-label="Hoy">
           <p className="hoy-dia">Hoy</p>
-          {MOMENTOS.map((m, i) => {
+          {MOMENTOS.map((m) => {
             const ps = platosDe(hoy, m)
             const personas = porPersonaDe(hoy, m)
             const ets = etiquetasDe(ps)
             return (
               <Fragment key={m}>
-                {i > 0 && <hr className="hoy-linea" />}
                 <button
                   type="button"
                   className="hoy-hueco pulsable"
@@ -260,12 +259,6 @@ export default function Semana({ alAbrirHogar, alEditarPlato, alAbrirCongelador 
             </div>
           ))}
         </div>
-        <p className="nota-linea">
-          <Icono nombre="autorenew" />
-          {dos
-            ? `Se alternan dos semanas: esta es la ${nombreSemana(planes.actual)}.`
-            : 'Se repite cada semana hasta que la cambies.'}
-        </p>
         <div className="semana-opciones">
           {dos ? (
             <>

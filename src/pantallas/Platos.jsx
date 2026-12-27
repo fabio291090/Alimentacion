@@ -94,32 +94,6 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
 
     cuerpo = (
       <>
-        {propuestos.length > 0 && ingredientes && (
-          <button type="button" className="propuestos-aviso pulsable" onClick={() => setRevisando(true)}>
-            <span className="propuestos-ico" aria-hidden="true"><Icono nombre="menu_book" /></span>
-            <span className="fila-txt">
-              <span className="fila-nombre">{propuestos.length} platos propuestos</span>
-              <span className="fila-sec">Revisa sus ingredientes y añádelos</span>
-            </span>
-            <Icono nombre="chevron_right" />
-          </button>
-        )}
-        {ideas.length > 0 && ingredientes && (
-          <button type="button" className="propuestos-aviso pulsable" onClick={() => setViendoIdeas(true)}>
-            <span className="propuestos-ico" aria-hidden="true"><Icono nombre="eco" /></span>
-            <span className="fila-txt">
-              <span className="fila-nombre">Ideas de platos · {ideas.length}</span>
-              <span className="fila-sec">Caseros y saludables, con y sin carne</span>
-            </span>
-            <Icono nombre="chevron_right" />
-          </button>
-        )}
-        {huecos > 0 && (
-          <button type="button" className="aviso-ligero pulsable" onClick={() => setViendoCantidades(true)}>
-            Poner cantidades · {huecos}
-            <Icono nombre="chevron_right" />
-          </button>
-        )}
         <label className="buscar">
           <Icono nombre="search" />
           <input
@@ -164,6 +138,22 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
           </p>
         )}
         <Lista platos={lista} alEditar={alEditarPlato} />
+        {ingredientes && propuestos.length + ideas.length + huecos > 0 && (
+          <>
+            <h2 className="seccion-t">Completar el recetario</h2>
+            <div className="tarjeta">
+              {propuestos.length > 0 && (
+                <FilaMas icono="menu_book" texto="Platos propuestos" n={propuestos.length} alPulsar={() => setRevisando(true)} />
+              )}
+              {ideas.length > 0 && (
+                <FilaMas icono="eco" texto="Ideas de platos" n={ideas.length} alPulsar={() => setViendoIdeas(true)} />
+              )}
+              {huecos > 0 && (
+                <FilaMas icono="add" texto="Poner cantidades" n={huecos} alPulsar={() => setViendoCantidades(true)} />
+              )}
+            </div>
+          </>
+        )}
       </>
     )
   }
@@ -171,7 +161,6 @@ export default function Platos({ alAbrirHogar, alEditarPlato }) {
   return (
     <>
       <Cabecera alAbrirHogar={alAbrirHogar}
-        antetitulo={platos?.length ? `${platos.length} en el recetario` : ''}
         titulo="Platos"
       />
       <div className="zona">
@@ -385,6 +374,18 @@ function HojaPropuestos({ ideas = false, propuestos, alAnadir, alCerrar }) {
         )
       })}
     </Hoja>
+  )
+}
+
+// Fila que abre una hoja para completar el recetario, con cuántos hay.
+function FilaMas({ icono, texto, n, alPulsar }) {
+  return (
+    <button type="button" className="fila fila-boton pulsable" onClick={alPulsar}>
+      <span className="propuestos-ico" aria-hidden="true"><Icono nombre={icono} /></span>
+      <span className="fila-txt fila-nombre">{texto}</span>
+      <span className="fila-sec">{n}</span>
+      <Icono nombre="chevron_right" />
+    </button>
   )
 }
 
