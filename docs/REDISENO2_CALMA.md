@@ -21,3 +21,7 @@ En el aspecto manda este documento sobre los anteriores._
 Para añadir un color: una línea `[data-acento]` en `tokens.css`, otra en
 `src/componentes/acento.js`, y pasarle `comprobar-acento.mjs` (skill
 `estilo-calma`).
+
+- Franja de abajo de Android (27-dic-2026): blanca, con el `theme_color` del
+  manifiesto (`vite.config.js`). La de arriba, gris, con el de `index.html`. El
+  móvil la cambia cuando Android renueva la app instalada, no al publicar.

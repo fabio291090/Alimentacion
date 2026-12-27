@@ -17,7 +17,9 @@ export default defineConfig({
         lang: 'es',
         start_url: '/',
         display: 'standalone',
-        theme_color: '#eeefef',
+        // Android pinta con este color la franja de abajo (atrás, inicio); la de
+        // arriba sale del theme-color de index.html.
+        theme_color: '#ffffff',
         background_color: '#F6F5F1',
         // La pantalla de carga de Android pone el icono maskable sobre
         // background_color (crema, de antes del estilo Calma). El fondo del maskable
