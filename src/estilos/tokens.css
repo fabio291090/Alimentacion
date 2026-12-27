@@ -215,8 +215,6 @@
   --d-barra: 700ms;
   --d-brillo: 1.4s;
   --escala-pulsar: 0.97;
-  --desliz: 32px;
-  --opacidad-entrar: 0.4;
   --escala-marcar-min: 0.6;
   --escala-marcar-max: 1.15;
   --d-rebote: 420ms;
@@ -285,7 +283,6 @@
     --d-hoja: 0ms;
     --d-barra: 0ms;
     --escala-pulsar: 1;
-    --desliz: 0px;
     --d-rebote: 0ms;
     --rebote: 0px;
     --d-saltar: 0ms;

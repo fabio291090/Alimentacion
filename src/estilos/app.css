@@ -119,7 +119,7 @@ button {
 }
 
 .cuerpo {
-  overflow-y: auto;
+  overflow: hidden auto;
   padding: var(--e-4) max(var(--e-4), calc((100% - var(--ancho-max)) / 2 + var(--e-4))) var(--e-6);
   border-radius: var(--r-hoja) var(--r-hoja) 0 0;
   background: var(--hoja);
@@ -200,32 +200,10 @@ button {
   grid-template-rows: auto 1fr;
 }
 
-/* Pestaña actual: no cuenta en la rejilla; recoge los gestos de deslizar.
-   Al deslizar, el contenido entra desde su lado. */
+/* Pestaña actual: no cuenta en la rejilla. Al deslizar se mueve lo de dentro
+   de .cuerpo (componentes/deslizar.js). */
 .vista-pestana {
   display: contents;
-}
-
-.entra-desde-derecha .cuerpo {
-  animation: entrar-derecha var(--d-hoja) var(--curva);
-}
-
-.entra-desde-izquierda .cuerpo {
-  animation: entrar-izquierda var(--d-hoja) var(--curva);
-}
-
-@keyframes entrar-derecha {
-  from {
-    transform: translateX(var(--desliz));
-    opacity: var(--opacidad-entrar);
-  }
-}
-
-@keyframes entrar-izquierda {
-  from {
-    transform: translateX(calc(-1 * var(--desliz)));
-    opacity: var(--opacidad-entrar);
-  }
 }
 
 /* Botón de los círculos del hogar */

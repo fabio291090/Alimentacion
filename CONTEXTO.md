@@ -199,6 +199,10 @@ más abajo de `iconos.woff2` y sus nombres es de antes.
   `cuandoQuieto` espera a que se quite la entrada de una hoja antes de tocar
   el historial). No se desliza con
   una hoja abierta ni sobre los filtros. Orden en `componentes/pestanas.js`.
+  Transición (27-dic-2026, la de la app Tareas, elegida por Fabio): lo de
+  dentro de `.cuerpo` sigue al dedo, sale por su lado y lo nuevo entra por
+  el otro; si no llega, vuelve. Todo en `componentes/deslizar.js`, el mismo
+  archivo que en la app de entrenamiento: si se cambia, en las dos.
 - Sin router: `App.jsx` cambia de pantalla con un estado. Sin sesión,
   pantalla Entrar; los círculos de la cabecera abren Hogar; `editando`
   abre `EditarPlato` (las pantallas reciben `alEditarPlato(plato|null)`).
@@ -468,7 +472,8 @@ más abajo de `iconos.woff2` y sus nombres es de antes.
 Publicar y probar en el móvil las mejoras 2.1, 2.3 y 1.1 de
 `docs/comparativa-apps.md` (24-dic-2026). De esa lista quedan las demás, sobre
 todo 2.2 (marcas por semana y cantidad) y 2.4 (cantidades según raciones).
-Ver en el móvil el estilo Calma (publicado), también en oscuro (27-dic-2026).
+Ver en el móvil el estilo Calma (publicado), también en oscuro, y la
+transición al deslizar entre pestañas (27-dic-2026).
 Probar en el móvil «Añadir a mano» en los dos congeladores: elegir un plato,
 añadir un ingrediente nuevo y guardar una receta nueva en Platos (14-dic-2026).
 Probar en el móvil el botón de pantalla encendida en Compra y una comida
